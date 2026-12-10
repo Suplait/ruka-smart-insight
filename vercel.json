@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "functions": { "api/supplier-poc.js": { "includeFiles": ".supplier-poc/**" } },
   "headers": [
     { "source": "/supplier-data/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nosnippet" }, { "key": "Content-Type", "value": "application/json; charset=utf-8" }] },
     {
@@ -199,6 +200,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/proveedores-poc/:slug", "destination": "/api/supplier-poc?slug=:slug" },
     { "source": "/novedades", "destination": "/novedades/index.html" },
     { "source": "/novedades/", "destination": "/novedades/index.html" },
     { "source": "/proveedores", "destination": "/proveedores/index.html" },

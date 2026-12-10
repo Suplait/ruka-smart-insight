@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import SupplierProfilePage, { SuppliersIndex } from "@/pages/Suppliers";
 import profiles from "../../config/supplier-profiles.json";
 import manifest from "@/content/supplierManifest.json";
@@ -32,6 +32,29 @@ describe("supplier discovery and recovery", () => {
     expect(await screen.findByRole("heading", { name: "Colun" })).toBeTruthy();
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
     expect(screen.getAllByText("81.094.100-6")).toHaveLength(2);
+  });
+  it("keeps preview profiles isolated when navigation aborts an older request", async () => {
+    const first = profiles[0];
+    const second = profiles[1];
+    let completeFirst: (value: unknown) => void = () => {};
+    const fetch = vi.fn()
+      .mockImplementationOnce(() => new Promise(resolve => { completeFirst = resolve; }))
+      .mockResolvedValueOnce({ ok: true, json: async () => second });
+    vi.stubGlobal("fetch", fetch);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={[`/proveedores-poc/${first.slug}`]}>
+        <Link to={`/proveedores-poc/${second.slug}`}>Siguiente ficha</Link>
+        <Routes><Route path="/proveedores-poc/:slug" element={<SupplierProfilePage />} /></Routes>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole("link", { name: "Siguiente ficha" }));
+    expect(await screen.findByRole("heading", { name: second.name })).toBeTruthy();
+    expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(fetch.mock.calls[1][0]).toBe(`/api/supplier-poc?format=json&slug=${second.slug}`);
+    completeFirst({ ok: true, json: async () => first });
+    expect(screen.queryByRole("heading", { name: first.name })).toBeNull();
   });
   it("shows not-found for a retired profile instead of a fabricated company", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
