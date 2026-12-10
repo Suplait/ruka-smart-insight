@@ -65,6 +65,21 @@ lógicos y pico RSS. Conserva estructura y longitud aproximada de las fichas
 vigentes, con identidades sintéticas. El benchmark no ejecuta el build completo
 a 30k ni mide límites de Vercel. La guarda de 1.000 sigue activa.
 
+Medición local del 10-12-2026 (Node 24.11.0, Vite 5.4.20, temporal en
+tmpfs). Una corrida por tamaño, con otras validaciones locales en paralelo.
+
+| Fichas | Tiempo total | Pico RSS | Bytes de salida | Archivos |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.000 | 13,98 s | 191 MiB | 85.728.936 | 2.045 |
+| 10.000 | 87,23 s | 295 MiB | 857.727.807 | 20.441 |
+| 30.000 | 282,82 s | 406 MiB | 2.574.280.532 | 61.321 |
+
+La salida medida incluye fragmentos de ficha con metadatos y JSON del
+directorio. El build del sitio con el catálogo vigente produjo 1.116 rutas
+prerenderizadas y aproximadamente 146 MiB en `dist`. El gate editorial quedó
+bloqueado por revisiones vencidas de comparativas. La validación independiente
+del HTML de las 1.000 fichas pasó.
+
 Perfilar sólo un export autorizado que proyecte desde origen `rut`,
 `legalName`, `activity`, `commune`, `region` y, cuando existan, `name`
 y `website` pública corporativa verificada. Formato JSON, arreglo de objetos
