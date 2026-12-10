@@ -47,10 +47,40 @@ No restaurar un JSON público aislado dejando el HTML o sitemap incoherente.
 
 ## Antes de escalar
 
-La prueba reproducible `scripts/suppliers/benchmark.mjs` usa exclusivamente datos
-sintéticos y mide 1k/10k/32k renders del mismo componente. No demuestra derechos
-de publicación, rendimiento móvil ni tiempo de subida a hosting. A 32k el HTML
-aproxima 1 GB: validar presupuesto y límite del proveedor antes de ampliar.
+Medir primero el build real con el catálogo vigente y luego la entrega local
+sintética por tamaño. Ejecutar desde la raíz con las dependencias instaladas:
+
+```sh
+/usr/bin/time -v npm run build
+du -sh dist
+node_modules/.bin/vite build --ssr scripts/suppliers/benchmark-entry.tsx --outDir dist-ssr
+for size in 1000 10000 30000; do
+  node scripts/suppliers/benchmark.mjs dist-ssr/benchmark-entry.js "$size" || break
+done
+```
+
+Cada tamaño usa un proceso separado. Mide generación de artefactos de
+directorio, render de ficha y metadatos, escritura en disco temporal, bytes
+lógicos y pico RSS. Conserva estructura y longitud aproximada de las fichas
+vigentes, con identidades sintéticas. El benchmark no ejecuta el build completo
+a 30k ni mide límites de Vercel. La guarda de 1.000 sigue activa.
+
+Perfilar sólo un export autorizado que proyecte desde origen `rut`,
+`legalName`, `activity`, `commune`, `region` y, cuando existan, `name`
+y `website` pública corporativa verificada. Formato JSON, arreglo de objetos
+con valores texto o null. No usar volcados de tenants.
+
+```sh
+node scripts/suppliers/profile-candidates.mjs /ruta-privada/candidatos.json
+```
+
+El resultado se limita a conteos. `present` y `complete` cuentan RUTs
+únicos válidos sin conflicto en campos obligatorios. Dividir cada conteo por
+`uniqueRut` para reportar cobertura conservadora sobre el universo válido.
+`complete` mide presencia de campos. Antes de publicar, verificar origen
+oficial, identidad jurídica, utilidad y privacidad. Un RUT con versiones
+distintas de los campos obligatorios queda fuera de la completitud hasta
+resolver el conflicto, incluso cuando una versión sólo tiene campos vacíos.
 
 No promover más de 1.000 fichas sin revisión de arquitectura: búsqueda por
 prefijo/categoría bajo demanda, caché y generación incremental del HTML por hash,
