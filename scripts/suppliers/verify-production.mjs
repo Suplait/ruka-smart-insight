@@ -72,9 +72,14 @@ for (let page = 1; page <= Math.ceil(records.length / manifest.pageSize); page++
   } finally { dom.window.close(); }
 }
 assert.equal(slugs.size, records.length);
-for (const route of [...manifest.shards, `/supplier-data/${records[0].slug}.json`, "/sitemap-proveedores.xml", "/sitemap-proveedores-1.xml"]) {
+for (const route of [`/supplier-data/${records[0].slug}.json`, "/sitemap-proveedores.xml", "/sitemap-proveedores-1.xml"]) {
   await request(route); report.assets++;
 }
+const lookup = await request("/api/suppliers/search?q=81.094.100-6");
+const results = JSON.parse(lookup.text);
+assert.equal(results.total, 1);
+assert.deepEqual(results.entries.map(row => row.slug), ["colun"]);
+assert.match(lookup.response.headers.get("cache-control"), /no-store/);
 const home = new JSDOM((await request("/")).text);
 assert.equal(home.window.document.querySelector('link[rel="canonical"]')?.href, `${origin}/`);
 assert.match(home.window.document.querySelector("h1").textContent, /Tu empresa ya tiene los sistemas/);

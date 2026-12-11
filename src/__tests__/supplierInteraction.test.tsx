@@ -9,17 +9,45 @@ import manifest from "@/content/supplierManifest.json";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("supplier discovery and recovery", () => {
   it("finds legal names/RUTs and recovers from an empty combined filter", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockImplementation(async url => ({ ok: true, json: async () => manifest.shards.includes(String(url)) ? profiles.slice(manifest.shards.indexOf(String(url)) * 250, (manifest.shards.indexOf(String(url)) + 1) * 250) : manifest.initial })));
+    const colun = profiles.find(row => row.slug === "colun")!;
+    const fetch = vi.fn(async (url: string) => {
+      const request = new URL(url, "https://www.ruka.ai");
+      expect(request.pathname).toBe("/api/suppliers/search");
+      expect(request.searchParams.get("q")).toBe("810941006");
+      const entries = request.searchParams.get("category") ? [] : [colun];
+      return { ok: true, json: async () => ({ entries, page: 1, total: entries.length }) };
+    });
+    vi.stubGlobal("fetch", fetch);
     const user = userEvent.setup(); render(<MemoryRouter><SuppliersIndex /></MemoryRouter>);
     const query = screen.getByLabelText("¿Qué proveedor buscas?");
     await user.type(query, "810941006");
     expect(await screen.findByRole("heading", { name: "Colun" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Agrosuper" })).toBeNull();
     await user.selectOptions(screen.getByLabelText("Rubro"), "Energía y servicios");
-    expect(screen.getByText("No encontramos esa empresa.")).toBeTruthy();
+    expect(await screen.findByText("No encontramos esa empresa.")).toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(2);
     await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
     expect((query as HTMLInputElement).value).toBe("");
     expect(screen.getByRole("heading", { name: manifest.initial[0].name })).toBeTruthy();
+  });
+  it("aborts superseded searches and distinguishes a retryable error from no results", async () => {
+    let completeFirst: (value: unknown) => void = () => {};
+    const fetch = vi.fn()
+      .mockImplementationOnce(() => new Promise(resolve => { completeFirst = resolve; }))
+      .mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ entries: [], total: 0, page: 1 }) });
+    vi.stubGlobal("fetch", fetch);
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/proveedores?q=colun"]}><SuppliersIndex /></MemoryRouter>);
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    await user.type(screen.getByRole("searchbox"), "z");
+    expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    completeFirst({ ok: true, json: async () => ({ entries: [profiles[0]], total: 1, page: 1 }) });
+    expect(screen.queryByText("No encontramos esa empresa.")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText("No encontramos esa empresa.")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
   it("recovers from network error without trusting a wrong profile", async () => {
     const colun = profiles.find(row => row.slug === "colun")!;

@@ -39,7 +39,7 @@ for (const row of records) {
 }
 const manifest = JSON.parse(await readFile(path.join(root, "src/content/supplierManifest.json"), "utf8"));
 const pageCount = Math.ceil(records.length / manifest.pageSize);
-const expected = new Set([...records.map(row => `${row.slug}.json`), ...manifest.shards.map(file => path.basename(file)), ...Array.from({ length: pageCount }, (_, index) => `page-${index + 1}.json`)]);
+const expected = new Set([...records.map(row => `${row.slug}.json`), ...Array.from({ length: pageCount }, (_, index) => `page-${index + 1}.json`)]);
 const linked = new Set();
 for (let page = 1; page <= pageCount; page++) {
   const route = page === 1 ? "/proveedores" : `/proveedores/pagina/${page}`;

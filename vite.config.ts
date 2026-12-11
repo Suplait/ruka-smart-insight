@@ -10,6 +10,12 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
     allowedHosts: true, // Allow all hosts to access the development server
+    proxy: process.env.SUPPLIER_DEV_API_ORIGIN ? {
+      "/api/suppliers/search": {
+        target: process.env.SUPPLIER_DEV_API_ORIGIN,
+        headers: { Authorization: `Bearer ${process.env.SUPPLIER_API_TOKEN ?? ""}` },
+      },
+    } : undefined,
   },
   plugins: [
     react(),

@@ -23,3 +23,5 @@ Environment secrets (e.g., `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) belong
 Before preparing or loading a supplier batch, read
 [the PostgreSQL load runbook](docs/supplier-directory-postgres.md) and
 [the editorial contract](docs/supplier-directory-maintenance.md).
+For the API and browser integration, read
+[the search runbook](docs/supplier-directory-search.md).

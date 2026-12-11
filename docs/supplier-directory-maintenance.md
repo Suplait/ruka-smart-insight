@@ -23,8 +23,9 @@ sola cuarentena: no publica parcialmente un archivo ambiguo.
 ## Salida pública
 
 Cada ficha produce HTML y un JSON independiente. El cliente solo importa un
-manifiesto compacto y 20 resultados iniciales. Shards de 250 entradas contienen
-únicamente datos de búsqueda. Los perfiles completos no entran en ese bundle.
+manifiesto compacto y 25 resultados iniciales. Los filtros consultan la API
+paginada. Los perfiles completos quedan fuera del bundle de búsqueda. Ver
+[el procedimiento de búsqueda](supplier-directory-search.md).
 Los JSON auxiliares tienen X-Robots-Tag noindex; las fichas HTML tienen canonical,
 Organization de la entidad y fuentes visibles. No hay rating ni relación de
 partnership inferida.

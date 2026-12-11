@@ -253,7 +253,7 @@
     },
     {
       "path": "src/components/suppliers/SuppliersIndex.tsx",
-      "sha256": "a70457842a5ee5f32be1082b91d8de2bd6c96df02ffc5c4b4c6ccfd01db65b9e"
+      "sha256": "bd82ce4857ccf5950534dc2857eaea93287e628163df10889a662d4f322b34e4"
     },
     {
       "path": "src/components/suppliers/SupplierProfileView.tsx",

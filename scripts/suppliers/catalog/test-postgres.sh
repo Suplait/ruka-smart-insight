@@ -14,7 +14,9 @@ CREATE ROLE test_catalog_importer LOGIN IN ROLE directory_importer;
 CREATE ROLE test_catalog_reader LOGIN IN ROLE directory_reader;
 SQL
 PGUSER=test_catalog_importer node scripts/suppliers/catalog/import.mjs
+psql -Xq -v ON_ERROR_STOP=1 -f scripts/suppliers/catalog/migrations/*_index_directory_search.sql
 PGUSER=test_catalog_importer node scripts/suppliers/catalog/import.mjs
+PGUSER=test_catalog_reader PG_CATALOG_SEARCH_TEST=1 node --test services/supplier-directory/postgres.test.mjs
 PGUSER=test_catalog_reader node scripts/suppliers/catalog/verify.mjs
 if PGUSER=test_catalog_reader psql -Xq -v ON_ERROR_STOP=1 -c 'SELECT * FROM directory.sources_audit LIMIT 1'; then exit 1; fi
 if PGUSER=test_catalog_reader psql -Xq -v ON_ERROR_STOP=1 -c "INSERT INTO directory.supplier_categories VALUES ('forbidden')"; then exit 1; fi
