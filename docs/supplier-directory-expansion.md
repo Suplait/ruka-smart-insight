@@ -78,21 +78,53 @@ Conservar el HTML y sus assets como una unidad al preparar un deployment.
 
 ## Publicación y seguimiento
 
-Para promover un lote falta conectar su artefacto editorial al mecanismo
-de entrega. Antes de habilitar altas en el buscador, verificar
-HTTP 200, HTML semántico, canonical, JSON-LD y ausencia de cambios en las
-URLs anteriores. La ruta del directorio debe enlazar sólo fichas servidas.
-Conservar la identidad y el slug de todo RUT previo.
+1. Aplicar la migración de activación `20261211210651_activate_directory_expansion.sql`
+   desde la red privada. Mantener la identidad importadora para el stage y la
+   activación. La identidad lectora sigue consultando las mismas vistas.
+2. Preparar un plan privado fuera de Git. Usar una lista JSON de objetos
+   `{ "file": "/ruta/al/lote.json", "sha256": "<huella aprobada>" }`.
+   Incluir todos los lotes que ya están activos, además del nuevo lote.
+   Las rutas relativas se resuelven desde el archivo de plan.
+3. Ejecutar `npm run build:supplier-expansion -- /ruta/privada/plan.json`.
+   El comando ejecuta el build vigente, valida las fichas aprobadas,
+   agrega HTML y JSON al artefacto de entrega y regenera la familia de
+   sitemaps. Conserva los perfiles originales y verifica que los assets
+   referenciados existan en el build. No promover un build fallido.
+4. Publicar manualmente el proyecto Vercel con ese comando de build y el plan
+   accesible al entorno de build. Si se usa un build local de Vercel, conservar
+   sus funciones y rewrites al publicar el artefacto preconstruido.
+   Registrar el deployment estable y el candidato, y comprobar que el sitio
+   sirve las fichas y sus recursos. Los perfiles nuevos ya tienen destino
+   público en este punto. El buscador los incorpora en el paso siguiente.
+5. Desde un runner autorizado en la VNet y con la identidad importadora, ejecutar
+   `node scripts/suppliers/catalog/activate-expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256"`.
+   La activación comprueba HTML, JSON de navegación, canonical, JSON-LD,
+   indexabilidad, huella y lastmod contra `www.ruka.ai`. El sitemap debe
+   incluir también todos los slugs que ya están activos. Sólo entonces
+   inserta los proveedores, su auditoría y el recibo en una transacción.
+   El importador verifica otra vez que el stage coincide exactamente.
+6. Verificar en la API y la interfaz pública que los nuevos RUT sean
+   buscables y que las URLs anteriores sigan respondiendo. Registrar los
+   resultados junto con el identificador y la huella del lote.
 
-El generador `supplierSitemapFiles` divide un inventario de URLs publicadas
-en archivos de hasta 5.000 entradas y conserva la fecha `lastmod` de cada
-entrada. El build actual sigue produciendo el sitemap de las fichas
-vigentes con su tamaño de 2.000. No cargar lotes privados al sitemap.
+El generador `supplierSitemapFiles` divide las URLs en archivos de hasta
+5.000 entradas y conserva el `lastmod` de cada ficha. El build base
+mantiene 2.000 entradas por archivo. Las fichas que sólo están en stage
+quedan fuera del inventario de producción.
 
-Una vez habilitada y validada la publicación de nuevas fichas, promover
-en niveles de 2.000, 5.000, 10.000 y total publicable. Registrar por lote
-la cobertura de URLs activas, estados HTTP, errores de rastreo e indexación
-en Search Console, latencia y fallas del buscador, CPU y créditos en Azure.
-Detener la ampliación si hay regresión de URLs, respuestas vacías, errores
-del catálogo o latencia superior al objetivo. Usar el
-[procedimiento de rollback](supplier-directory-release.md) para el frontend.
+## Retirada y expansión gradual
+
+Para revertir un lote activo, usar
+`node scripts/suppliers/catalog/withdraw-expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256"`
+desde el runner privado. Se desactiva su visibilidad en búsqueda y detalle
+de la API, conservando sus filas, RUT, slugs y auditoría. Después restaurar
+el deployment anterior completo, con su HTML y sus sitemaps, como indica el
+[procedimiento de rollback](supplier-directory-release.md). Verificar
+también la retirada en web y caché. La retirada sigue disponible cuando
+vence la revisión editorial. La reactivación exige volver a comprobar el
+deployment y la aprobación vigente.
+
+Promover en niveles de 2.000, 5.000, 10.000 y total publicable. Registrar
+por lote la cobertura de URLs activas, estados HTTP, errores de rastreo e
+indexación en Search Console, latencia y fallas del buscador, CPU y
+créditos en Azure. Ante regresión, detener y conservar la evidencia.

@@ -43,14 +43,16 @@ export function prepareExpansion(bytes, expectedSha256, now = new Date()) {
   return { id: bundle.id, sourceSha256: bundle.sourceSha256, releaseSha256, records };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [, , file, digest, option] = process.argv;
-  if (!file || !digest || (option && option !== "--stage")) throw new Error("Pass bundle, approved SHA-256 and optionally --stage");
-  const batch = prepareExpansion(await readFile(file), digest);
-  if (option === "--stage") {
-    const sql = await readFile(new URL("stage-expansion.sql", import.meta.url), "utf8");
-    const csv = `"${JSON.stringify(batch).replaceAll('"', '""')}"`;
-    runSql(`BEGIN;
+export async function writeExpansion(batch, { publishBatch = false } = {}) {
+  const stage = await readFile(new URL("stage-expansion.sql", import.meta.url), "utf8");
+  const publish = publishBatch ? await readFile(new URL("publish-expansion.sql", import.meta.url), "utf8") : "";
+  const requirePriorStage = publishBatch ? `DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM directory.expansion_batches WHERE id = (SELECT payload->>'id' FROM expansion_input)) THEN
+      RAISE EXCEPTION 'Stage the exact expansion before publication';
+    END IF;
+  END $$;` : "";
+  const csv = `"${JSON.stringify(batch).replaceAll('"', '""')}"`;
+  runSql(`BEGIN;
 CREATE TEMP TABLE expansion_input (payload jsonb NOT NULL);
 \\copy expansion_input FROM STDIN WITH (FORMAT csv)
 ${csv}
@@ -58,9 +60,19 @@ ${csv}
 CREATE TEMP TABLE expansion_rows AS
 SELECT record.* FROM expansion_input, jsonb_to_recordset(payload->'records')
 AS record(rut text, slug text, projection jsonb, profile_sha256 text, lastmod date);
-${sql}
+${requirePriorStage}
+${stage}
+${publish}
 COMMIT;
 `);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [, , file, digest, option] = process.argv;
+  if (!file || !digest || (option && option !== "--stage")) throw new Error("Pass bundle, approved SHA-256 and optionally --stage");
+  const batch = prepareExpansion(await readFile(file), digest);
+  if (option === "--stage") {
+    await writeExpansion(batch);
   }
   console.log(JSON.stringify({ id: batch.id, candidates: batch.records.length, staged: option === "--stage" }));
 }

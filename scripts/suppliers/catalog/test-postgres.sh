@@ -63,3 +63,44 @@ psql -Xq -v ON_ERROR_STOP=1 -c "UPDATE directory.suppliers SET name = 'Drift' WH
 if PGUSER=test_catalog_importer node scripts/suppliers/catalog/import.mjs > "$cluster/drift.log" 2>&1; then exit 1; fi
 rg -q 'Catalog differs from the reviewed baseline' "$cluster/drift.log"
 psql -XAt -v ON_ERROR_STOP=1 -c "SELECT count(*) = 1000 AND count(DISTINCT rut) = 1000 AND count(DISTINCT slug) = 1000 FROM directory.suppliers" | rg '^t$'
+
+psql -Xq -v ON_ERROR_STOP=1 -f scripts/suppliers/catalog/migrations/*_activate_directory_expansion.sql
+cat > "$cluster/fixture-fetch.mjs" <<'JS'
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+const { supplierSitemapFiles } = await import(pathToFileURL(`${process.cwd()}/scripts/suppliers/supplier-sitemaps.mjs`));
+const profiles = JSON.parse(await readFile("config/supplier-profiles.json", "utf8"));
+const { entries } = JSON.parse(await readFile(`${process.env.EXPANSION_TEST_OUTPUT}/inventory.json`, "utf8"));
+const sitemap = supplierSitemapFiles([...profiles.map(row => ({ slug: row.slug, lastmod: row.reviewedAt })), ...entries]);
+globalThis.fetch = async (url) => {
+  const { origin, pathname } = new URL(url);
+  if (origin !== "https://www.ruka.ai") throw new Error("Unexpected live request in fixture");
+  if (pathname === "/robots.txt") {
+    return new Response("Sitemap: https://www.ruka.ai/sitemap-proveedores.xml\n", { headers: { "Content-Type": "text/plain" } });
+  }
+  const name = pathname.slice(1);
+  if (sitemap.has(name)) return new Response(sitemap.get(name), { headers: { "Content-Type": "application/xml" } });
+  if (pathname === "/proveedores/qa-expansion") {
+    const html = await readFile(`${process.env.EXPANSION_TEST_OUTPUT}${pathname}/index.html`, "utf8");
+    return new Response(html, { headers: { "Content-Type": "text/html" } });
+  }
+  if (pathname === "/supplier-data/qa-expansion.json" && !process.env.EXPANSION_TEST_MISSING_JSON) {
+    const json = await readFile(`${process.env.EXPANSION_TEST_OUTPUT}${pathname}`, "utf8");
+    return new Response(json, { headers: { "Content-Type": "application/json", "X-Robots-Tag": "noindex" } });
+  }
+  return new Response("", { status: 404 });
+};
+JS
+activate_fixture() {
+  EXPANSION_TEST_OUTPUT="$cluster/rendered" PGUSER=test_catalog_importer \
+    node --import "$cluster/fixture-fetch.mjs" scripts/suppliers/catalog/activate-expansion.mjs "$cluster/approved.json" "$render_digest"
+}
+if EXPANSION_TEST_MISSING_JSON=1 activate_fixture > "$cluster/web-failed.log" 2>&1; then exit 1; fi
+psql -XAt -v ON_ERROR_STOP=1 -c "SELECT NOT EXISTS (SELECT FROM directory.expansion_publications)" | rg '^t$'
+activate_fixture
+activate_fixture
+PGUSER=test_catalog_reader psql -XAt -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM directory.searchable_suppliers) = 1001 AND EXISTS (SELECT FROM directory.public_suppliers WHERE slug = 'qa-expansion')" | rg '^t$'
+PGUSER=test_catalog_importer node scripts/suppliers/catalog/withdraw-expansion.mjs "$cluster/approved.json" "$render_digest"
+PGUSER=test_catalog_importer node scripts/suppliers/catalog/withdraw-expansion.mjs "$cluster/approved.json" "$render_digest"
+PGUSER=test_catalog_reader psql -XAt -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM directory.searchable_suppliers) = 1000 AND NOT EXISTS (SELECT FROM directory.public_suppliers WHERE slug = 'qa-expansion')" | rg '^t$'
+psql -XAt -v ON_ERROR_STOP=1 -c "SELECT EXISTS (SELECT FROM directory.sources_audit WHERE release_id = 'qa-synthetic') AND EXISTS (SELECT FROM directory.expansion_publications WHERE batch_id = 'qa-synthetic' AND NOT active)" | rg '^t$'
