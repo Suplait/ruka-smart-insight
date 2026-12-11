@@ -67,6 +67,19 @@ Container Apps. Al preparar Vercel, transferirlo por un canal de secretos
 sin mostrarlo en logs ni añadirlo al repositorio. Configurar las variables
 de Vercel antes de promover el frontend.
 
+## Validación del 11 de diciembre de 2026
+
+La revisión `ca-supplier-directory-clc--0000001` respondió el detalle,
+búsquedas por RUT y alias, filtros combinados, paginación y errores 400,
+401 y 404. En 40 búsquedas HTTPS calientes sobre el catálogo de 1.000
+fichas se midió p50 de 66,3 ms y p95 de 74,6 ms desde el equipo de prueba.
+La primera consulta autenticada tras promover la revisión devolvió 503.
+La siguiente validación pasó después de comprobar Entra y TLS desde el
+contenedor. No se ha caracterizado el arranque en frío ni la concurrencia.
+
+El frontend requiere publicación manual con sus variables de Vercel.
+No hay medición extremo a extremo a través del proxy de Vercel.
+
 ## Local
 
 ```sh
