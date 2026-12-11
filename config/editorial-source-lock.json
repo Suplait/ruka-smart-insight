@@ -113,7 +113,7 @@
     },
     {
       "path": "config/editorial-publications.json",
-      "sha256": "c99f0a531d3d4d8d6456e707a9d5700df871eddb50b243ae279b9ef268ff0f30"
+      "sha256": "524378ce94e5d341c099cb0e536cc50ee66164fec700a3472bb1a39fb40e2eeb"
     },
     {
       "path": "config/supplier-profiles.json",
@@ -161,7 +161,7 @@
     },
     {
       "path": "src/content/comparisons.json",
-      "sha256": "5cad379e22740698e0aa328f39757ffd863806cc934bb0888bddf60f11fa772f"
+      "sha256": "991a335fe3825ec9de8c9dc51fa65752b8db8a7b2c84bbbcf48197a279654576"
     },
     {
       "path": "src/content/helpGuides.json",
@@ -193,7 +193,7 @@
     },
     {
       "path": "src/pages/Compare.tsx",
-      "sha256": "b5c11c772f25d5dd823f5acdef59c398ce0a3d26aaf2c674c783a1593d4d1933"
+      "sha256": "9d62314ba6f4a7d4dcf88f199561da6630d06f4ff552a97c4dea7329d25a989e"
     },
     {
       "path": "src/pages/Developers.tsx",

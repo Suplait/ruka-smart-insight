@@ -95,7 +95,8 @@
       }
     ],
     "title": "Ruka vs. Emisso: procesos operativos, API y conexiones",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Tupana",
@@ -105,39 +106,39 @@
     "description": "Compara Ruka y Tupana en facturación, compras, costos, cobranza y conciliación. Conoce el aporte de Ruka, sus diferencias y cuándo conviene cada solución.",
     "intro": "Ruka convierte las facturas de tus proveedores en compras, insumos y costos con los que puedes trabajar. Tupana concentra su propuesta en emitir, cobrar y conciliar: aquí comparamos qué resuelve cada uno.",
     "verdict": "El valor de Ruka está en lo que haces con la compra: entender qué llegó, relacionarlo con tus insumos y mantener costos comparables. Si tu prioridad es emitir ventas y perseguir cobros, Tupana tiene un enfoque específico para ese circuito.",
-    "otherFit": "Tupana merece una revisión si emites documentos recurrentes o masivos y necesitas seguirlos hasta el cobro. Sus páginas explican programación, recordatorios y conciliación de pagos.",
+    "otherFit": "Evalúa Tupana si necesitas emitir documentos tributarios por API, en forma individual o masiva, y conectar ese flujo con movimientos bancarios y cobranza.",
     "rukaFit": "Ruka encaja cuando el trabajo está en recibir documentos, reconocer los productos comprados, llevarlos a una unidad comparable y mantener la información operativa actualizada. También tiene facturador.",
     "coexist": "Tener un facturador no obliga a mover toda la operación. Puedes conservar la emisión que ya funciona y evaluar por separado qué necesitas resolver en compras. Cualquier intercambio entre ambos requiere confirmar acceso y alcance.",
     "rows": [
       {
         "task": "Emitir documentos",
-        "alternative": "Publica emisión individual, por lotes desde planilla y programada, con su facturador o el del SII.",
+        "alternative": "La documentación explica cómo emitir documentos tributarios por API, incluida la emisión masiva.",
         "ruka": "Cuenta con facturador para preparar, revisar, emitir y consultar estados según la habilitación de la empresa.",
         "source": 0
       },
       {
         "task": "Recordar y cobrar",
-        "alternative": "Describe recordatorios por correo y WhatsApp, enlaces de pago y detención de la cobranza al conciliar.",
+        "alternative": "La documentación de la API bancaria indica que la cobranza por correo y WhatsApp puede detenerse al conciliar el pago de una factura emitida con Tupana.",
         "ruka": "Ruka se enfoca en controlar compras y preparar pagos a proveedores. Los recordatorios de cobranza a tus clientes no forman parte del alcance aquí descrito.",
         "source": 1
       },
       {
         "task": "Conciliación bancaria",
-        "alternative": "Cruza abonos y cargos con facturas; contempla sugerencias y revisión de casos dudosos.",
+        "alternative": "Su API bancaria documenta cómo vincular movimientos con facturas y notificar cuando el pago queda conciliado.",
         "ruka": "Cruza factura, orden y recepción según el flujo para detectar diferencias operativas. No equivale a conciliar abonos y cargos bancarios.",
-        "source": 2
+        "source": 1
       },
       {
         "task": "Detalle de la compra",
-        "alternative": "Su conciliación contempla facturas de compra. Eso no permite concluir cómo trabaja equivalencias de insumos.",
+        "alternative": "Si necesitas equivalencias entre productos y unidades de compra, revisa ese flujo por separado con Tupana.",
         "ruka": "Relaciona productos y unidades del proveedor con insumos maestros para revisar compras y costos.",
-        "source": 2
+        "source": 1
       },
       {
         "task": "Información para otros sistemas",
         "alternative": "Ofrece documentación para integrar sus servicios por API.",
         "ruka": "La API pública de compras permite consultar información y recibir webhooks según permisos.",
-        "source": 3
+        "source": 0
       },
       {
         "task": "Alcance del cambio",
@@ -180,24 +181,17 @@
     ],
     "sources": [
       {
-        "label": "Tupana: facturación individual, masiva y programada",
-        "url": "https://www.tupana.ai/facturacion"
-      },
-      {
-        "label": "Tupana: recordatorios y cobranza",
-        "url": "https://www.tupana.ai/cobranza"
-      },
-      {
-        "label": "Tupana: conciliación bancaria",
-        "url": "https://www.tupana.ai/conciliacion-bancaria"
-      },
-      {
-        "label": "Tupana: API para empresas",
+        "label": "Tupana: API de facturación electrónica",
         "url": "https://www.tupana.ai/api-factura"
+      },
+      {
+        "label": "Tupana: API bancaria y cobranza",
+        "url": "https://www.tupana.ai/api-bancaria"
       }
     ],
     "title": "Ruka vs. Tupana: facturación, compras y costos",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Wasabil",
@@ -291,7 +285,8 @@
       }
     ],
     "title": "Ruka vs. Wasabil: facturación online y control de compras",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Nubox",
@@ -393,7 +388,8 @@
       }
     ],
     "title": "Ruka vs. Nubox: contabilidad y automatización de compras",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Defontana",
@@ -491,7 +487,8 @@
       }
     ],
     "title": "Ruka vs. Defontana: ERP y automatización operativa",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Chipax",
@@ -593,7 +590,8 @@
       }
     ],
     "title": "Ruka vs. Chipax: finanzas y control de compras",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "KAME",
@@ -691,7 +689,8 @@
       }
     ],
     "title": "Ruka vs. KAME: ERP, compras e insumos",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Bsale",
@@ -789,7 +788,8 @@
       }
     ],
     "title": "Ruka vs. Bsale: ventas, inventario y compras",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   },
   {
     "brand": "Clay",
@@ -891,6 +891,7 @@
       }
     ],
     "title": "Ruka vs. Clay: contabilidad y operación de compras",
-    "reviewedAt": "2026-10-26"
+    "reviewedAt": "2026-12-11",
+    "publishedAt": "2026-10-26"
   }
 ]

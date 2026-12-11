@@ -60,14 +60,13 @@ en el candidato. Una publicación debe conservar la correspondencia entre
 HTML cacheado y assets de su deployment.
 
 También pasaron el control de huellas editoriales, generación de discovery y
-el límite de contenido público. El control de publicación falló por nueve
-comparativas con revisiones vencidas. Renovar las revisiones de Emisso,
-Tupana, Wasabil, Nubox, Defontana, Chipax, Kame, Bsale y Clay mediante el
-proceso editorial antes del build de despliegue. Se consultaron las 30
-referencias citadas por las nueve comparativas. Las URLs de Tupana para
-facturación y cobranza redirigieron a su portada. Para cerrar esa revisión
-se debe respaldar o ajustar las afirmaciones específicas, entre ellas
-recordatorios y enlaces de pago, con documentación vigente.
+el límite de contenido público. El control de publicación señaló nueve
+comparativas con revisiones vencidas (Emisso, Tupana, Wasabil, Nubox,
+Defontana, Chipax, Kame, Bsale y Clay). Se contrastaron sus referencias
+oficiales y se renovaron las revisiones el 11 de diciembre de 2026.
+En Tupana se reemplazaron enlaces redirigidos por documentación vigente
+y se ajustaron las afirmaciones de facturación, cobranza y conciliación.
+La fecha de publicación original se conservó en las nueve páginas.
 
 ## Repetir las pruebas
 

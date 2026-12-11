@@ -6,6 +6,8 @@ import { JSDOM } from "jsdom";
 import { Helmet } from "react-helmet";
 import Comparison, { CompareIndex } from "@/pages/Compare";
 import comparisons from "@/content/comparisons.json";
+import pageModified from "@/content/pageModified.json";
+import registry from "../../config/editorial-publications.json";
 import { comparisonExperience } from "@/content/comparisonExperience";
 
 describe("source-backed comparison guides", () => {
@@ -55,7 +57,11 @@ describe("source-backed comparison guides", () => {
     const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent!)["@graph"];
     const article = graph.find((item: Record<string, unknown>) => item["@type"] === "Article");
     expect(article.author.name).toBe("Camilo Silva");
-    expect(article.dateModified).toBe(guide.reviewedAt);
+    expect(article.datePublished).toBe(guide.publishedAt);
+    expect(article.dateModified).toBe(pageModified[path as keyof typeof pageModified]);
+    const approval = registry.publications.find(item => item.path === path);
+    expect(approval?.reviewedAt).toBe(guide.reviewedAt);
+    expect(approval?.sources).toEqual(guide.sources.map(source => source.url));
     expect(article.isAccessibleForFree).toBe(true);
     expect(article.citation.map((item: { url: string }) => item.url)).toEqual(guide.sources.map(item => item.url));
     const faq = graph.find((item: Record<string, unknown>) => item["@type"] === "FAQPage");
