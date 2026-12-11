@@ -3,6 +3,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { auditDirectory, supplierDigest } from "./validate-directory.mjs";
+import { supplierSitemapFiles } from "./supplier-sitemaps.mjs";
 
 const root = process.cwd();
 const records = JSON.parse(await readFile(path.join(root, "config/supplier-profiles.json"), "utf8"));
@@ -59,14 +60,6 @@ for (let page = 1; page <= pageCount; page++) {
 }
 assert.equal(linked.size, records.length);
 assert.deepEqual(new Set(await readdir(path.join(root, "dist/supplier-data"))), expected, "Retired data must not remain public");
-const xml = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-const batches = [];
-for (let start = 0; start < records.length; start += 2000) {
-  const filename = `sitemap-proveedores-${batches.length + 1}.xml`;
-  const content = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${records.slice(start, start + 2000).map(row => `<url><loc>${xml(`https://www.ruka.ai/proveedores/${row.slug}`)}</loc><lastmod>${row.reviewedAt}</lastmod></url>`).join("")}</urlset>`;
-  assert.ok(Buffer.byteLength(content) < 50 * 1024 * 1024);
-  await writeFile(path.join(root, "dist", filename), content);
-  batches.push(filename);
-}
-await writeFile(path.join(root, "dist/sitemap-proveedores.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${batches.map(file => `<sitemap><loc>https://www.ruka.ai/${file}</loc></sitemap>`).join("")}</sitemapindex>`);
-console.log(`Supplier server HTML, canonical, provenance, structured identity and data checked for all ${records.length} profiles. Family sitemap: ${batches.length} batches.`);
+const sitemaps = supplierSitemapFiles(records.map(({ slug, reviewedAt }) => ({ slug, lastmod: reviewedAt })));
+for (const [file, content] of sitemaps) await writeFile(path.join(root, "dist", file), content);
+console.log(`Supplier server HTML, canonical, provenance, structured identity and data checked for all ${records.length} profiles. Family sitemap: ${sitemaps.size - 1} batches.`);

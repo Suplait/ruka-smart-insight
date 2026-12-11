@@ -98,9 +98,10 @@ retirar la sesión y el runner temporal. No renovar permisos de los roles.
 ## Encargar a un agente una nueva carga
 
 La importación actual acepta exactamente el release inicial de 1.000 fichas.
-Un agente puede preparar un lote nuevo, pero todavía se necesita implementar
-y probar el importador de ampliación y habilitar la entrega desde el catálogo.
-La aprobación de un lote candidato no lo hace visible en el directorio.
+Para preparar un lote nuevo, seguir el
+[procedimiento de ampliación](supplier-directory-expansion.md). La entrega
+pública de nuevas fichas sigue pendiente. La aprobación o carga privada de un
+lote candidato no lo hace visible en el directorio.
 
 1. **Fijar el lote y su procedencia.** Registrar fuente autorizada, fecha,
    identificador de lote, tamaño y responsable. Exportar desde origen sólo
@@ -119,8 +120,8 @@ La aprobación de un lote candidato no lo hace visible en el directorio.
    manifiesto y de cada ficha. Presentar altas, cambios y exclusiones al
    responsable para aprobación exacta. Ver
    [contrato editorial](supplier-directory-maintenance.md).
-4. **Ensayar la ampliación.** Cuando exista el importador de lotes, probar en
-   un destino aislado que aplica el manifiesto en una transacción, conserva
+4. **Ensayar la ampliación.** Antes de habilitar la publicación, probar en
+   un destino aislado que la promoción aplica el manifiesto en una transacción, conserva
    las 1.000 filas y slugs anteriores, rechaza cambios no aprobados y se puede
    repetir sin duplicar ni alterar datos. Verificar con el rol lector el
    conjunto completo de RUT y slugs y la paridad del HTML previo.

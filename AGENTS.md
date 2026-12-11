@@ -27,3 +27,5 @@ For the API and browser integration, read
 [the search runbook](docs/supplier-directory-search.md).
 Before promoting or rolling back a directory deployment, read
 [the release validation runbook](docs/supplier-directory-release.md).
+For catalog expansion, follow
+[the staged batch runbook](docs/supplier-directory-expansion.md).
