@@ -25,3 +25,5 @@ Before preparing or loading a supplier batch, read
 [the editorial contract](docs/supplier-directory-maintenance.md).
 For the API and browser integration, read
 [the search runbook](docs/supplier-directory-search.md).
+Before promoting or rolling back a directory deployment, read
+[the release validation runbook](docs/supplier-directory-release.md).
