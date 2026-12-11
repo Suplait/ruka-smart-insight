@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import pg from "pg";
 import { createApi } from "./api.mjs";
+import { createDirectoryQuery } from "./query.mjs";
 
 const { IDENTITY_ENDPOINT, IDENTITY_HEADER, AZURE_CLIENT_ID } = process.env;
 let access;
@@ -25,11 +26,15 @@ if (IDENTITY_ENDPOINT && (!IDENTITY_HEADER || !AZURE_CLIENT_ID)) throw new Error
 const pool = new pg.Pool({
   password,
   max: 5,
+  min: 1,
   connectionTimeoutMillis: 1300,
   statement_timeout: 1200,
   ...(IDENTITY_ENDPOINT ? { ssl: { rejectUnauthorized: true } } : {}),
 });
 pool.on("error", () => console.error("Directory connection lost"));
-const server = createServer(createApi({ pool, token: process.env.SUPPLIER_API_TOKEN }));
+const query = createDirectoryQuery(pool);
+const server = createServer(createApi({ pool: { query }, token: process.env.SUPPLIER_API_TOKEN }));
+// The platform's TCP readiness probe must wait until PostgreSQL is reachable.
+await query("SELECT 1");
 server.listen(Number(process.env.PORT ?? 8080), process.env.HOST ?? "0.0.0.0");
 process.on("SIGTERM", () => server.close(() => void pool.end()));

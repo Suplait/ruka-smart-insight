@@ -18,7 +18,7 @@ export default async function handler(request, response) {
     const upstream = await fetch(url, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
       redirect: "error",
-      signal: AbortSignal.timeout(2600),
+      signal: AbortSignal.timeout(4200),
     });
     if (upstream.status !== 200 && upstream.status !== 400) throw new Error("Directory API unavailable");
     return response.status(upstream.status).json(await upstream.json());

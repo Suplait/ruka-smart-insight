@@ -4,12 +4,13 @@ import { createServer } from "node:http";
 import { test } from "node:test";
 import pg from "pg";
 import { createApi } from "./api.mjs";
+import { createDirectoryQuery } from "./query.mjs";
 
 test("search and detail over HTTP with the restricted PostgreSQL role", {
   skip: process.env.PG_CATALOG_SEARCH_TEST !== "1",
 }, async (context) => {
   const pool = new pg.Pool({ max: 5 });
-  const server = createServer(createApi({ pool, token: "test" }));
+  const server = createServer(createApi({ pool: { query: createDirectoryQuery(pool) }, token: "test" }));
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const base = `http://127.0.0.1:${server.address().port}/api/suppliers/`;
