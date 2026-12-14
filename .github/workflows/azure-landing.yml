@@ -38,8 +38,16 @@ jobs:
           az storage blob download --auth-mode login --only-show-errors --no-progress \
             --account-name strukasupplierclc --container-name approved-releases \
             --name sii-2026-11-expansion-01.json --file "$release_dir/batch.json"
+          az storage blob download --auth-mode login --only-show-errors --no-progress \
+            --account-name strukasupplierclc --container-name approved-releases \
+            --name sii-2026-11-expansion-02.json --file "$release_dir/batch-02.json"
           az logout
-          printf '%s\n' '[{"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"}]' > "$release_dir/plan.json"
+          cat > "$release_dir/plan.json" <<'JSON'
+          [
+            {"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"},
+            {"file":"batch-02.json","sha256":"3c173ebcd55ae2ff858f4ad1eb0778a370c52b09e5675a79c6d8e5cd9d49c1ce"}
+          ]
+          JSON
           umask 022
           npm run build:supplier-expansion -- "$release_dir/plan.json"
       - run: sudo apt-get update && sudo apt-get install -y nginx
