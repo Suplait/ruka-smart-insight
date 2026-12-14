@@ -15,23 +15,31 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v3
       - run: npm ci
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.SUPPLIER_AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.SUPPLIER_AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
       - name: Build with the approved supplier catalog
         env:
-          SUPPLIER_RELEASE_URL: ${{ secrets.SUPPLIER_RELEASE_URL }}
+          AZURE_CORE_OUTPUT: none
         run: |
           set -euo pipefail
           umask 077
-          : "${SUPPLIER_RELEASE_URL:?Configure SUPPLIER_RELEASE_URL}"
           release_dir=$(mktemp -d)
           trap 'rm -rf -- "$release_dir"' EXIT
-          curl --proto '=https' --silent --fail --max-time 120 \
-            --output "$release_dir/batch.json" -- "$SUPPLIER_RELEASE_URL"
+          az storage blob download --auth-mode login --only-show-errors --no-progress \
+            --account-name strukasupplierclc --container-name approved-releases \
+            --name sii-2026-11-expansion-01.json --file "$release_dir/batch.json"
+          az logout
           printf '%s\n' '[{"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"}]' > "$release_dir/plan.json"
-          unset SUPPLIER_RELEASE_URL
           umask 022
           npm run build:supplier-expansion -- "$release_dir/plan.json"
       - run: sudo apt-get update && sudo apt-get install -y nginx
