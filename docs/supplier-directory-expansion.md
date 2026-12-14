@@ -92,10 +92,7 @@ Una identidad con `Storage Blob Data Contributor` puede crear el
 contenedor privado `approved-releases` y cargar el JSON aprobado con
 `az storage blob upload --auth-mode login --overwrite false`. Guardar
 el JSON como `sii-2026-11-expansion-01.json`, separado de los exports
-de candidatos y borradores. Para el build, usar una SAS de delegación de
-usuario con lectura del blob, sólo HTTPS y vencimiento registrado.
-Actualizar `SUPPLIER_RELEASE_URL` antes del vencimiento. Guardar la URL
-firmada únicamente como secreto del repositorio, sin copiarla a logs.
+de candidatos y borradores.
 
 El 14 de diciembre de 2026 se publicó el artefacto del CI `49402622445`
 en el release `sii-2026-11-expansion-01-49402622445-readable`. El release
@@ -107,10 +104,17 @@ y la búsqueda por `76289587-0` devolvió
 `comercial-el-manio-limitada-762895870`. Antes de revertir a un release
 que carezca de este lote, retirar el lote de búsqueda como se indica abajo.
 
-El secreto de build es independiente de las credenciales del servicio
-Node en `/etc/ruka-smart-insight/api.env` y de las identidades PostgreSQL.
-Renovar la SAS configurada el 14 de diciembre de 2026 antes de su
-vencimiento el 20 de diciembre de 2026.
+El build se autentica en Azure por OIDC con la identidad
+`supplier-directory-ci-reader` en el grupo del catálogo. Tiene
+`Storage Blob Data Reader` sobre el contenedor `approved-releases`.
+Las variables `SUPPLIER_AZURE_CLIENT_ID` y `SUPPLIER_AZURE_TENANT_ID`
+identifican la aplicación y el tenant en GitHub Actions. La credencial
+federada usa el emisor `https://token.actions.githubusercontent.com`,
+la audiencia `api://AzureADTokenExchange` y el sujeto
+`repo:Suplait/ruka-smart-insight:ref:refs/heads/main`. Para probar
+una rama, agregar una credencial con su referencia exacta y retirarla
+al terminar. El acceso de build es independiente de las credenciales del
+servicio Node y de las identidades PostgreSQL.
 
 ### Secuencia de publicación
 
@@ -127,10 +131,8 @@ vencimiento el 20 de diciembre de 2026.
    sitemaps. Conserva los perfiles originales y verifica que los assets
    referenciados existan en el build. No promover un build fallido.
 4. Publicar según el [runbook de Azure](azure-landing.md). El workflow
-   descarga el primer lote aprobado desde una URL HTTPS configurada en el
-   secreto de repositorio `SUPPLIER_RELEASE_URL`. Guardar el JSON aprobado
-   en almacenamiento privado y usar una URL de lectura que permanezca
-   vigente durante los builds. El workflow fija el SHA-256 aprobado y
+   descarga el primer lote aprobado de Azure Blob con su identidad federada.
+   El workflow fija el SHA-256 aprobado y
    falla si el lote no está disponible o cambia. Al agregar un lote,
    actualizar el paso de build para descargar e incluir todos los lotes
    aprobados que deban seguir publicados. Para un release manual usar el
