@@ -2,7 +2,17 @@
 set -euo pipefail
 pgbin="${PGBIN:-$(pg_config --bindir)}"
 cluster="$(mktemp -d /tmp/ruka-catalog-test.XXXXXX)"
-trap '"$pgbin/pg_ctl" -D "$cluster/db" -m fast -w stop >/dev/null 2>&1 || true; rm -rf -- "$cluster"' EXIT
+api_pid=
+vite_pid=
+cleanup() {
+  for pid in "$vite_pid" "$api_pid"; do
+    if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+  done
+  "$pgbin/pg_ctl" -D "$cluster/db" -m fast -w stop >/dev/null 2>&1 || true
+  rm -rf -- "$cluster"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
 "$pgbin/initdb" -D "$cluster/db" --locale=C.UTF-8 --auth=trust >/dev/null
 "$pgbin/pg_ctl" -D "$cluster/db" -o "-k $cluster -h ''" -l "$cluster/postgres.log" -w start
 unset PGHOSTADDR PGSERVICE PGOPTIONS
@@ -16,6 +26,18 @@ SQL
 PGUSER=test_catalog_importer node scripts/suppliers/catalog/import.mjs
 psql -Xq -v ON_ERROR_STOP=1 -f scripts/suppliers/catalog/migrations/*_index_directory_search.sql
 PGUSER=test_catalog_importer node scripts/suppliers/catalog/import.mjs
+if [[ "${1:-}" == --serve ]]; then
+  node scripts/suppliers/generate-directory.mjs
+  token="$(node -p 'require("node:crypto").randomBytes(24).toString("hex")')"
+  PGUSER=test_catalog_reader SUPPLIER_API_TOKEN="$token" HOST=127.0.0.1 PORT=8787 \
+    node services/supplier-directory/server.mjs &
+  api_pid=$!
+  SUPPLIER_API_TOKEN="$token" SUPPLIER_DEV_API_ORIGIN=http://127.0.0.1:8787 \
+    node_modules/.bin/vite --host 127.0.0.1 --port 8081 --strictPort &
+  vite_pid=$!
+  wait -n "$api_pid" "$vite_pid"
+  exit
+fi
 PGUSER=test_catalog_reader PG_CATALOG_SEARCH_TEST=1 node --test services/supplier-directory/postgres.test.mjs
 PGUSER=test_catalog_reader node scripts/suppliers/catalog/verify.mjs
 psql -Xq -v ON_ERROR_STOP=1 -f scripts/suppliers/catalog/migrations/*_stage_directory_expansion.sql

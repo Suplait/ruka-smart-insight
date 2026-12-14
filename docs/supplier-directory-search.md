@@ -89,6 +89,20 @@ npm run build:supplier-poc
 PGBIN=/usr/lib/postgresql/17/bin bash scripts/suppliers/catalog/test-postgres.sh
 ```
 
+Para probar en navegador sin configurar una base a mano, ejecutar desde la
+raíz del repo después de instalar dependencias:
+
+```sh
+npm ci --prefix services/supplier-directory
+PGBIN=/usr/lib/postgresql/17/bin bash scripts/suppliers/catalog/test-postgres.sh --serve
+```
+
+Este modo crea PostgreSQL temporal, importa el catálogo base y conecta
+Vite con la API usando un token local aleatorio. Abrir
+http://127.0.0.1:8081/proveedores?q=colun. El puerto 8081 permite mantener
+otra sesión de Vite en 8080. Al presionar Ctrl+C se retiran los dos
+servidores y se elimina el clúster temporal.
+
 Para explorar manualmente, aplicar las migraciones e importar las fichas
 en un PostgreSQL de desarrollo dedicado. Iniciar el servicio con las
 variables libpq del rol lector y un token local. Luego iniciar Vite con el
