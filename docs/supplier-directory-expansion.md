@@ -78,6 +78,34 @@ Conservar el HTML y sus assets como una unidad al preparar un deployment.
 
 ## Publicación y seguimiento
 
+### Primer lote de expansión en Azure
+
+El lote `sii-2026-11-expansion-01` contiene 1.000 fichas aprobadas. Se
+cargó en stage en `supplier_directory` y se repitió la carga para
+comprobar idempotencia. La activación sigue pendiente. La huella aprobada es
+`67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd`.
+
+El artefacto de build se aloja en la cuenta Blob `strukasupplierclc`,
+grupo `rg-ruka-supplier-directory-clc`, región Chile Central. La cuenta
+tiene deshabilitados el acceso público a blobs y las claves compartidas.
+Una identidad con `Storage Blob Data Contributor` puede crear el
+contenedor privado `approved-releases` y cargar el JSON aprobado con
+`az storage blob upload --auth-mode login --overwrite false`. Guardar
+el JSON como `sii-2026-11-expansion-01.json`, separado de los exports
+de candidatos y borradores. Para el build, usar una SAS de delegación de
+usuario con lectura del blob, sólo HTTPS y vencimiento registrado.
+Actualizar `SUPPLIER_RELEASE_URL` antes del vencimiento. Guardar la URL
+firmada únicamente como secreto del repositorio, sin copiarla a logs.
+
+Al 14 de diciembre de 2026, la cuenta está creada. La identidad operadora
+no pudo crear el contenedor por falta de permisos sobre los datos. La
+ejecución `49398277960` recibió `SUPPLIER_RELEASE_URL` vacío y falló antes
+de compilar. Confirmar que el build de la rama pasa antes de hacer merge.
+El secreto de build es independiente de las credenciales del servicio
+Node en `/etc/ruka-smart-insight/api.env` y de las identidades PostgreSQL.
+
+### Secuencia de publicación
+
 1. Aplicar la migración de activación `20261211210651_activate_directory_expansion.sql`
    desde la red privada. Mantener la identidad importadora para el stage y la
    activación. La identidad lectora sigue consultando las mismas vistas.
