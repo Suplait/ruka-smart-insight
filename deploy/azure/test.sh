@@ -7,7 +7,7 @@ origin="http://127.0.0.1:$port"
 cleanup() {
   if [[ -f $dir/nginx.pid ]]; then "$nginx" -p "$dir" -c nginx.conf -s stop; fi
   if [[ -n ${api_pid:-} ]]; then kill "$api_pid" 2>/dev/null || true; fi
-  find "$dir" -depth -delete
+  find "$dir" -ignore_readdir_race -depth -delete
 }
 trap cleanup EXIT
 

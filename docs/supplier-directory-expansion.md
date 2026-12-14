@@ -82,7 +82,7 @@ Conservar el HTML y sus assets como una unidad al preparar un deployment.
 
 El lote `sii-2026-11-expansion-01` contiene 1.000 fichas aprobadas. Se
 cargó en stage en `supplier_directory` y se repitió la carga para
-comprobar idempotencia. La activación sigue pendiente. La huella aprobada es
+comprobar idempotencia. La huella aprobada es
 `67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd`.
 
 El artefacto de build se aloja en la cuenta Blob `strukasupplierclc`,
@@ -97,12 +97,20 @@ usuario con lectura del blob, sólo HTTPS y vencimiento registrado.
 Actualizar `SUPPLIER_RELEASE_URL` antes del vencimiento. Guardar la URL
 firmada únicamente como secreto del repositorio, sin copiarla a logs.
 
-Al 14 de diciembre de 2026, la cuenta está creada. La identidad operadora
-no pudo crear el contenedor por falta de permisos sobre los datos. La
-ejecución `49398277960` recibió `SUPPLIER_RELEASE_URL` vacío y falló antes
-de compilar. Confirmar que el build de la rama pasa antes de hacer merge.
+El 14 de diciembre de 2026 se publicó el artefacto del CI `49402622445`
+en el release `sii-2026-11-expansion-01-49402622445-readable`. El release
+anterior para rollback es `10fb17584de4ae9d3d5ad49aeb0955bf888d27a0`.
+El job temporal en `cae-supplier-directory-clc`, con identidad
+`supplier-directory-importer`, validó la entrega pública de las 1.000
+fichas y confirmó su activación. El sitemap público enumeró 2.000 fichas
+y la búsqueda por `76289587-0` devolvió
+`comercial-el-manio-limitada-762895870`. Antes de revertir a un release
+que carezca de este lote, retirar el lote de búsqueda como se indica abajo.
+
 El secreto de build es independiente de las credenciales del servicio
 Node en `/etc/ruka-smart-insight/api.env` y de las identidades PostgreSQL.
+Renovar la SAS configurada el 14 de diciembre de 2026 antes de su
+vencimiento el 20 de diciembre de 2026.
 
 ### Secuencia de publicación
 
