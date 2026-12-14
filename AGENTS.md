@@ -29,3 +29,47 @@ Before promoting or rolling back a directory deployment, read
 [the release validation runbook](docs/supplier-directory-release.md).
 For catalog expansion, follow
 [the staged batch runbook](docs/supplier-directory-expansion.md).
+
+## Production Hosting
+
+`www.ruka.ai` is served through Cloudflare to Nginx on the shared Azure VM
+`20.118.243.185`. Use `suplait` for SSH administration and
+`ruka-smart-insight` for app deployments and the Node service. Node is
+managed with Mise. Keep changes scoped to this app's vhost and service.
+
+- App root: `/var/www/ruka-smart-insight`. The `current` symlink selects an
+  atomic release in `releases/`. Nginx serves prerendered HTML from
+  `current/dist` and retained hashed assets from `shared/assets`.
+- Node runs as `ruka-smart-insight.service` and listens on
+  `/run/ruka-smart-insight/api.sock`. Its server-only environment and TLS
+  files live in `/etc/ruka-smart-insight/`. Keep credentials out of Git.
+- Nginx uses a dedicated `ruka-smart-insight` vhost and writes access and
+  error logs to `/var/log/nginx/ruka-smart-insight.access.log` and
+  `/var/log/nginx/ruka-smart-insight.error.log`.
+
+Deploy scripts live in `deploy/azure/`. Follow the
+[Azure and Cloudflare runbook](docs/azure-landing.md) for release validation,
+cache purges and rollback.
+
+### Production Deployment
+
+1. Review the [Azure runbook](docs/azure-landing.md) and record the active
+   release with `readlink /var/www/ruka-smart-insight/current` on the VM.
+   If the release changes Nginx or systemd configuration, apply the
+   reviewed configuration before publishing and validate it with `nginx -t`.
+2. Merge the validated changes into `main`. The **Azure landing** GitHub
+   Actions workflow runs `npm ci`, `npm run build` and the Nginx delivery
+   tests using Node managed by Mise. With `AZURE_LANDING_ENABLED=1` and the
+   deployment SSH secrets configured, it publishes to Azure. For a manual
+   release, build the intended `main` commit with Mise, run
+   `deploy/azure/test.sh`, package it with `deploy/azure/package.sh` and pass
+   the archive on stdin to `deploy/azure/release.sh RELEASE_ID` on the VM
+   as `ruka-smart-insight`, with `RUKA_ORIGIN_IP=127.0.0.1`.
+3. Confirm the deployment switched `current` to the intended release and
+   passed its origin probes. After success, purge the `www.ruka.ai` hostname
+   cache in Cloudflare if the workflow did not already purge it. Verify
+   the public landing, a real provider profile, a missing profile (404),
+   a provider search (200), and webinar (410).
+4. If public checks regress, run `release.sh PREVIOUS_RELEASE_ID --rollback`
+   as the deploy user with `RUKA_ORIGIN_IP=127.0.0.1`. Purge the hostname
+   cache and repeat the public checks against the restored release.
