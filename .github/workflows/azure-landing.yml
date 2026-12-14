@@ -31,6 +31,8 @@ jobs:
           curl --proto '=https' --silent --fail --max-time 120 \
             --output "$release_dir/batch.json" -- "$SUPPLIER_RELEASE_URL"
           printf '%s\n' '[{"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"}]' > "$release_dir/plan.json"
+          unset SUPPLIER_RELEASE_URL
+          umask 022
           npm run build:supplier-expansion -- "$release_dir/plan.json"
       - run: sudo apt-get update && sudo apt-get install -y nginx
       - run: deploy/azure/test.sh
