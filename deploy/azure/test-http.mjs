@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { readdir, readFile } from "node:fs/promises";
+
+const origin = process.argv[2];
+const get = async (route, status, headers = {}, method = "GET") => {
+  const response = await fetch(new URL(route, origin), {
+    method,
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+    headers: { "User-Agent": "Googlebot" },
+  });
+  assert.equal(response.status, status, route);
+  assert.equal(response.headers.get("x-frame-options"), "DENY", route);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff", route);
+  for (const [key, expected] of Object.entries(headers)) {
+    assert.equal(response.headers.get(key), expected, `${route}: ${key}`);
+  }
+  return response.text();
+};
+
+const dirs = await readdir("dist/proveedores", { withFileTypes: true });
+const supplier = dirs.find((dir) => dir.isDirectory() && dir.name !== "pagina").name;
+for (const route of ["/", `/proveedores/${supplier}`, "/blog", "/ayuda"]) {
+  const html = await get(route, 200);
+  assert.match(html, /<title[^>]*>[^<]+<\/title>/);
+  assert.equal(html, await readFile(`dist${route === "/" ? "" : route}/index.html`, "utf8"), route);
+  if (route.startsWith("/proveedores/")) assert.match(html, /application\/ld\+json/);
+}
+await get(`/proveedores/${supplier}/?utm_source=test`, 200);
+await get("/proveedores/pagina/2", 200);
+await get("/proveedores/pagina/999999", 404);
+await get("/proveedores/no-existe-qa", 404);
+await get("/blog/no-existe-qa", 404);
+await get("/no-existe-qa", 404);
+await get("/supplier-data/test.json", 404, { "x-robots-tag": "noindex, nosnippet" }, "HEAD");
+for (const route of ["/blog.md", "/readable/blog.md"]) {
+  await get(route, 200, {
+    "content-type": "text/markdown; charset=utf-8",
+    "x-robots-tag": "noindex, follow",
+  });
+}
+await get("/expedientes/registrar-compras-toteat.pdf", 200, {
+  "content-type": "application/pdf",
+  link: '<https://www.ruka.ai/procesos/registrar-compras-toteat>; rel="canonical"',
+});
+await get("/rss.xml", 200, { "content-type": "application/rss+xml; charset=utf-8" });
+await get("/sitemap.xml", 200, { "content-type": "application/xml; charset=utf-8" });
+await get("/robots.txt", 200, { "content-type": "text/plain; charset=utf-8" });
+await get("/llms-full.txt", 200, { "x-robots-tag": "noindex, follow" });
+await get("/one/contacto/", 200, { "x-robots-tag": "noindex, follow" });
+await get("/works", 301, { location: "/one" });
+await get("/works/contacto", 301, { location: "/one/contacto" });
+await get("/precios?utm_source=test", 301, { location: "/?utm_source=test#precios" });
+await get("/v2/old", 301, { location: "/" });
+await get("/precios/", 301, { location: "/#precios" });
+await get("/api/openapi.json", 200);
+assert.match(await get("/api/webinar", 410, { "x-robots-tag": "noindex, nofollow, noarchive" }), /<html/);
+assert.equal(await get("/webinar/", 410, {}, "HEAD"), "");
+await get("/api/suppliers/search?q=tomate", 503, { "cache-control": "no-store", "retry-after": "5" });
+await get("/api/suppliers/search", 405, { allow: "GET" }, "POST");
+await get("/api/supplier-poc?slug=test", 404, { "cache-control": "private, no-store" });
+await get("/proveedores-poc/test", 404, { "x-robots-tag": "noindex, nofollow" });
+await get("/api/unknown", 404);
+await get("/blog", 200, {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "cloudflare-cdn-cache-control": "public, max-age=300, stale-while-revalidate=60",
+});
+const asset = (await readdir("dist/assets")).find((name) => name.endsWith(".js"));
+await get(`/assets/${asset}`, 200, { "cache-control": "public, max-age=31536000, immutable" }, "HEAD");
+await get("/assets/ruka-digital-operator-hero.webp", 200, {
+  "cache-control": "public, max-age=0, must-revalidate",
+}, "HEAD");
+await get("/assets/no-existe-qa.js", 404, { "cache-control": "no-store" });
+console.log("Azure HTTP contract verified.");

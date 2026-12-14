@@ -1,0 +1,66 @@
+name: Azure landing
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure-landing
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v3
+      - run: npm ci
+      - run: npm run build
+      - run: sudo apt-get update && sudo apt-get install -y nginx
+      - run: deploy/azure/test.sh
+      - run: deploy/azure/package.sh release.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azure-landing
+          path: |
+            release.tar.gz
+            deploy/azure/release.sh
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.AZURE_LANDING_ENABLED == '1'
+    runs-on: ubuntu-latest
+    environment: azure-landing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: azure-landing
+      - name: Deploy and probe origin
+        env:
+          SSH_KEY: ${{ secrets.AZURE_LANDING_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.AZURE_LANDING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/landing-key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          target=ruka-smart-insight@20.118.243.185
+          ssh_opts=(-i ~/.ssh/landing-key -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+          scp "${ssh_opts[@]}" deploy/azure/release.sh "$target:.ci-release.sh"
+          ssh "${ssh_opts[@]}" "$target" "RUKA_ORIGIN_IP=127.0.0.1 bash .ci-release.sh $GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" < release.tar.gz
+      - name: Purge landing edge cache
+        if: vars.CLOUDFLARE_LANDING_PURGE_ENABLED == '1'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_LANDING_PURGE_TOKEN }}
+          CF_ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail-with-body --retry 3 \
+            -X POST -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' \
+            --data '{"hosts":["www.ruka.ai"]}' \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" | jq -e '.success == true'

@@ -1,0 +1,21 @@
+[Unit]
+Description=Ruka public website API
+After=network.target
+
+[Service]
+User=ruka-smart-insight
+Group=www-data
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/ruka-smart-insight/api.env
+ExecStart=@NODE@ /opt/ruka-smart-insight/server.mjs
+RuntimeDirectory=ruka-smart-insight
+RuntimeDirectoryMode=0750
+UMask=0007
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
