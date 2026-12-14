@@ -23,8 +23,9 @@ sola cuarentena: no publica parcialmente un archivo ambiguo.
 ## Salida pública
 
 Cada ficha produce HTML y un JSON independiente. El cliente solo importa un
-manifiesto compacto y 20 resultados iniciales. Shards de 250 entradas contienen
-únicamente datos de búsqueda. Los perfiles completos no entran en ese bundle.
+manifiesto compacto y 25 resultados iniciales. Los filtros consultan la API
+paginada. Los perfiles completos quedan fuera del bundle de búsqueda. Ver
+[el procedimiento de búsqueda](supplier-directory-search.md).
 Los JSON auxiliares tienen X-Robots-Tag noindex; las fichas HTML tienen canonical,
 Organization de la entidad y fuentes visibles. No hay rating ni relación de
 partnership inferida.
@@ -47,10 +48,55 @@ No restaurar un JSON público aislado dejando el HTML o sitemap incoherente.
 
 ## Antes de escalar
 
-La prueba reproducible `scripts/suppliers/benchmark.mjs` usa exclusivamente datos
-sintéticos y mide 1k/10k/32k renders del mismo componente. No demuestra derechos
-de publicación, rendimiento móvil ni tiempo de subida a hosting. A 32k el HTML
-aproxima 1 GB: validar presupuesto y límite del proveedor antes de ampliar.
+Medir primero el build real con el catálogo vigente y luego la entrega local
+sintética por tamaño. Ejecutar desde la raíz con las dependencias instaladas:
+
+```sh
+/usr/bin/time -v npm run build
+du -sh dist
+node_modules/.bin/vite build --ssr scripts/suppliers/benchmark-entry.tsx --outDir dist-ssr
+for size in 1000 10000 30000; do
+  node scripts/suppliers/benchmark.mjs dist-ssr/benchmark-entry.js "$size" || break
+done
+```
+
+Cada tamaño usa un proceso separado. Mide generación de artefactos de
+directorio, render de ficha y metadatos, escritura en disco temporal, bytes
+lógicos y pico RSS. Conserva estructura y longitud aproximada de las fichas
+vigentes, con identidades sintéticas. El benchmark no ejecuta el build completo
+a 30k ni mide límites de Vercel. La guarda de 1.000 sigue activa.
+
+Medición local del 10-12-2026 (Node 24.11.0, Vite 5.4.20, temporal en
+tmpfs). Una corrida por tamaño, con otras validaciones locales en paralelo.
+
+| Fichas | Tiempo total | Pico RSS | Bytes de salida | Archivos |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.000 | 13,98 s | 191 MiB | 85.728.936 | 2.045 |
+| 10.000 | 87,23 s | 295 MiB | 857.727.807 | 20.441 |
+| 30.000 | 282,82 s | 406 MiB | 2.574.280.532 | 61.321 |
+
+La salida medida incluye fragmentos de ficha con metadatos y JSON del
+directorio. El build del sitio con el catálogo vigente produjo 1.116 rutas
+prerenderizadas y aproximadamente 146 MiB en `dist`. El gate editorial quedó
+bloqueado por revisiones vencidas de comparativas. La validación independiente
+del HTML de las 1.000 fichas pasó.
+
+Perfilar sólo un export autorizado que proyecte desde origen `rut`,
+`legalName`, `activity`, `commune`, `region` y, cuando existan, `name`
+y `website` pública corporativa verificada. Formato JSON, arreglo de objetos
+con valores texto o null. No usar volcados de tenants.
+
+```sh
+node scripts/suppliers/profile-candidates.mjs /ruta-privada/candidatos.json
+```
+
+El resultado se limita a conteos. `present` y `complete` cuentan RUTs
+únicos válidos sin conflicto en campos obligatorios. Dividir cada conteo por
+`uniqueRut` para reportar cobertura conservadora sobre el universo válido.
+`complete` mide presencia de campos. Antes de publicar, verificar origen
+oficial, identidad jurídica, utilidad y privacidad. Un RUT con versiones
+distintas de los campos obligatorios queda fuera de la completitud hasta
+resolver el conflicto, incluso cuando una versión sólo tiene campos vacíos.
 
 No promover más de 1.000 fichas sin revisión de arquitectura: búsqueda por
 prefijo/categoría bajo demanda, caché y generación incremental del HTML por hash,

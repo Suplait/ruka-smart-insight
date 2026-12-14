@@ -108,7 +108,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -123,15 +123,13 @@
         "billing"
       ],
       "sources": [
-        "https://www.tupana.ai/facturacion",
-        "https://www.tupana.ai/cobranza",
-        "https://www.tupana.ai/conciliacion-bancaria",
-        "https://www.tupana.ai/api-factura"
+        "https://www.tupana.ai/api-factura",
+        "https://www.tupana.ai/api-bancaria"
       ],
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -152,7 +150,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -175,7 +173,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -197,7 +195,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -220,7 +218,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -242,7 +240,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -264,7 +262,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },
@@ -287,7 +285,7 @@
       "owner": "Ruka",
       "author": "Camilo Silva",
       "reviewer": "Contraste documental con fuentes oficiales y límites comprobados de Ruka; sin prueba del servicio de terceros",
-      "reviewedAt": "2026-10-26",
+      "reviewedAt": "2026-12-11",
       "reviewWithinDays": 30,
       "status": "approved"
     },

@@ -1,0 +1,152 @@
+# Ampliación por lotes del directorio
+
+El catálogo publicado parte de las 1.000 fichas del release
+`2026-10-26-sii-1000`. El nuevo importador prepara lotes en tablas privadas.
+Las fichas preparadas quedan fuera del buscador, las rutas y los sitemaps.
+La ampliación requiere un export autorizado, revisión editorial y una
+entrega pública validada para las nuevas fichas.
+
+## Preparar un lote
+
+1. Identificar la fuente autorizada y guardar su export fuera de Git. La
+   extracción sólo admite RUT, razón social, nombre comercial, giro,
+   comuna, región y web corporativa pública verificada. Excluir toda
+   información de facturas, montos, relaciones con clientes, datos
+   bancarios y contactos personales.
+2. Ejecutar `node scripts/suppliers/profile-candidates.mjs /ruta/privada/export.json`
+   y registrar conteos de RUT válidos, únicos, duplicados, conflictos y
+   campos completos. Resolver conflictos con fuentes oficiales. Un RUT
+   válido y un registro completo son condiciones de entrada para revisión.
+3. Preparar perfiles en el formato editorial de `config/supplier-profiles.json`
+   y aprobaciones con el contrato de `config/supplier-approvals.json`. Cada
+   ficha nueva requiere actividad, comuna y región verificadas. Una web
+   faltante es válida si la ficha cumple la revisión y el contrato.
+4. Empaquetar fuera de Git un JSON único con estas claves exactas:
+
+| Campo | Contenido |
+| --- | --- |
+| `version` | Número 1 |
+| `id` | Identificador de lote, en formato slug |
+| `sourceSha256` | SHA-256 del export autorizado |
+| `profiles` | Entre 1 y 5.000 perfiles revisados |
+| `approvals` | Una aprobación con SHA-256 exacto por perfil |
+| `lastmod` | Objeto que vincula cada slug a la fecha ISO de su cambio sustantivo |
+
+5. Recibir aprobación del SHA-256 del archivo completo. Ejecutar:
+
+```sh
+node scripts/suppliers/catalog/expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256"
+```
+
+El comando valida los bytes, el perfil, la aprobación y las fechas. Su
+salida contiene identificador y conteo. La importación inicial conserva su
+contrato de 1.000 perfiles y el validador de fichas conserva su contrato
+editorial.
+
+## Preparar en PostgreSQL
+
+Aplicar `scripts/suppliers/catalog/migrations/20261211202325_stage_directory_expansion.sql`
+como administrador desde la red privada. Usar la identidad importadora y
+la configuración de conexión del [procedimiento PostgreSQL](supplier-directory-postgres.md).
+
+```sh
+node scripts/suppliers/catalog/expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256" --stage
+```
+
+El lote se registra en una transacción. Una repetición verifica el mismo
+conjunto. Un ID de lote con bytes distintos falla. Un RUT o slug que colisiona
+con una ficha publicada provoca rollback. Las tablas guardan la proyección
+específica del catálogo, las huellas de origen y perfil, y el lastmod. El
+lector público carece de acceso. Conservar el JSON editorial aprobado fuera
+del servidor y de Git para generar y auditar la futura publicación.
+
+## Ensayar la entrega del lote
+
+Generar el bundle Vite y renderizar las fichas en un directorio nuevo,
+fuera del checkout:
+
+```sh
+npm run build:supplier-poc
+node scripts/suppliers/catalog/render-expansion.mjs   /ruta/privada/lote.json "$APPROVED_SHA256" /ruta/privada/ensayo-lote
+```
+
+El ensayo genera HTML, JSON de las fichas e inventario de slugs y fechas.
+Comprueba canonical, título de ficha, descripción, RUT, JSON-LD y huella
+del perfil embebido. Utiliza la plantilla y los assets de ese mismo
+build. El inventario y los archivos del ensayo quedan fuera de `dist`.
+Conservar el HTML y sus assets como una unidad al preparar un deployment.
+
+## Publicación y seguimiento
+
+1. Aplicar la migración de activación `20261211210651_activate_directory_expansion.sql`
+   desde la red privada. Mantener la identidad importadora para el stage y la
+   activación. La identidad lectora sigue consultando las mismas vistas.
+2. Preparar un plan privado fuera de Git. Usar una lista JSON de objetos
+   `{ "file": "/ruta/al/lote.json", "sha256": "<huella aprobada>" }`.
+   Incluir todos los lotes que ya están activos, además del nuevo lote.
+   Las rutas relativas se resuelven desde el archivo de plan.
+3. Ejecutar `npm run build:supplier-expansion -- /ruta/privada/plan.json`.
+   El comando ejecuta el build vigente, valida las fichas aprobadas,
+   agrega HTML y JSON al artefacto de entrega y regenera la familia de
+   sitemaps. Conserva los perfiles originales y verifica que los assets
+   referenciados existan en el build. No promover un build fallido.
+4. Publicar manualmente el proyecto Vercel con ese comando de build y el plan
+   accesible al entorno de build. Si se usa un build local de Vercel, conservar
+   sus funciones y rewrites al publicar el artefacto preconstruido.
+   Registrar el deployment estable y el candidato, y comprobar que el sitio
+   sirve las fichas y sus recursos. Los perfiles nuevos ya tienen destino
+   público en este punto. El buscador los incorpora en el paso siguiente.
+5. Desde un runner autorizado en la VNet y con la identidad importadora, ejecutar
+   `node scripts/suppliers/catalog/activate-expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256"`.
+   La activación comprueba HTML, JSON de navegación, canonical, JSON-LD,
+   indexabilidad, huella y lastmod contra `www.ruka.ai`. El sitemap debe
+   incluir también todos los slugs que ya están activos. Sólo entonces
+   inserta los proveedores, su auditoría y el recibo en una transacción.
+   El importador verifica otra vez que el stage coincide exactamente.
+6. Verificar en la API y la interfaz pública que los nuevos RUT sean
+   buscables y que las URLs anteriores sigan respondiendo. Registrar los
+   resultados junto con el identificador y la huella del lote.
+
+El generador `supplierSitemapFiles` divide las URLs en archivos de hasta
+5.000 entradas y conserva el `lastmod` de cada ficha. El build base
+mantiene 2.000 entradas por archivo. Las fichas que sólo están en stage
+quedan fuera del inventario de producción.
+
+## Retirada y expansión gradual
+
+Para revertir un lote activo, usar
+`node scripts/suppliers/catalog/withdraw-expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256"`
+desde el runner privado. Se desactiva su visibilidad en búsqueda y detalle
+de la API, conservando sus filas, RUT, slugs y auditoría. Después restaurar
+el deployment anterior completo, con su HTML y sus sitemaps, como indica el
+[procedimiento de rollback](supplier-directory-release.md). Verificar
+también la retirada en web y caché. La retirada sigue disponible cuando
+vence la revisión editorial. La reactivación exige volver a comprobar el
+deployment y la aprobación vigente.
+
+Promover en niveles de 2.000, 5.000, 10.000 y total publicable. Registrar
+por lote la cobertura de URLs activas, estados HTTP, errores de rastreo e
+indexación en Search Console, latencia y fallas del buscador, CPU y
+créditos en Azure. Ante regresión, detener y conservar la evidencia.
+
+## Corte SII de noviembre de 2026
+
+Con un CSV privado de una columna `rut` y un directorio con los tres ZIP
+oficiales más `sources-manifest.json`, ejecutar:
+
+```sh
+python3 scripts/suppliers/catalog/enrich-sii-candidates.py /ruta/privada/candidatos-ruka.csv /ruta/privada/fuentes-sii
+node scripts/suppliers/catalog/draft-sii-2025.mjs /ruta/privada/resultados/enriched.jsonl /ruta/privada/lote-borrador.json 2026-12-14 1000
+```
+
+El cruce verifica el SHA-256 de los tres ZIP contra el manifiesto. Procesa
+los TXT tabulados por streaming. Excluye antecedentes ambiguos y escribe
+resultados y motivos en un directorio privado. El adaptador conserva
+la selección basada en SHA-256 de los RUT dada la misma fecha de entrada,
+excluye RUT publicados y deriva slugs con sufijo RUT. Reutiliza las
+categorías editoriales de sectores previamente clasificados de forma
+inequívoca. Para los otros sectores usa «Otros servicios y actividades».
+La ubicación corresponde al año comercial 2025. El lote omite dotación,
+sitios, canales, fechas de inicio y fechas de actividad sin evidencia.
+El borrador no incluye aprobaciones. Sellar el lote sólo después de la
+revisión y guardar su SHA-256 aprobado según el procedimiento anterior.

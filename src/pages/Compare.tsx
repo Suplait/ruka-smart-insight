@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { resourceLinkClass } from "@/components/resources/ResourceLayout";
 import NotFound from "@/pages/NotFound";
 import comparisons from "@/content/comparisons.json";
+import pageModified from "@/content/pageModified.json";
 import { comparisonExperience } from "@/content/comparisonExperience";
 import { ComparisonTasks } from "@/components/resources/ComparisonTasks";
 import { ComparisonFit, ComparisonInspect, ComparisonSnapshot } from "@/components/resources/ComparisonDecision";
@@ -112,7 +113,7 @@ function ComparisonDetail({ guide }: { guide: Guide }) {
   const date = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.reviewedAt}T12:00:00Z`));
   const related = [...comparisons.filter(item => item.category === guide.category && item.slug !== guide.slug), ...comparisons.filter(item => item.category !== guide.category)].slice(0, 3);
   return <Frame>
-    <MarketingSeo path={path} title={guide.title} description={guide.description} name={`Ruka vs. ${guide.brand}`} faqs={guide.faqs} primaryEntity={{ "@type": "Article", "@id": `https://www.ruka.ai${path}#guide`, headline: `Ruka vs. ${guide.brand}`, description: guide.description, datePublished: guide.reviewedAt, dateModified: guide.reviewedAt, inLanguage: "es-CL", isAccessibleForFree: true, articleSection: guide.category, citation: guide.sources.map(source => ({ "@type": "CreativeWork", name: source.label, url: source.url })), author: { "@type": "Person", name: "Camilo Silva", jobTitle: "CEO y Founder de Ruka", url: "https://www.ruka.ai/about" }, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `https://www.ruka.ai${path}#webpage` } }} />
+    <MarketingSeo path={path} title={guide.title} description={guide.description} name={`Ruka vs. ${guide.brand}`} faqs={guide.faqs} primaryEntity={{ "@type": "Article", "@id": `https://www.ruka.ai${path}#guide`, headline: `Ruka vs. ${guide.brand}`, description: guide.description, datePublished: guide.publishedAt, dateModified: pageModified[path as keyof typeof pageModified] ?? guide.publishedAt, inLanguage: "es-CL", isAccessibleForFree: true, articleSection: guide.category, citation: guide.sources.map(source => ({ "@type": "CreativeWork", name: source.label, url: source.url })), author: { "@type": "Person", name: "Camilo Silva", jobTitle: "CEO y Founder de Ruka", url: "https://www.ruka.ai/about" }, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `https://www.ruka.ai${path}#webpage` } }} />
     <Link to="/comparar" className={`${resourceLinkClass} mb-7 text-sm`}><ArrowLeft size={16} aria-hidden="true" /> Todas las comparativas</Link>
     <header className="grid gap-9 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:gap-16">
       <div>

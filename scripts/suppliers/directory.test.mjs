@@ -50,9 +50,16 @@ test("search is compact, initial load capped and shard names stable", () => {
   assert.ok(artifacts.shards.every(s => s.entries.length <= 250 && s.entries.every(row => !("checks" in row))));
   assert.deepEqual(directoryArtifacts(records), directoryArtifacts([...records].reverse()));
 });
+test("Atacama stays selectable for the new official release", () => {
+  assert.ok(directoryArtifacts(records).manifest.regions.includes("III REGION DE ATACAMA"));
+});
 test("public registry rejects private fields, fabricated periods and contradictory identities", () => {
   const registry = records.find(row => row.registry?.annual)?.registry;
-  assert.deepEqual(registryIssues(registry), []);
+  const checkedAt = new Date("2026-12-14T12:00:00Z");
+  assert.deepEqual(registryIssues(registry, checkedAt), []);
+  const recent = { ...registry, sourceDate: "2026-11", annual: { ...registry.annual, year: 2025, employees: null } };
+  assert.deepEqual(registryIssues(recent, checkedAt), []);
+  assert.ok(registryIssues({ ...recent, annual: { ...recent.annual, employees: 10 } }, checkedAt).length);
   for (const change of [
     { invoiceCount: 999 }, { bankAccount: "private" }, { sourceDate: "2027-01" },
     { startedAt: "2026-02-30" }, { legalType: "PERSONA NATURAL", legalSubtype: "individual" },
@@ -60,7 +67,7 @@ test("public registry rejects private fields, fabricated periods and contradicto
     { annual: { ...registry.annual, year: 2026 } },
     { annual: { ...registry.annual, email: "private@example.com" } },
     { annual: { ...registry.annual, employees: -1 } },
-  ]) assert.ok(registryIssues({ ...registry, ...change }).length > 0);
+  ]) assert.ok(registryIssues({ ...registry, ...change }, checkedAt).length > 0);
 });
 test("a public-only profile does not invent a supplier contact channel", () => {
   const row = records.find(item => item.website === null && item.channel === null);

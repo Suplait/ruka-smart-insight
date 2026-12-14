@@ -6,18 +6,18 @@ import path from "node:path";
 export const supplierDigest = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const fields = ["slug", "name", "legalName", "rut", "aliases", "category", "summary", "identityNote", "website", "channel", "checks", "sources", "reviewedAt"];
 const isoDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-export function registryIssues(registry) {
+export function registryIssues(registry, now = new Date()) {
   if (!registry || typeof registry !== "object" || Array.isArray(registry)) return ["invalid public registry"];
   const issues = [];
   const keys = ["sourceDate", "legalType", "legalSubtype", "startedAt", "activities", "annual"];
   if (Object.keys(registry).some(key => !keys.includes(key)) || keys.some(key => !(key in registry))) issues.push("registry field allowlist");
-  if (registry.sourceDate !== "2026-08" || !(registry.legalType?.includes("PERSONA JURIDICA") || (registry.legalType === "ORG. SIN FINES DE LUCRO" && registry.legalSubtype?.toLowerCase() === "cooperativa")) || !registry.legalSubtype?.trim() || (registry.startedAt !== null && !isoDate(registry.startedAt))) issues.push("registry identity and date");
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(registry.sourceDate ?? "") || registry.sourceDate > now.toISOString().slice(0, 7) || !(registry.legalType?.includes("PERSONA JURIDICA") || (registry.legalType === "ORG. SIN FINES DE LUCRO" && registry.legalSubtype?.toLowerCase() === "cooperativa")) || !registry.legalSubtype?.trim() || (registry.startedAt !== null && !isoDate(registry.startedAt))) issues.push("registry identity and date");
   const activities = registry.activities;
   if (!Array.isArray(activities) || !activities.length || new Set(activities.map(a => a?.code)).size !== activities.length || activities.some(a => !a || Object.keys(a).some(key => !["code", "description", "registeredAt"].includes(key)) || !/^\d{6}$/.test(a.code) || typeof a.description !== "string" || a.description.length < 5 || (a.registeredAt !== null && !isoDate(a.registeredAt)))) issues.push("registry activities");
   if (registry.annual !== null) {
     const annual = registry.annual;
     const annualKeys = ["year", "region", "province", "commune", "sector", "subsector", "mainActivity", "employees"];
-    if (!annual || typeof annual !== "object" || Object.keys(annual).some(key => !annualKeys.includes(key)) || annualKeys.some(key => !(key in annual)) || annual.year !== 2024 || annualKeys.filter(key => !["year", "employees"].includes(key)).some(key => typeof annual[key] !== "string" || !annual[key].trim()) || (annual.employees !== null && (!Number.isSafeInteger(annual.employees) || annual.employees < 0))) issues.push("historical registry values");
+    if (!annual || typeof annual !== "object" || Object.keys(annual).some(key => !annualKeys.includes(key)) || annualKeys.some(key => !(key in annual)) || (!Number.isInteger(annual.year) || annual.year < 2020 || annual.year >= Number(registry.sourceDate?.slice(0, 4))) || annualKeys.filter(key => !["year", "employees"].includes(key)).some(key => typeof annual[key] !== "string" || !annual[key].trim()) || (annual.employees !== null && (annual.year >= 2025 || !Number.isSafeInteger(annual.employees) || annual.employees < 0))) issues.push("historical registry values");
   }
   return issues;
 }
@@ -54,7 +54,10 @@ export function auditDirectory(records, approvals, now = new Date()) {
     if (duplicateApprovals.has(record.slug)) issues.push("duplicate approval");
     if (["name", "legalName", "category"].some(key => typeof record[key] !== "string" || record[key].trim().length < 3)) issues.push("identity labels");
     if (Object.keys(record).some(key => ![...fields, "registry"].includes(key)) || fields.some(key => !(key in record))) issues.push("field allowlist");
-    if (record.registry) issues.push(...registryIssues(record.registry));
+    if (record.registry) {
+      issues.push(...registryIssues(record.registry, now));
+      if (typeof record.reviewedAt === "string" && record.registry.sourceDate > record.reviewedAt.slice(0, 7)) issues.push("registry cut follows review");
+    }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.slug ?? "")) issues.push("slug");
     if (!rutValid(record.rut)) issues.push("RUT checksum");
     if (slugs.get(record.slug) > 1 || ruts.get(record.rut) > 1) issues.push("duplicate identity");
