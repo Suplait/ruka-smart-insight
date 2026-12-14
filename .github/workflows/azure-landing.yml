@@ -19,7 +19,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v3
       - run: npm ci
-      - run: npm run build
+      - name: Build with the approved supplier catalog
+        env:
+          SUPPLIER_RELEASE_URL: ${{ secrets.SUPPLIER_RELEASE_URL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${SUPPLIER_RELEASE_URL:?Configure SUPPLIER_RELEASE_URL}"
+          release_dir=$(mktemp -d)
+          trap 'rm -rf -- "$release_dir"' EXIT
+          curl --proto '=https' --silent --fail --max-time 120 \
+            --output "$release_dir/batch.json" -- "$SUPPLIER_RELEASE_URL"
+          printf '%s\n' '[{"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"}]' > "$release_dir/plan.json"
+          npm run build:supplier-expansion -- "$release_dir/plan.json"
       - run: sudo apt-get update && sudo apt-get install -y nginx
       - run: deploy/azure/test.sh
       - run: deploy/azure/package.sh release.tar.gz
