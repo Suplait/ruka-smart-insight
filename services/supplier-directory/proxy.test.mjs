@@ -29,3 +29,42 @@ test("proxy forwards only supported filters with its server-side credential", as
   assert.equal(response.body.total, 0);
   assert.equal(response.headers["Cache-Control"], "no-store");
 });
+
+test("proxy only permits HTTP to loopback in local development and tests", async (context) => {
+  const keys = ["NODE_ENV", "VERCEL_ENV", "SUPPLIER_API_ORIGIN", "SUPPLIER_API_TOKEN"];
+  const prior = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  context.after(() => {
+    for (const [key, value] of Object.entries(prior)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  process.env.SUPPLIER_API_TOKEN = "test-secret";
+  const fetch = context.mock.method(globalThis, "fetch", async () => ({
+    status: 200, json: async () => ({ entries: [] }),
+  }));
+  for (const [nodeEnv, vercelEnv, origin, expected] of [
+    ["development", undefined, "http://localhost:8080", 200],
+    ["development", "development", "http://127.0.0.1:8080", 200],
+    ["test", undefined, "http://[::1]:8080", 200],
+    ["development", undefined, "http://localhost.example:8080", 503],
+    ["development", undefined, "http://user@localhost:8080", 503],
+    ["production", undefined, "http://localhost:8080", 503],
+    ["development", "preview", "http://localhost:8080", 503],
+    ["test", "production", "http://localhost:8080", 503],
+  ]) {
+    process.env.NODE_ENV = nodeEnv;
+    if (vercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = vercelEnv;
+    process.env.SUPPLIER_API_ORIGIN = origin;
+    const previousCalls = fetch.mock.callCount();
+    const response = {
+      setHeader() {},
+      status(code) { this.statusCode = code; return this; },
+      json() {},
+    };
+    await handler({ method: "GET", url: "/api/suppliers/search" }, response);
+    assert.equal(response.statusCode, expected, `${nodeEnv} / ${vercelEnv} / ${origin}`);
+    assert.equal(fetch.mock.callCount() - previousCalls, Number(expected === 200));
+  }
+});

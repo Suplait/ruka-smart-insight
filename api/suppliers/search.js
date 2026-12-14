@@ -9,7 +9,13 @@ export default async function handler(request, response) {
   try {
     const token = process.env.SUPPLIER_API_TOKEN;
     const url = new URL("/api/suppliers/search", process.env.SUPPLIER_API_ORIGIN);
-    if (url.protocol !== "https:" || !token || url.username || url.password) throw new Error("Invalid API configuration");
+    const localRuntime = ["development", "test"].includes(process.env.NODE_ENV) &&
+      (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "development");
+    const localHttp = localRuntime && url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if ((!localHttp && url.protocol !== "https:") || !token || url.username || url.password) {
+      throw new Error("Invalid API configuration");
+    }
     const incoming = new URL(request.url, "http://localhost");
     for (const field of ["q", "category", "region", "page", "limit"]) {
       const value = incoming.searchParams.get(field);
