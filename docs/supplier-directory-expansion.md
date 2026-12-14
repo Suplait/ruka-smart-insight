@@ -128,3 +128,25 @@ Promover en niveles de 2.000, 5.000, 10.000 y total publicable. Registrar
 por lote la cobertura de URLs activas, estados HTTP, errores de rastreo e
 indexación en Search Console, latencia y fallas del buscador, CPU y
 créditos en Azure. Ante regresión, detener y conservar la evidencia.
+
+## Corte SII de noviembre de 2026
+
+Con un CSV privado de una columna `rut` y un directorio con los tres ZIP
+oficiales más `sources-manifest.json`, ejecutar:
+
+```sh
+python3 scripts/suppliers/catalog/enrich-sii-candidates.py /ruta/privada/candidatos-ruka.csv /ruta/privada/fuentes-sii
+node scripts/suppliers/catalog/draft-sii-2025.mjs /ruta/privada/resultados/enriched.jsonl /ruta/privada/lote-borrador.json 2026-12-14 1000
+```
+
+El cruce verifica el SHA-256 de los tres ZIP contra el manifiesto. Procesa
+los TXT tabulados por streaming. Excluye antecedentes ambiguos y escribe
+resultados y motivos en un directorio privado. El adaptador conserva
+la selección basada en SHA-256 de los RUT dada la misma fecha de entrada,
+excluye RUT publicados y deriva slugs con sufijo RUT. Reutiliza las
+categorías editoriales de sectores previamente clasificados de forma
+inequívoca. Para los otros sectores usa «Otros servicios y actividades».
+La ubicación corresponde al año comercial 2025. El lote omite dotación,
+sitios, canales, fechas de inicio y fechas de actividad sin evidencia.
+El borrador no incluye aprobaciones. Sellar el lote sólo después de la
+revisión y guardar su SHA-256 aprobado según el procedimiento anterior.

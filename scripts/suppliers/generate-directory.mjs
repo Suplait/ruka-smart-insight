@@ -13,7 +13,7 @@ export function directoryArtifacts(records, size = 250) {
     shards.push({ file: `search-${supplierDigest(entries).slice(0, 16)}.json`, entries });
   }
   return {
-    manifest: { total: rows.length, pageSize, regions: [...new Set(compact.map(row => row.region).filter(Boolean))].sort(), categories: [...new Set(rows.map(row => row.category))].sort(), initial: compact.slice(0, pageSize) },
+    manifest: { total: rows.length, pageSize, regions: [...new Set([...compact.map(row => row.region).filter(Boolean), "III REGION DE ATACAMA"])].sort(), categories: [...new Set(rows.map(row => row.category))].sort(), initial: compact.slice(0, pageSize) },
     pages,
     shards,
     profiles: rows.map(row => ({ file: `${row.slug}.json`, content: row })),
