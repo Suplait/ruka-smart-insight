@@ -1,5 +1,6 @@
 import { Helmet } from "react-helmet";
 import seo from "@/content/landingV2Seo.json";
+import { pricingPlans } from "@/content/pricing";
 import {
   createOrganizationSchema,
   createSoftwareSchema,
@@ -17,11 +18,10 @@ const structuredData = {
       ...createSoftwareSchema(seo.description),
       image: seo.imageUrl,
       offers: {
-        "@type": "AggregateOffer",
+        "@type": "Offer",
+        name: pricingPlans[0].name,
         priceCurrency: "CLP",
-        lowPrice: "99990",
-        highPrice: "449990",
-        offerCount: "3",
+        price: pricingPlans[0].priceValue,
       },
       featureList: [
         "Registro automático de compras",
@@ -54,7 +54,6 @@ const structuredData = {
       about: { "@id": softwareId },
       publisher: { "@id": organizationId },
       hasPart: { "@id": `${seo.canonicalUrl}#faq` },
-      breadcrumb: { "@id": `${seo.canonicalUrl}#breadcrumb` },
       primaryImageOfPage: {
         "@type": "ImageObject",
         "@id": `${seo.canonicalUrl}#primaryimage`,
@@ -64,13 +63,6 @@ const structuredData = {
         height: 630,
         caption: seo.imageAlt,
       },
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": `${seo.canonicalUrl}#breadcrumb`,
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Ruka", item: seo.canonicalUrl },
-      ],
     },
   ],
 };

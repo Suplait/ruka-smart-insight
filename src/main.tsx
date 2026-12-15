@@ -11,8 +11,19 @@ const app = (
   </React.StrictMode>
 );
 
-// Landing V2 ships prerendered HTML for crawlers and no-JS visitors. Its
-// animation state is intentionally client-only, so replace the static snapshot
-// before mounting instead of hydrating non-deterministic motion styles.
-if (rootElement.hasChildNodes()) rootElement.replaceChildren();
-ReactDOM.createRoot(rootElement).render(app);
+// Keep the prerendered page visible until its route can render immediately.
+async function mount() {
+  if (rootElement.hasChildNodes()) {
+    try {
+      await App.preloadPage(window.location.pathname);
+    } catch (error) {
+      // Keep static content and links available if the route chunk fails.
+      console.error('Unable to load the page', error);
+      return;
+    }
+  }
+  const root = ReactDOM.createRoot(rootElement);
+  React.startTransition(() => root.render(app));
+}
+
+void mount();

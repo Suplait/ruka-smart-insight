@@ -48,7 +48,7 @@ export default function Footer() {
         <div className="grid gap-x-8 gap-y-11 sm:grid-cols-2 lg:grid-cols-[1.35fr_repeat(4,0.72fr)] lg:gap-x-10">
           <div>
             <Link to="/" aria-label="Ir al inicio de Ruka" className="inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-              <img src="/logo.png" alt="Ruka.ai" className="h-8 w-auto transition-opacity hover:opacity-75" />
+              <img src="/logo.png" width={1114} height={193} alt="Ruka.ai" className="h-8 w-auto transition-opacity hover:opacity-75" />
             </Link>
             <p className="mt-5 max-w-sm text-base leading-7 text-[#555d70]">
               Agentes IA que hacen el trabajo operativo entre los sistemas que tu empresa ya usa.

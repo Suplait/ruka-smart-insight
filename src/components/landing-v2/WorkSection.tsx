@@ -9,7 +9,7 @@ import {
   RefreshCw,
   TrendingUp,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
@@ -23,6 +23,7 @@ type Workflow = {
   copy: string;
   steps: readonly string[];
   video: string;
+  poster: string;
   href: string;
 };
 
@@ -35,6 +36,7 @@ const workflows: readonly Workflow[] = [
     copy: "Ruka recibe compras desde SII, XML, PDF o papel; lee, homologa y registra la información donde corresponde.",
     steps: ["Recibir", "Leer", "Homologar", "Registrar"],
     video: "/robot_facturas.mp4",
+    poster: "/assets/robot-facturas-poster.webp",
     href: "/productos/registro-de-compras",
   },
   {
@@ -45,6 +47,7 @@ const workflows: readonly Workflow[] = [
     copy: "Ruka cruza facturas, órdenes de compra, recepciones y pagos para validar coincidencias y alertar diferencias.",
     steps: ["Cruzar", "Validar", "Conciliar", "Alertar"],
     video: "/robot_dinero.mp4",
+    poster: "/assets/robot-dinero-poster.webp",
     href: "/productos/conciliacion-automatica",
   },
   {
@@ -55,6 +58,7 @@ const workflows: readonly Workflow[] = [
     copy: "Ruka mueve y actualiza información entre tu ERP, POS, planillas, inventario, recetario u otras herramientas.",
     steps: ["Preparar", "Conectar", "Actualizar", "Confirmar"],
     video: "/robot_inventario.mp4",
+    poster: "/assets/robot-inventario-poster.webp",
     href: "/integraciones",
   },
   {
@@ -65,6 +69,7 @@ const workflows: readonly Workflow[] = [
     copy: "Ruka homologa insumos, monitorea cambios de costo y mantiene el margen calculado con información al día.",
     steps: ["Homologar", "Monitorear", "Calcular", "Alertar"],
     video: "/robot_grafico2.mp4",
+    poster: "/assets/robot-grafico2-poster.webp",
     href: "/productos/panel-control",
   },
 ] as const;
@@ -81,7 +86,7 @@ export function WorkSection({ reduceMotion, primaryPath }: WorkSectionProps) {
   return (
     <section id="trabajo" className="scroll-mt-24 bg-white py-20 sm:py-28 lg:py-32">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <motion.div className="max-w-3xl" initial={reduceMotion ? false : { opacity: 0.82, y: 18, filter: "blur(4px)" }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, filter: "blur(0px)" }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.56, ease: easeOut }}>
+        <motion.div className="max-w-3xl" initial={reduceMotion ? false : { y: 18 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.56, ease: easeOut }}>
           <h2
             id="work-section-title"
             className="text-balance text-4xl font-semibold leading-[1.06] tracking-[-0.035em] text-[#171827] sm:text-5xl lg:text-6xl"
@@ -96,8 +101,8 @@ export function WorkSection({ reduceMotion, primaryPath }: WorkSectionProps) {
         <motion.div
           aria-labelledby="work-section-title"
           className="mt-12 overflow-hidden rounded-[14px] border border-[#dce1eb] bg-white sm:mt-14"
-          initial={reduceMotion ? false : { opacity: 0.92, y: 18 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          initial={reduceMotion ? false : { y: 18 }}
+          whileInView={reduceMotion ? undefined : { y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.58, ease: easeOut }}
         >
@@ -121,8 +126,8 @@ export function WorkSection({ reduceMotion, primaryPath }: WorkSectionProps) {
                 <motion.article
                   key={selectedWorkflow.id}
                   className="grid min-h-[38rem] md:grid-cols-5"
-                  initial={reduceMotion ? false : { opacity: 0.7, x: 10 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={reduceMotion ? false : { x: 10 }}
+                  animate={{ x: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, x: -8 }}
                   transition={{ duration: reduceMotion ? 0 : 0.24, ease: easeOut }}
                 >
@@ -133,7 +138,7 @@ export function WorkSection({ reduceMotion, primaryPath }: WorkSectionProps) {
             </div>
           </div>
 
-          <motion.aside className="grid min-w-0 items-center gap-5 border-t border-[#dce1eb] bg-[#fbfcfe] px-6 py-7 sm:px-8 lg:grid-cols-[0.85fr_1.2fr_auto] lg:gap-8" initial={reduceMotion ? false : { opacity: 0.78, y: 10 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 0.44, ease: easeOut }}>
+          <motion.aside className="grid min-w-0 items-center gap-5 border-t border-[#dce1eb] bg-[#fbfcfe] px-6 py-7 sm:px-8 lg:grid-cols-[0.85fr_1.2fr_auto] lg:gap-8" initial={reduceMotion ? false : { y: 10 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 0.44, ease: easeOut }}>
             <div className="flex min-w-0 items-center gap-4">
               <motion.span whileHover={reduceMotion ? undefined : { rotate: 8, scale: 1.1 }} transition={{ duration: 0.2, ease: easeOut }}><Bot className="h-7 w-7 flex-none text-primary" strokeWidth={1.8} aria-hidden="true" /></motion.span>
               <h3 className="min-w-0 text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] text-[#171827]">
@@ -207,7 +212,7 @@ function WorkflowSelector({
         />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold leading-5 sm:text-[15px]">{workflow.title}</span>
-          <span className={`mt-1 block text-xs leading-[1.45] sm:text-[13px] ${selected ? "text-white/[0.78]" : "text-[#6a7184]"}`}>
+          <span className={`mt-1 block text-xs leading-[1.45] sm:text-[13px] ${selected ? "text-white" : "text-[#6a7184]"}`}>
             {workflow.navCopy}
           </span>
         </span>
@@ -312,7 +317,8 @@ function WorkflowVideo({ workflow, reduceMotion }: { workflow: Workflow; reduceM
           loop
           muted
           playsInline
-          preload="auto"
+          preload="none"
+          poster={workflow.poster}
           aria-label={`Demostración de Ruka: ${workflow.title.toLowerCase()}`}
         >
           <source src={workflow.video} type="video/mp4" />
