@@ -16,7 +16,7 @@ import {
   Store,
   UserRound,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, m as motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
 const easeOut: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -79,33 +79,32 @@ const destinations: Array<{ label: string; shortLabel: string; icon: LucideIcon 
 export default function OperationalGapSection() {
   const reduceMotion = useReducedMotion();
   const storyRef = useRef<HTMLDivElement>(null);
+  const storyInView = useInView(storyRef);
   const [activeDestination, setActiveDestination] = useState(0);
   const { scrollYProgress } = useScroll({
     target: storyRef,
     offset: ["start 78%", "end 24%"],
   });
-  const manualOpacity = useTransform(scrollYProgress, [0.18, 0.34, 0.48, 0.68], [0.62, 1, 1, 0.38]);
   const manualScale = useTransform(scrollYProgress, [0.18, 0.34, 0.5, 0.68], [0.985, 1.012, 1, 0.98]);
-  const rukaOpacity = useTransform(scrollYProgress, [0.3, 0.46, 0.62, 0.72], [0.35, 0.55, 1, 1]);
   const rukaScale = useTransform(scrollYProgress, [0.3, 0.46, 0.62, 0.76], [0.98, 0.99, 1.015, 1.015]);
-  const closingOpacity = useTransform(scrollYProgress, [0.58, 0.76, 0.9], [0.48, 1, 1]);
   const progressScale = useTransform(scrollYProgress, [0.12, 0.88], [0, 1]);
 
   useEffect(() => {
+    if (reduceMotion || !storyInView) return;
     const destinationTimer = window.setInterval(() => {
       setActiveDestination((current) => (current + 1) % destinations.length);
     }, 1500);
 
     return () => window.clearInterval(destinationTimer);
-  }, []);
+  }, [reduceMotion, storyInView]);
 
   return (
     <section id="problema" className="scroll-mt-24 bg-[#f4f6fa] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <motion.div
           className="max-w-4xl"
-          initial={reduceMotion ? false : { opacity: 0.82, filter: "blur(4px)" }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, filter: "blur(0px)" }}
+          initial={reduceMotion ? false : { y: 12 }}
+          whileInView={reduceMotion ? undefined : { y: 0 }}
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: 0.56, ease: easeOut }}
         >
@@ -121,8 +120,6 @@ export default function OperationalGapSection() {
           <motion.article
             aria-labelledby="purchase-register-title"
             className="relative overflow-hidden rounded-[14px] border border-[#dfe3ec] bg-white shadow-[0_6px_8px_rgba(42,53,94,0.05)] xl:sticky xl:top-24"
-            initial={reduceMotion ? false : { opacity: 0.9 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1 }}
             viewport={{ once: true, amount: 0.12 }}
             transition={{ duration: 0.58, ease: easeOut }}
           >
@@ -156,7 +153,6 @@ export default function OperationalGapSection() {
                   icon={UserRound}
                   tone="manual"
                   reduceMotion={reduceMotion}
-                  scrollOpacity={manualOpacity}
                   scrollScale={manualScale}
                 >
                   <ManualWorkNode reduceMotion={reduceMotion} />
@@ -170,7 +166,6 @@ export default function OperationalGapSection() {
                   icon={Bot}
                   tone="ruka"
                   reduceMotion={reduceMotion}
-                  scrollOpacity={rukaOpacity}
                   scrollScale={rukaScale}
                 >
                   <ProcessNode
@@ -187,18 +182,11 @@ export default function OperationalGapSection() {
           </motion.article>
         </div>
 
-        <motion.div
-          className="mx-auto mt-12 max-w-4xl border-t border-[#d9deea] pt-9 text-center"
-          style={reduceMotion ? undefined : { opacity: closingOpacity }}
-          initial={reduceMotion ? false : { opacity: 0.72 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.46, ease: easeOut }}
-        >
+        <div className="mx-auto mt-12 max-w-4xl border-t border-[#d9deea] pt-9 text-center">
           <p className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] text-[#171827] sm:text-3xl">
             Tus sistemas siguen siendo los mismos. Ruka hace el trabajo entre ellos.
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -223,8 +211,8 @@ function SourcePanel({
       <motion.div
         className="relative mx-auto mt-7 h-64 w-full max-w-[17rem] sm:mt-8 xl:mt-6 xl:h-52"
         aria-label="Fuentes de una compra: SII, XML, PDF, correo, planilla y factura física"
-        initial={reduceMotion ? false : { opacity: 0.88, y: 10 }}
-        whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        initial={reduceMotion ? false : { y: 10 }}
+        whileInView={reduceMotion ? undefined : { y: 0 }}
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 0.52, delay: reduceMotion ? 0 : 0.08, ease: easeOut }}
       >
@@ -308,8 +296,8 @@ function ManualWorkNode({ reduceMotion }: { reduceMotion: boolean | null }) {
           <motion.span
             key={task}
             className="border-r border-[#dce1ea] px-2.5 py-1.5 text-[13px] font-medium text-[#5f6779] last:border-r-0 lg:px-2 lg:text-[11px]"
-            initial={reduceMotion ? false : { opacity: 0.65, y: 4 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            initial={reduceMotion ? false : { y: 4 }}
+            whileInView={reduceMotion ? undefined : { y: 0 }}
             viewport={{ once: true, amount: 0.8 }}
             transition={{ duration: 0.3, delay: reduceMotion ? 0 : 0.08 + index * 0.05, ease: easeOut }}
           >
@@ -343,8 +331,8 @@ function DestinationNode({
           <motion.div
             key={destination.label}
             className="absolute inset-y-0 left-0 flex items-center gap-2.5"
-            initial={reduceMotion ? false : { opacity: 0, x: 6 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={reduceMotion ? false : { x: 6 }}
+            animate={{ x: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, x: -6 }}
             transition={{ duration: reduceMotion ? 0 : 0.22, ease: easeOut }}
           >
@@ -408,7 +396,6 @@ function ComparisonLane({
   icon: Icon,
   tone,
   reduceMotion,
-  scrollOpacity,
   scrollScale,
   children,
 }: {
@@ -417,7 +404,6 @@ function ComparisonLane({
   icon: LucideIcon;
   tone: "manual" | "ruka";
   reduceMotion: boolean | null;
-  scrollOpacity: MotionValue<number>;
   scrollScale: MotionValue<number>;
   children: ReactNode;
 }) {
@@ -429,9 +415,7 @@ function ComparisonLane({
       className={`relative px-5 py-7 sm:px-8 sm:py-9 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-center lg:gap-7 xl:min-h-[12.5rem] xl:grid-cols-[10.5rem_minmax(0,1fr)] xl:px-7 ${
         isRuka ? "bg-[#eef1fb]" : "border-b border-[#dfe3eb] bg-white"
       }`}
-      style={reduceMotion ? undefined : { opacity: scrollOpacity, scale: scrollScale }}
-      initial={reduceMotion ? false : { opacity: 0.82 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1 }}
+      style={reduceMotion ? undefined : { scale: scrollScale }}
       viewport={{ once: true, amount: 0.35 }}
       transition={{ duration: 0.48, delay: reduceMotion ? 0 : isRuka ? 0.12 : 0.04, ease: easeOut }}
     >
@@ -452,7 +436,7 @@ function ComparisonLane({
           <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
         </span>
         <span className="min-w-0">
-          <span className={`block text-base font-semibold tracking-[-0.015em] ${isRuka ? "text-primary" : "text-[#252837]"}`}>{label}</span>
+          <span className={`block text-base font-semibold tracking-[-0.015em] ${isRuka ? "text-primary-strong" : "text-[#252837]"}`}>{label}</span>
           <span className={`mt-0.5 block text-sm font-medium leading-5 lg:text-[13px] ${isRuka ? "text-[#536097]" : "text-[#687084]"}`}>
             {description}
           </span>
@@ -461,8 +445,8 @@ function ComparisonLane({
 
       <motion.div
         className="mt-6 flex min-w-0 flex-col items-center gap-3 lg:mt-0 lg:flex-row lg:gap-4"
-        initial={reduceMotion ? false : { opacity: 0.9, x: -10 }}
-        whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }}
+        initial={reduceMotion ? false : { x: -10 }}
+        whileInView={reduceMotion ? undefined : { x: 0 }}
         viewport={{ once: true, amount: 0.35 }}
         transition={{ duration: 0.46, delay: reduceMotion ? 0 : isRuka ? 0.16 : 0.06, ease: easeOut }}
       >
@@ -491,13 +475,13 @@ function FlowConnector({ tone, reduceMotion }: { tone: "manual" | "ruka"; reduce
         ) : (
           <span className="w-full border-t border-dashed border-[#aeb5c5]" />
         )}
-        <ArrowRight className={`absolute -right-1 h-4 w-4 ${isRuka ? "text-primary" : "text-[#848c9e]"}`} strokeWidth={2} />
+        <ArrowRight className={`absolute -right-1 h-4 w-4 ${isRuka ? "text-primary-strong" : "text-[#848c9e]"}`} strokeWidth={2} />
       </div>
 
       <div className="relative flex h-9 w-full items-center justify-center lg:hidden" aria-hidden="true">
         <span className={`h-full w-px ${isRuka ? "bg-primary/60" : "border-l border-dashed border-[#aeb5c5]"}`} />
         <ArrowRight
-          className={`absolute bottom-0 h-4 w-4 rotate-90 ${isRuka ? "text-primary" : "text-[#848c9e]"}`}
+          className={`absolute bottom-0 h-4 w-4 rotate-90 ${isRuka ? "text-primary-strong" : "text-[#848c9e]"}`}
           strokeWidth={2}
         />
       </div>
@@ -523,7 +507,7 @@ function ProcessNode({
       "border-[#4056d6] bg-primary text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_5px_8px_rgba(61,77,184,0.16)]",
   }[tone];
 
-  const detailStyles = tone === "ruka" ? "text-white/85" : "text-white/75";
+  const detailStyles = tone === "ruka" ? "text-white" : "text-white";
   const dividerStyles = tone === "ruka" ? "border-white/[0.16]" : "border-white/[0.12]";
 
   return (

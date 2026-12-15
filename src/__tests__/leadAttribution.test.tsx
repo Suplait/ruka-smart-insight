@@ -38,6 +38,22 @@ describe("independent lead acquisition evidence", () => {
     expect(result.analytics_consent).toBe("unknown");
   });
 
+  it("preserves route order and campaign evidence before the collector loads", async () => {
+    const { queueLeadNavigation } = await import("@/utils/leadNavigation");
+    window.history.replaceState({}, "", "/?utm_source=google&utm_term=inventario");
+    queueLeadNavigation();
+    vi.advanceTimersByTime(1000);
+    window.history.replaceState({}, "", "/blog");
+    queueLeadNavigation();
+    vi.advanceTimersByTime(1000);
+    window.history.replaceState({}, "", "/register");
+
+    const result = (await collector())();
+    expect(result.first_touch).toMatchObject({ utm_source: "google", utm_term: "inventario" });
+    expect(result.observed_pages.map(({ page }) => new URL(page).pathname)).toEqual(["/", "/blog", "/register"]);
+    expect(result.first_touch.observed_at).toBe("2026-10-13T12:00:00.000Z");
+  });
+
   it("preserves first touch and last campaign across a return visit without inventing UTMs", async () => {
     const capture = await collector();
     window.history.replaceState({}, "", "/?utm_source=google&utm_campaign=search");

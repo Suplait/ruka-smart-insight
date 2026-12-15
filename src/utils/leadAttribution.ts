@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { currentLeadNavigation, takeLeadNavigations } from "./leadNavigation";
 
 // This is an independent acquisition record. It never writes to dataLayer,
 // changes the legacy UTM store, or sends an analytics/advertising event.
@@ -87,11 +88,11 @@ function pageUrl(url: URL): string {
   return `${url.origin}${url.pathname}`.slice(0, 1000);
 }
 
-function readTouch(now: number): LeadTouch {
-  const url = new URL(window.location.href);
+function readTouch(href: string, referrerUrl: string, now: number): LeadTouch {
+  const url = new URL(href);
   let referrerOrigin: string | null = null;
   try {
-    const referrer = new URL(document.referrer);
+    const referrer = new URL(referrerUrl);
     const sameSite = referrer.hostname.replace(/^www\./, "") === url.hostname.replace(/^www\./, "");
     if (!sameSite && ["http:", "https:"].includes(referrer.protocol)) referrerOrigin = referrer.origin;
   } catch {
@@ -101,12 +102,9 @@ function readTouch(now: number): LeadTouch {
   return touchSchema.parse({ observed_at: new Date(now).toISOString(), page: pageUrl(url), referrer_origin: referrerOrigin, ...values });
 }
 
-/** Call on observed route changes and at form submission; all failures are isolated. */
-export function captureLeadAttribution(): LeadAttribution | null {
-  if (typeof window === "undefined") return null;
+function recordLeadNavigation({ href, referrer, observedAt: now }: ReturnType<typeof currentLeadNavigation>): LeadAttribution | null {
   try {
-    const now = Date.now();
-    const touch = readTouch(now);
+    const touch = readTouch(href, referrer, now);
     memory ??= readStorage("localStorage", STORAGE_KEY, storedSchema);
     session ??= readStorage("sessionStorage", SESSION_KEY, sessionSchema);
     if (!memory || memory.expires_at <= now || memory.expires_at > now + RETENTION_MS) {
@@ -148,4 +146,15 @@ export function captureLeadAttribution(): LeadAttribution | null {
   } catch {
     return null;
   }
+}
+
+export function flushLeadNavigations() {
+  for (const navigation of takeLeadNavigations()) recordLeadNavigation(navigation);
+}
+
+/** Include queued route observations before building the conversion snapshot. */
+export function captureLeadAttribution(): LeadAttribution | null {
+  if (typeof window === "undefined") return null;
+  flushLeadNavigations();
+  return recordLeadNavigation(currentLeadNavigation());
 }

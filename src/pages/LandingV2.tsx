@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, LazyMotion, m as motion, useInView, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -40,6 +40,8 @@ import { customerLogos } from "@/content/customerLogos";
 import landingV2Seo from "@/content/landingV2Seo.json";
 import { pricingPlans } from "@/content/pricing";
 
+const loadLandingMotion = () => import("@/components/landing-v2/motionFeatures").then((module) => module.default);
+
 const CTA_LABEL = "Agendar 30 min";
 const easeOut: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -75,8 +77,8 @@ function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduceMotion ? false : { opacity: 0.82, y: distance, filter: "blur(4px)" }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduceMotion ? false : { y: distance }}
+      whileInView={reduceMotion ? undefined : { y: 0 }}
       viewport={{ once: true, amount: 0.24 }}
       transition={{ duration: 0.56, delay, ease: easeOut }}
     >
@@ -113,6 +115,8 @@ const coverOutputPaths = [
 type EcosystemItem = {
   name: string;
   image?: string;
+  width?: number;
+  height?: number;
   icon?: LucideIcon;
   logoSurface?: "dark";
   logoSize?: "compact" | "medium";
@@ -132,9 +136,9 @@ const ecosystemGroups: readonly EcosystemGroup[] = [
     items: [
       { name: "SII", image: "/integrations/sii.jpg?v=2" },
       { name: "Ingefactura", image: "/integrations/ingefactura.png?v=2" },
-      { name: "eBill", image: "/integrations/ebill.png?v=2", showName: true },
-      { name: "iDTECloud", image: "/integrations/idtecloud.png?v=2", logoSurface: "dark" },
-      { name: "DTEiGlobal", image: "/integrations/dteiglobal.png?v=2", showName: true },
+      { name: "eBill", image: "/integrations/ebill.png?v=2", width: 128, height: 128, showName: true },
+      { name: "iDTECloud", image: "/integrations/idtecloud.png?v=2", width: 998, height: 264, logoSurface: "dark" },
+      { name: "DTEiGlobal", image: "/integrations/dteiglobal.png?v=2", width: 180, height: 180, showName: true },
       { name: "Facturacion.cl", image: "/integrations/facturacion.png?v=2" },
     ],
   },
@@ -146,7 +150,7 @@ const ecosystemGroups: readonly EcosystemGroup[] = [
       { name: "Nubox", image: "/integrations/nubox.svg?v=2" },
       { name: "Chipax", image: "/integrations/chipax.png?v=2" },
       { name: "KAME", image: "/integrations/kame.png?v=1" },
-      { name: "SAP", image: "/integrations/sap.svg?v=1", logoSize: "compact" },
+      { name: "SAP", image: "/integrations/sap.svg?v=1", width: 412, height: 204, logoSize: "compact" },
       { name: "Bancos", icon: Landmark },
       { name: "ERP propio", icon: Database },
     ],
@@ -155,7 +159,7 @@ const ecosystemGroups: readonly EcosystemGroup[] = [
     category: "Ventas y POS",
     description: "Ventas, productos, locales, precios y movimientos de stock.",
     items: [
-      { name: "Toteat", image: "/integrations/toteat.svg?v=2", logoSize: "medium" },
+      { name: "Toteat", image: "/integrations/toteat.svg?v=2", width: 71, height: 18, logoSize: "medium" },
       { name: "Fudo", image: "/integrations/fudo.svg?v=2" },
       { name: "Justo", image: "/integrations/justo.svg?v=2" },
       { name: "Bsale", image: "/integrations/bsale.png?v=3" },
@@ -200,27 +204,29 @@ export default function LandingV2() {
   }, [location.hash]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#fbfcff] text-[#171827]">
-      <ScrollProgress />
-      <LandingV2Seo />
+    <LazyMotion features={loadLandingMotion}>
+      <div className="min-h-[100dvh] bg-[#fbfcff] text-[#171827]">
+        <ScrollProgress />
+        <LandingV2Seo />
 
-      <Navbar
-        primaryAction={{ label: CTA_LABEL, path: "/register" }}
-        showLogin={false}
-      />
-      <main>
-        <Hero reduceMotion={reduceMotion} />
-        <SocialProofSection />
-        <OperationalGapSection />
-        <WorkSection reduceMotion={reduceMotion} primaryPath="/one" />
-        <ProductDemoSection reduceMotion={reduceMotion} />
-        <IntegrationsSection />
-        <PricingSection />
-        <SupportersSection />
-        <FAQAndCTASection />
-      </main>
-      <Footer />
-    </div>
+        <Navbar
+          primaryAction={{ label: CTA_LABEL, path: "/register" }}
+          showLogin={false}
+        />
+        <main>
+          <Hero reduceMotion={reduceMotion} />
+          <SocialProofSection />
+          <OperationalGapSection />
+          <WorkSection reduceMotion={reduceMotion} primaryPath="/one" />
+          <ProductDemoSection reduceMotion={reduceMotion} />
+          <IntegrationsSection />
+          <PricingSection />
+          <SupportersSection />
+          <FAQAndCTASection />
+        </main>
+        <Footer />
+      </div>
+    </LazyMotion>
   );
 }
 
@@ -237,8 +243,8 @@ function Hero({ reduceMotion }: { reduceMotion: boolean | null }) {
       <div className="relative z-10 mx-auto max-w-7xl">
         <motion.div
           className="mx-auto max-w-7xl text-center"
-          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          initial={reduceMotion ? false : { y: 16 }}
+          animate={reduceMotion ? undefined : { y: 0 }}
           transition={{ duration: 0.55, ease: easeOut }}
         >
           <motion.p
@@ -250,8 +256,8 @@ function Hero({ reduceMotion }: { reduceMotion: boolean | null }) {
             <span>Agentes IA que trabajan sobre tus sistemas</span>
           </motion.p>
           <h1 className="mx-auto mt-7 max-w-6xl text-balance text-3xl font-semibold leading-[1.04] tracking-[-0.035em] text-[#171827] sm:text-5xl lg:text-[3.35rem] xl:text-[3.75rem] 2xl:text-[3.85rem]">
-            <motion.span className="block" initial={reduceMotion ? false : { opacity: 0.65, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.52, delay: 0.05, ease: easeOut }}>Tu empresa ya tiene los sistemas.</motion.span>
-            <motion.span className="block" initial={reduceMotion ? false : { opacity: 0.65, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.52, delay: 0.13, ease: easeOut }}>Ruka hace el trabajo que queda entre medio.</motion.span>
+            <motion.span className="block" initial={reduceMotion ? false : { y: 10 }} animate={{ y: 0 }} transition={{ duration: 0.52, delay: 0.05, ease: easeOut }}>Tu empresa ya tiene los sistemas.</motion.span>
+            <motion.span className="block" initial={reduceMotion ? false : { y: 10 }} animate={{ y: 0 }} transition={{ duration: 0.52, delay: 0.13, ease: easeOut }}>Ruka hace el trabajo que queda entre medio.</motion.span>
           </h1>
           <p className="mx-auto mt-6 max-w-4xl text-pretty text-lg leading-8 text-[#555b6e] sm:text-xl sm:leading-9">
             Conecta la información de tu SII, ERP, POS, bancos y otras plataformas para automatizar el trabajo operativo que tu equipo todavía hace manualmente.
@@ -260,8 +266,8 @@ function Hero({ reduceMotion }: { reduceMotion: boolean | null }) {
 
         <motion.div
           className="mx-auto mt-9 flex max-w-7xl flex-col items-center justify-center gap-3 sm:flex-row sm:items-start"
-          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          initial={reduceMotion ? false : { y: 12 }}
+          animate={reduceMotion ? undefined : { y: 0 }}
           transition={{ duration: 0.46, delay: 0.12, ease: easeOut }}
         >
           <motion.div className="flex w-full flex-col items-center gap-2 sm:w-auto" whileHover={reduceMotion ? undefined : { y: -2 }} whileTap={reduceMotion ? undefined : { scale: 0.98 }}>
@@ -284,8 +290,8 @@ function Hero({ reduceMotion }: { reduceMotion: boolean | null }) {
 
         <motion.div
           className="mt-10 sm:mt-14"
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          initial={reduceMotion ? false : { y: 20 }}
+          animate={reduceMotion ? undefined : { y: 0 }}
           transition={{ duration: 0.6, delay: 0.16, ease: easeOut }}
         >
           <CoverSystemMap reduceMotion={reduceMotion} />
@@ -296,10 +302,12 @@ function Hero({ reduceMotion }: { reduceMotion: boolean | null }) {
 }
 
 function CoverSystemMap({ reduceMotion }: { reduceMotion: boolean | null }) {
+  const mapRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(mapRef);
   const [animationStep, setAnimationStep] = useState(1);
 
   useEffect(() => {
-    if (reduceMotion) return undefined;
+    if (reduceMotion || !inView) return undefined;
 
     const finalStep = coverOutcomes.length * 2;
     const isProcessing = animationStep % 2 === 1;
@@ -309,14 +317,14 @@ function CoverSystemMap({ reduceMotion }: { reduceMotion: boolean | null }) {
     );
 
     return () => window.clearTimeout(timeout);
-  }, [animationStep, reduceMotion]);
+  }, [animationStep, inView, reduceMotion]);
 
   const visibleCount = reduceMotion ? coverOutcomes.length : Math.ceil(animationStep / 2);
   const processingIndex = !reduceMotion && animationStep % 2 === 1 ? Math.floor(animationStep / 2) : -1;
 
   return (
-    <div className="cover-system-map">
-      <svg className="cover-flow-lines" viewBox="0 0 1240 360" preserveAspectRatio="none" aria-hidden="true">
+    <div ref={mapRef} className="cover-system-map" data-in-view={inView}>
+      <svg className="cover-flow-lines" width={1240} height={360} viewBox="0 0 1240 360" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <marker id="cover-input-arrow" markerHeight="10" markerUnits="userSpaceOnUse" markerWidth="12" orient="auto" refX="10" refY="5">
             <path className="cover-input-arrow-path" d="M1 1 L10 5 L1 9" />
@@ -347,15 +355,24 @@ function CoverSystemMap({ reduceMotion }: { reduceMotion: boolean | null }) {
         </g>
       </svg>
 
-      <div className="cover-sources" aria-label="Fuentes de datos">
+      <div className="cover-sources" role="group" aria-label="Fuentes de datos">
         {coverSources.map(([label, Icon], index) => (
           <SourceTile key={label} icon={Icon} label={label} index={index} reduceMotion={reduceMotion} />
         ))}
       </div>
       <div className="cover-layer">
-        <img className="cover-platform-asset" src="/assets/ruka-digital-operator-hero.webp" alt="" aria-hidden="true" />
+        <img
+          className="cover-platform-asset"
+          src="/assets/ruka-digital-operator-hero.webp"
+          width={1200}
+          height={686}
+          alt=""
+          aria-hidden="true"
+          srcSet="/assets/ruka-digital-operator-hero-small.webp 760w, /assets/ruka-digital-operator-hero.webp 1200w"
+          sizes="(max-width: 419px) calc(100vw - 40px), (max-width: 1023px) 380px, 462px"
+        />
       </div>
-      <div className="cover-outcomes" aria-label="Trabajo completado por Ruka">
+      <div className="cover-outcomes" role="group" aria-label="Trabajo completado por Ruka">
         <AnimatePresence initial={false}>
           {coverOutcomes.slice(0, visibleCount).map((label, index) => (
             <OutcomeTile key={label} isProcessing={processingIndex === index} label={label} reduceMotion={reduceMotion} />
@@ -387,9 +404,10 @@ function OutcomeTile({
   return (
     <motion.div
       className={`cover-outcome${isProcessing ? " is-processing" : ""}`}
+      role="group"
       aria-label={isProcessing ? `Procesando: ${label}` : label}
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduceMotion ? false : { y: 8 }}
+      animate={{ y: 0 }}
       exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
       transition={{ duration: reduceMotion ? 0 : 0.22, ease: easeOut }}
     >
@@ -400,8 +418,8 @@ function OutcomeTile({
         key={isProcessing ? "processing" : label}
         className="cover-outcome-label"
         aria-hidden="true"
-        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={reduceMotion ? false : { y: 4 }}
+        animate={{ y: 0 }}
         transition={{ duration: reduceMotion ? 0 : 0.2, ease: easeOut }}
       >
         {isProcessing ? "Procesando..." : label}
@@ -412,6 +430,8 @@ function OutcomeTile({
 
 function SocialProofSection() {
   const reduceMotion = useReducedMotion();
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(marqueeRef);
 
   return (
     <section aria-labelledby="social-proof-title" className="border-y border-[#dce3f2] bg-white py-12 sm:py-16">
@@ -424,7 +444,7 @@ function SocialProofSection() {
         </h2>
       </Reveal>
 
-      <div className="social-proof-marquee mt-9">
+      <div ref={marqueeRef} data-in-view={inView} className="social-proof-marquee mt-9">
         <div className="social-proof-track">
           <div className="social-proof-logo-group">
             {customerLogos.map((logo) => (
@@ -441,7 +461,7 @@ function SocialProofSection() {
 
       <div className="mx-auto mt-10 max-w-7xl px-5 sm:px-8">
         <div className="grid border-y border-[#dce3f2] lg:grid-cols-[1.38fr_0.62fr]">
-          <motion.figure className="flex min-h-72 flex-col justify-between py-8 sm:py-10 lg:border-r lg:border-[#dce3f2] lg:pr-12" initial={reduceMotion ? false : { opacity: 0.82, x: -12 }} whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.5, ease: easeOut }}>
+          <motion.figure className="flex min-h-72 flex-col justify-between py-8 sm:py-10 lg:border-r lg:border-[#dce3f2] lg:pr-12" initial={reduceMotion ? false : { x: -12 }} whileInView={reduceMotion ? undefined : { x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.5, ease: easeOut }}>
             <blockquote className="max-w-4xl text-pretty text-2xl font-semibold leading-[1.35] tracking-[-0.025em] text-[#171827] sm:text-3xl">
               “Información inmediata de volúmenes de compra, evolución de precios y control de pagos. Ahorro de HH en planillas.”
             </blockquote>
@@ -454,11 +474,11 @@ function SocialProofSection() {
             </figcaption>
           </motion.figure>
           <dl className="grid grid-cols-2 border-t border-[#dce3f2] lg:grid-cols-1 lg:border-t-0">
-            <motion.div className="flex min-h-36 flex-col justify-center py-7 pr-5 sm:min-h-40 sm:py-8 lg:pl-10 lg:pr-0" initial={reduceMotion ? false : { opacity: 0.7, y: 10 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, delay: 0.08, ease: easeOut }}>
+            <motion.div className="flex min-h-36 flex-col justify-center py-7 pr-5 sm:min-h-40 sm:py-8 lg:pl-10 lg:pr-0" initial={reduceMotion ? false : { y: 10 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, delay: 0.08, ease: easeOut }}>
               <dd className="text-4xl font-semibold tracking-[-0.04em] text-primary sm:text-5xl">+300</dd>
               <dt className="mt-2 max-w-40 text-sm font-semibold leading-5 text-[#555b6e]">empresas operando con Ruka</dt>
             </motion.div>
-            <motion.div className="flex min-h-36 flex-col justify-center border-l border-[#dce3f2] py-7 pl-5 sm:min-h-40 sm:py-8 lg:border-l-0 lg:border-t lg:pl-10" initial={reduceMotion ? false : { opacity: 0.7, y: 10 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, delay: 0.16, ease: easeOut }}>
+            <motion.div className="flex min-h-36 flex-col justify-center border-l border-[#dce3f2] py-7 pl-5 sm:min-h-40 sm:py-8 lg:border-l-0 lg:border-t lg:pl-10" initial={reduceMotion ? false : { y: 10 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true }} transition={{ duration: 0.45, delay: 0.16, ease: easeOut }}>
               <dd className="text-4xl font-semibold tracking-[-0.04em] text-primary sm:text-5xl">+5M</dd>
               <dt className="mt-2 max-w-40 text-sm font-semibold leading-5 text-[#555b6e]">registros operativos procesados</dt>
             </motion.div>
@@ -481,8 +501,11 @@ function CustomerLogo({ logo, decorative = false }: { logo: (typeof customerLogo
     >
       <img
         src={logo.image}
+        width={logo.width}
+        height={logo.height}
+        decoding="async"
         alt={decorative ? "" : logo.name}
-        loading="eager"
+        loading="lazy"
         className={`social-proof-logo-image ${logo.className}`}
       />
     </motion.div>
@@ -496,7 +519,7 @@ function ProductDemoSection({ reduceMotion }: { reduceMotion: boolean | null }) 
     <section id="demo" className="scroll-mt-24 bg-[#f4f6fb] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold text-primary">Ruka en acción</p>
+          <p className="text-sm font-semibold text-primary-strong">Ruka en acción</p>
           <h2 className="mt-3 text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#171827] sm:text-5xl">
             No te lo imagines. Pruébalo.
           </h2>
@@ -507,8 +530,8 @@ function ProductDemoSection({ reduceMotion }: { reduceMotion: boolean | null }) 
 
         <motion.div
           className="mt-10 overflow-hidden rounded-2xl bg-white ring-1 ring-[#d7ddea] sm:mt-12"
-          initial={reduceMotion ? false : { opacity: 0.92, y: 18 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          initial={reduceMotion ? false : { y: 18 }}
+          whileInView={reduceMotion ? undefined : { y: 0 }}
           viewport={{ once: true, amount: 0.12 }}
           transition={{ duration: 0.55, ease: easeOut }}
           whileHover={reduceMotion || isDemoOpen ? undefined : { y: -4 }}
@@ -550,7 +573,11 @@ function ProductDemoSection({ reduceMotion }: { reduceMotion: boolean | null }) 
                 aria-label="Abrir demo interactiva de Ruka"
               >
                 <img
-                  src="/assets/ruka-platform-insights.png"
+                  src="/assets/ruka-platform-insights.webp"
+                  width={1511}
+                  height={857}
+                  loading="lazy"
+                  decoding="async"
                   alt="Vista de una operación de ejemplo dentro de Ruka"
                   className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                 />
@@ -573,7 +600,7 @@ function ProductDemoSection({ reduceMotion }: { reduceMotion: boolean | null }) 
             <h3 className="text-lg font-semibold tracking-[-0.015em] text-[#171827]">¿Te imaginas Ruka sobre tu propia operación?</h3>
             <p className="mt-1 text-sm leading-6 text-[#555b6e]">Cuéntanos qué proceso manual quieres dejar de hacer.</p>
           </div>
-          <Button asChild variant="ghost" className="group h-11 w-fit flex-none justify-start rounded-full px-0 font-semibold text-primary hover:bg-transparent hover:text-primary/80">
+          <Button asChild variant="ghost" className="group h-11 w-fit flex-none justify-start rounded-full px-0 font-semibold text-primary-strong hover:bg-transparent hover:text-primary-strong">
             <Link to="/register">
               {CTA_LABEL}
               <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
@@ -606,7 +633,7 @@ function IntegrationsSection() {
           ))}
         </div>
 
-        <motion.p className="mt-7 text-sm font-medium text-[#555b6e]" initial={reduceMotion ? false : { opacity: 0.75, x: -8 }} whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.42, ease: easeOut }}>
+        <motion.p className="mt-7 text-sm font-medium text-[#555b6e]" initial={reduceMotion ? false : { x: -8 }} whileInView={reduceMotion ? undefined : { x: 0 }} viewport={{ once: true }} transition={{ duration: 0.42, ease: easeOut }}>
           <span className="font-semibold text-[#171827]">¿No aparece tu sistema?</span> Probablemente también podamos conectarlo.
         </motion.p>
         <Link to="/integraciones" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -620,15 +647,19 @@ function IntegrationsSection() {
 
 function EcosystemRail({ group, reverse }: { group: EcosystemGroup; reverse: boolean }) {
   const reduceMotion = useReducedMotion();
+  const railRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(railRef);
   const repeatedItems = [...group.items, ...group.items];
 
   return (
-    <motion.div className="grid border-b border-[#dce1eb] last:border-b-0 lg:grid-cols-[18rem_minmax(0,1fr)]" initial={reduceMotion ? false : { opacity: 0.82, x: reverse ? 14 : -14 }} whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.48, ease: easeOut }}>
+    <motion.div className="grid border-b border-[#dce1eb] last:border-b-0 lg:grid-cols-[18rem_minmax(0,1fr)]" initial={reduceMotion ? false : { x: reverse ? 14 : -14 }} whileInView={reduceMotion ? undefined : { x: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.48, ease: easeOut }}>
       <div className="flex flex-col justify-center bg-[#f7f8fc] px-5 py-5 sm:px-7 lg:min-h-32 lg:border-r lg:border-[#dce1eb]">
         <h3 className="text-lg font-semibold tracking-[-0.015em] text-[#171827]">{group.category}</h3>
         <p className="mt-1.5 max-w-xs text-sm leading-6 text-[#646b7d]">{group.description}</p>
       </div>
       <div
+        ref={railRef}
+        data-in-view={inView}
         className="integration-rail relative flex min-h-24 items-center overflow-hidden bg-white py-4 lg:min-h-32"
         role="group"
         aria-label={`${group.category}: ${group.items.map((item) => item.name).join(", ")}`}
@@ -650,7 +681,10 @@ function EcosystemRail({ group, reverse }: { group: EcosystemGroup; reverse: boo
                     <span className={item.logoSurface === "dark" ? "integration-logo-surface-dark" : undefined}>
                       <img
                         src={item.image}
-                        alt={`${item.name} logo`}
+                        width={item.width}
+                        height={item.height}
+                        alt={item.showName ? "" : `Logo de ${item.name}`}
+                        loading="lazy"
                         className={`integration-logo-image ${
                           item.logoSize === "medium"
                             ? "integration-logo-image-medium"
@@ -703,8 +737,8 @@ function PricingSection() {
                     ? "bg-primary text-white ring-1 ring-primary"
                     : "border border-[#d7ddea] bg-white text-[#171827]"
                 }`}
-                initial={reduceMotion ? false : { opacity: 0.78, y: 22 }}
-                whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                initial={reduceMotion ? false : { y: 22 }}
+                whileInView={reduceMotion ? undefined : { y: 0 }}
                 whileHover={reduceMotion ? undefined : { y: -6, scale: 1.01 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.46, delay: reduceMotion ? 0 : plans.indexOf(plan) * 0.07, ease: easeOut }}
@@ -718,7 +752,7 @@ function PricingSection() {
 
                 <p className="mt-9 flex flex-wrap items-baseline gap-x-2">
                   <span className="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">{plan.price}</span>
-                  <span className={`text-sm font-medium ${isFeatured ? "text-white/[0.72]" : "text-[#6a7184]"}`}>/ mes</span>
+                  <span className={`text-sm font-medium ${isFeatured ? "text-white" : "text-[#6a7184]"}`}>/ mes</span>
                 </p>
 
                 <div className={`mt-8 border-t pt-6 ${isFeatured ? "border-white/[0.2]" : "border-[#dce1eb]"}`}>
@@ -733,7 +767,7 @@ function PricingSection() {
           <p className="flex-none text-sm font-semibold text-[#171827]">Todos incluyen</p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-[#555b6e]" aria-label="Capacidades incluidas en todos los planes">
             {["Procesamiento de documentos", "Integraciones", "Reglas y homologación"].map((capability) => (
-              <motion.li key={capability} className="flex items-center gap-2" initial={reduceMotion ? false : { opacity: 0.65, x: -6 }} whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.34, delay: reduceMotion ? 0 : 0.05 + ["Procesamiento de documentos", "Integraciones", "Reglas y homologación"].indexOf(capability) * 0.06, ease: easeOut }}>
+              <motion.li key={capability} className="flex items-center gap-2" initial={reduceMotion ? false : { x: -6 }} whileInView={reduceMotion ? undefined : { x: 0 }} viewport={{ once: true }} transition={{ duration: 0.34, delay: reduceMotion ? 0 : 0.05 + ["Procesamiento de documentos", "Integraciones", "Reglas y homologación"].indexOf(capability) * 0.06, ease: easeOut }}>
                 <motion.span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" initial={reduceMotion ? false : { scale: 0 }} whileInView={reduceMotion ? undefined : { scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.24, ease: easeOut }} />
                 {capability}
               </motion.li>
@@ -741,7 +775,7 @@ function PricingSection() {
           </ul>
         </div>
 
-        <motion.div className="relative isolate mt-12 overflow-hidden rounded-2xl bg-[#03040a] text-[#f1f3fa]" initial={reduceMotion ? false : { opacity: 0.85, y: 18 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.5, ease: easeOut }}>
+        <motion.div className="relative isolate mt-12 overflow-hidden rounded-2xl bg-[#03040a] text-[#f1f3fa]" initial={reduceMotion ? false : { y: 18 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.5, ease: easeOut }}>
           <img
             src="/one/field-poster.webp"
             alt=""
@@ -781,21 +815,29 @@ const supporters = [
   {
     name: "Microsoft",
     logo: "/microsoft2.png",
+    width: 1644,
+    height: 351,
     className: "w-[13rem] sm:w-[15rem]",
   },
   {
     name: "500 Global",
     logo: "/500logo.png",
+    width: 350,
+    height: 351,
     className: "w-[4.75rem] sm:w-[5.25rem]",
   },
   {
     name: "Start-Up Chile",
     logo: "/supporters/startup-chile.svg",
+    width: 254,
+    height: 23,
     className: "w-[13.5rem] sm:w-[15rem]",
   },
   {
     name: "CORFO",
     logo: "/logocorfo.png",
+    width: 500,
+    height: 146,
     className: "w-[12.5rem] sm:w-[14rem]",
   },
 ] as const;
@@ -806,7 +848,7 @@ function SupportersSection() {
   return (
     <section id="apoyo" aria-labelledby="supporters-title" className="border-y border-[#e3e7f0] bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <motion.h2 id="supporters-title" className="text-center text-lg font-medium tracking-[-0.01em] text-[#555b6e] sm:text-xl" initial={reduceMotion ? false : { opacity: 0.65, y: 8 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.42, ease: easeOut }}>
+        <motion.h2 id="supporters-title" className="text-center text-lg font-medium tracking-[-0.01em] text-[#555b6e] sm:text-xl" initial={reduceMotion ? false : { y: 8 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true }} transition={{ duration: 0.42, ease: easeOut }}>
           Con el apoyo de
         </motion.h2>
 
@@ -817,14 +859,16 @@ function SupportersSection() {
               className={`flex min-h-28 items-center justify-center px-6 py-7 sm:min-h-32 sm:py-8 ${
                 index > 0 ? "border-t border-[#e8ebf2] lg:border-l lg:border-t-0" : ""
               }`}
-              initial={reduceMotion ? false : { opacity: 0.55, y: 10 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+              initial={reduceMotion ? false : { y: 10 }}
+              whileInView={reduceMotion ? undefined : { y: 0 }}
               whileHover={reduceMotion ? undefined : { y: -3 }}
               viewport={{ once: true }}
               transition={{ duration: 0.38, delay: reduceMotion ? 0 : index * 0.06, ease: easeOut }}
             >
               <img
                 src={supporter.logo}
+                width={supporter.width}
+                height={supporter.height}
                 alt={supporter.name}
                 loading="lazy"
                 className={`h-auto max-h-20 object-contain grayscale opacity-45 transition-[opacity,transform] duration-200 hover:scale-[1.03] hover:opacity-65 ${supporter.className}`}
@@ -854,7 +898,7 @@ function FAQAndCTASection() {
           </Reveal>
           <Accordion type="single" collapsible className="grid gap-3">
             {faqItems.map((item, index) => (
-              <motion.div key={item.question} initial={reduceMotion ? false : { opacity: 0.72, x: 12 }} whileInView={reduceMotion ? undefined : { opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.55 }} transition={{ duration: 0.36, delay: reduceMotion ? 0 : Math.min(index, 4) * 0.04, ease: easeOut }} whileHover={reduceMotion ? undefined : { x: 3 }}>
+              <motion.div key={item.question} initial={reduceMotion ? false : { x: 12 }} whileInView={reduceMotion ? undefined : { x: 0 }} viewport={{ once: true, amount: 0.55 }} transition={{ duration: 0.36, delay: reduceMotion ? 0 : Math.min(index, 4) * 0.04, ease: easeOut }} whileHover={reduceMotion ? undefined : { x: 3 }}>
                 <AccordionItem value={`faq-${index}`} className="rounded-2xl border border-[#dce3f2] bg-[#fbfcff] px-5 transition-colors duration-200 hover:border-primary/25 hover:bg-white [&>[role=region][data-state=closed]]:hidden">
                   <AccordionTrigger className="text-left text-base font-semibold text-[#171827] hover:text-primary hover:no-underline sm:text-lg">
                     {item.question}
@@ -866,7 +910,7 @@ function FAQAndCTASection() {
           </Accordion>
         </div>
 
-        <motion.div className="mt-16 overflow-hidden rounded-2xl bg-[#eef1ff] p-6 sm:p-10 lg:p-14" initial={reduceMotion ? false : { opacity: 0.82, y: 18 }} whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.52, ease: easeOut }}>
+        <motion.div className="mt-16 overflow-hidden rounded-2xl bg-[#eef1ff] p-6 sm:p-10 lg:p-14" initial={reduceMotion ? false : { y: 18 }} whileInView={reduceMotion ? undefined : { y: 0 }} viewport={{ once: true, amount: 0.35 }} transition={{ duration: 0.52, ease: easeOut }}>
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <h2 className="max-w-4xl text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#171827] sm:text-5xl">

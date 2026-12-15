@@ -22,7 +22,7 @@ const routes = [
     title: "Agentes IA para automatizar procesos operativos | Ruka.ai",
     canonical: `${siteOrigin}/`,
     h1: "Tu empresa ya tiene los sistemas. Ruka hace el trabajo que queda entre medio.",
-    schema: ["Organization", "WebSite", "SoftwareApplication", "FAQPage", "WebPage", "BreadcrumbList"],
+    schema: ["Organization", "WebSite", "SoftwareApplication", "FAQPage", "WebPage"],
   },
   {
     path: "/about",
@@ -377,7 +377,13 @@ async function validateRoute(route, { noIndex = false } = {}) {
     const graph = schema.values.flatMap((value) => value["@graph"] ?? [value]);
     const page = graph.find((value) => ["WebPage", "AboutPage", "CollectionPage"].includes(value?.["@type"]));
     assert(Boolean(page?.primaryImageOfPage), `${route.path}: la página no enlaza primaryImageOfPage en schema`);
-    assert(Boolean(page?.breadcrumb), `${route.path}: la página no enlaza BreadcrumbList en schema`);
+    if (route.path === "/") {
+      const software = graph.find((value) => value?.["@type"] === "SoftwareApplication");
+      assert(software?.offers?.["@type"] === "Offer" && software.offers.priceCurrency === "CLP" && Number.isFinite(software.offers.price), "/: SoftwareApplication no declara un precio en CLP");
+      assert(!page?.breadcrumb, "/: la portada no debe declarar una ruta de navegación");
+    } else {
+      assert(Boolean(page?.breadcrumb), `${route.path}: la página no enlaza BreadcrumbList en schema`);
+    }
     if (route.articleImage) {
       assert(page?.primaryImageOfPage?.contentUrl === route.articleImage, `${route.path}: schema no apunta a su captura real`);
       assert(html.includes(`src="${new URL(route.articleImage).pathname}"`), `${route.path}: la captura del schema no aparece en el artículo`);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ArrowRight, LogIn, Menu } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -12,7 +12,8 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import SubdomainModal from "./SubdomainModal";
+
+const SubdomainModal = lazy(() => import("./SubdomainModal"));
 
 const productLinks = [
   { label: "Registro de compras", href: "/productos/registro-de-compras" },
@@ -79,7 +80,7 @@ export default function Navbar({
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-5">
           <Link to="/" aria-label="Ir al inicio de Ruka" className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-            <img src="/logo.png" alt="Ruka.ai" className="h-8 transition-opacity hover:opacity-80" />
+            <img src="/logo.png" width={1114} height={193} alt="Ruka.ai" className="h-8 w-auto transition-opacity hover:opacity-80" />
           </Link>
 
           <NavigationMenu viewport={false} value={desktopMenu} onValueChange={setDesktopMenu} className="hidden xl:flex" delayDuration={80} skipDelayDuration={220}>
@@ -185,7 +186,11 @@ export default function Navbar({
         </div>
       </div>
 
-      <SubdomainModal isOpen={showSubdomainModal} onClose={() => setShowSubdomainModal(false)} />
+      {showSubdomainModal && (
+        <Suspense fallback={null}>
+          <SubdomainModal isOpen onClose={() => setShowSubdomainModal(false)} />
+        </Suspense>
+      )}
     </nav>
   );
 }

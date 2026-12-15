@@ -1,68 +1,76 @@
-
 import React, { useEffect, useLayoutEffect } from 'react';
-import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, createRoutesFromElements, matchRoutes, useLocation, useRoutes } from 'react-router-dom';
 import { ThemeProvider } from "@/components/theme-provider"
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Toaster } from "@/components/ui/toaster"
+import { useToast } from "@/hooks/use-toast";
 import { MarketingWhatsAppButton } from '@/components/MarketingWhatsAppButton';
 import { extractUTMParams, saveUTMParams } from '@/utils/utmTracker';
-
 import { LeadAttributionObserver } from "@/components/LeadAttributionObserver";
-
-import Index from './pages/Index';
-import LandingV2 from './pages/LandingV2';
-import Restaurantes from './pages/Restaurantes';
-import Hoteles from './pages/Hoteles';
-import Retail from './pages/Retail';
-import ProductoEjemplo from './pages/ProductoEjemplo';
-import CuentasPorPagar from './pages/CuentasPorPagar';
-import ConciliacionAutomatica from './pages/ConciliacionAutomatica';
-import Integraciones from './pages/Integraciones';
-import Stock from './pages/Stock';
-import PanelControl from './pages/PanelControl';
-import RegistroDeCompras from './pages/RegistroDeCompras';
-import Register from './pages/Register';
-import AboutUs from './pages/AboutUs';
-import TermsAndConditions from './pages/TermsAndConditions';
-import OnboardingSuccess from './pages/OnboardingSuccess';
-import NotFound from './pages/NotFound';
-import PrivacyPolicy from './pages/PrivacyPolicy';
-import WhatsappRedirect from './pages/WhatsappRedirect';
-import CalendlySuccess from './pages/CalendlySuccess';
-import WebinarExpired from './pages/WebinarExpired';
 import { InternalRouteSeo } from './components/seo/InternalRouteSeo';
-import One from './pages/One';
-import OneContact from './pages/OneContact';
-import BlogIndex from './pages/BlogIndex';
-import BlogArticle from './pages/BlogArticle';
-import IntegrationGuide from './pages/IntegrationGuide';
-import PurchaseProcessDossier from './pages/PurchaseProcessDossier';
-import Partners from './pages/Partners';
-import ReconciliationExample from './pages/ReconciliationExample';
+import { LandingLoading } from './components/landing-v2/LandingLoading';
 import { ResourceLoading } from './components/resources/ResourceLoading';
-const Resources = React.lazy(() => import('./pages/Resources'));
-const Updates = React.lazy(() => import('./pages/Updates'));
-const SuppliersIndex = React.lazy(() => import('./pages/Suppliers').then(module => ({ default: module.SuppliersIndex })));
-const SupplierProfile = React.lazy(() => import('./pages/Suppliers'));
-const FacturacionElectronica = React.lazy(() => import('./pages/FacturacionElectronica'));
-const MarginTool = React.lazy(() => import('./pages/MarginTool'));
-const HelpGuide = React.lazy(() => import('./pages/Help'));
-const Security = React.lazy(() => import('./pages/Security'));
-const Accountants = React.lazy(() => import('./pages/Accountants'));
-const HelpIndex = React.lazy(() => import('./pages/Help').then(module => ({ default: module.HelpIndex })));
-const Developers = React.lazy(() => import('./pages/Developers'));
-const PurchaseCostTool = React.lazy(() => import('./pages/PurchaseCostTool'));
-const PurchaseGuide = React.lazy(() => import('./pages/PurchaseGuides'));
-const ApiGuide = React.lazy(() => import('./pages/ApiGuide'));
-const Comparison = React.lazy(() => import('./pages/Compare'));
-const CompareIndex = React.lazy(() => import('./pages/Compare').then(module => ({ default: module.CompareIndex })));
-const PurchaseGuidesIndex = React.lazy(() => import('./pages/PurchaseGuides').then(module => ({ default: module.PurchaseGuidesIndex })));
 
-function ResourceRoute({ children }: { children: React.ReactNode }) {
-  return <React.Suspense fallback={<ResourceLoading />}>{children}</React.Suspense>;
+function lazyPage<Props extends object>(load: () => Promise<{ default: React.ComponentType<Props> }>) {
+  let Component: React.ComponentType<Props> | undefined;
+  let pending: ReturnType<typeof load> | undefined;
+  const preload = () => pending ??= load().then((module) => {
+    Component = module.default;
+    return module;
+  });
+  const Lazy = React.lazy(preload);
+
+  function Page(props: Props) {
+    const [Resolved] = React.useState<React.ComponentType<Props>>(() => Component ?? (Lazy as React.ComponentType<Props>));
+    return <Resolved {...props} />;
+  }
+  return Object.assign(Page, { preload });
 }
 
-const queryClient = new QueryClient();
+const Index = lazyPage(() => import('./pages/Index'));
+const LandingV2 = lazyPage(() => import('./pages/LandingV2'));
+const Restaurantes = lazyPage(() => import('./pages/Restaurantes'));
+const Hoteles = lazyPage(() => import('./pages/Hoteles'));
+const Retail = lazyPage(() => import('./pages/Retail'));
+const ProductoEjemplo = lazyPage(() => import('./pages/ProductoEjemplo'));
+const CuentasPorPagar = lazyPage(() => import('./pages/CuentasPorPagar'));
+const ConciliacionAutomatica = lazyPage(() => import('./pages/ConciliacionAutomatica'));
+const Integraciones = lazyPage(() => import('./pages/Integraciones'));
+const Stock = lazyPage(() => import('./pages/Stock'));
+const PanelControl = lazyPage(() => import('./pages/PanelControl'));
+const RegistroDeCompras = lazyPage(() => import('./pages/RegistroDeCompras'));
+const Register = lazyPage(() => import('./pages/Register'));
+const AboutUs = lazyPage(() => import('./pages/AboutUs'));
+const TermsAndConditions = lazyPage(() => import('./pages/TermsAndConditions'));
+const OnboardingSuccess = lazyPage(() => import('./pages/OnboardingSuccess'));
+const NotFound = lazyPage(() => import('./pages/NotFound'));
+const PrivacyPolicy = lazyPage(() => import('./pages/PrivacyPolicy'));
+const WhatsappRedirect = lazyPage(() => import('./pages/WhatsappRedirect'));
+const CalendlySuccess = lazyPage(() => import('./pages/CalendlySuccess'));
+const WebinarExpired = lazyPage(() => import('./pages/WebinarExpired'));
+const One = lazyPage(() => import('./pages/One'));
+const OneContact = lazyPage(() => import('./pages/OneContact'));
+const BlogIndex = lazyPage(() => import('./pages/BlogIndex'));
+const BlogArticle = lazyPage(() => import('./pages/BlogArticle'));
+const IntegrationGuide = lazyPage(() => import('./pages/IntegrationGuide'));
+const PurchaseProcessDossier = lazyPage(() => import('./pages/PurchaseProcessDossier'));
+const Partners = lazyPage(() => import('./pages/Partners'));
+const ReconciliationExample = lazyPage(() => import('./pages/ReconciliationExample'));
+const Resources = lazyPage(() => import('./pages/Resources'));
+const Updates = lazyPage(() => import('./pages/Updates'));
+const SuppliersIndex = lazyPage(() => import('./pages/Suppliers').then(module => ({ default: module.SuppliersIndex })));
+const SupplierProfile = lazyPage(() => import('./pages/Suppliers'));
+const FacturacionElectronica = lazyPage(() => import('./pages/FacturacionElectronica'));
+const MarginTool = lazyPage(() => import('./pages/MarginTool'));
+const HelpGuide = lazyPage(() => import('./pages/Help'));
+const Security = lazyPage(() => import('./pages/Security'));
+const Accountants = lazyPage(() => import('./pages/Accountants'));
+const HelpIndex = lazyPage(() => import('./pages/Help').then(module => ({ default: module.HelpIndex })));
+const Developers = lazyPage(() => import('./pages/Developers'));
+const PurchaseCostTool = lazyPage(() => import('./pages/PurchaseCostTool'));
+const PurchaseGuide = lazyPage(() => import('./pages/PurchaseGuides'));
+const ApiGuide = lazyPage(() => import('./pages/ApiGuide'));
+const Comparison = lazyPage(() => import('./pages/Compare'));
+const CompareIndex = lazyPage(() => import('./pages/Compare').then(module => ({ default: module.CompareIndex })));
+const PurchaseGuidesIndex = lazyPage(() => import('./pages/PurchaseGuides').then(module => ({ default: module.PurchaseGuidesIndex })));
 
 const resetPageScroll = () => {
   const previousScrollBehavior = document.documentElement.style.scrollBehavior;
@@ -122,6 +130,89 @@ function LegacyOneRedirect() {
   );
 }
 
+const routes = createRoutesFromElements(
+  <>
+    <Route path="/" element={<LandingV2 />} />
+    <Route path="/proveedores" element={<SuppliersIndex />} />
+    <Route path="/proveedores/pagina/:page" element={<SuppliersIndex />} />
+    <Route path="/proveedores-poc/:slug" element={<SupplierProfile />} />
+    <Route path="/proveedores/:slug" element={<SupplierProfile />} />
+    <Route path="/v2" element={<Navigate to="/" replace />} />
+    <Route path="/home-anterior" element={<Index />} />
+    <Route path="/restaurantes" element={<Restaurantes />} />
+    <Route path="/hoteles" element={<Hoteles />} />
+    <Route path="/retail" element={<Retail />} />
+    <Route path="/productos/ejemplo" element={<ProductoEjemplo />} />
+    <Route path="/productos/panel-control" element={<PanelControl />} />
+    <Route path="/productos/cuentas-por-pagar" element={<CuentasPorPagar />} />
+    <Route path="/productos/registro-de-compras" element={<RegistroDeCompras />} />
+    <Route path="/productos/conciliacion-automatica" element={<ConciliacionAutomatica />} />
+    <Route path="/productos/stock" element={<Stock />} />
+    <Route path="/productos/facturacion-electronica" element={<FacturacionElectronica />} />
+    <Route path="/precios" element={<Navigate to="/#precios" replace />} />
+    <Route path="/integraciones" element={<Integraciones />} />
+    <Route path="/integraciones/:slug" element={<IntegrationGuide />} />
+    <Route path="/procesos/registrar-compras-toteat" element={<PurchaseProcessDossier />} />
+    <Route path="/partners" element={<Partners />} />
+    <Route path="/recursos" element={<Resources />} />
+    <Route path="/novedades" element={<Updates />} />
+    <Route path="/guias/compras" element={<PurchaseGuidesIndex />} />
+    <Route path="/guias/compras/:slug" element={<PurchaseGuide />} />
+    <Route path="/desarrolladores" element={<Developers />} />
+    <Route path="/desarrolladores/guias/:slug" element={<ApiGuide />} />
+    <Route path="/comparar" element={<CompareIndex />} />
+    <Route path="/herramientas/margen-markup" element={<MarginTool />} />
+    <Route path="/ayuda" element={<HelpIndex />} />
+    <Route path="/seguridad" element={<Security />} />
+    <Route path="/contadores" element={<Accountants />} />
+    <Route path="/ayuda/:slug" element={<HelpGuide />} />
+    <Route path="/comparar/:slug" element={<Comparison />} />
+    <Route path="/herramientas/costo-unitario" element={<PurchaseCostTool />} />
+    <Route path="/herramientas/variacion-costos" element={<PurchaseCostTool comparison />} />
+    <Route path="/herramientas/conciliar-factura-orden-recepcion" element={<ReconciliationExample />} />
+    <Route path="/register" element={<Register />} />
+    <Route path="/about" element={<AboutUs />} />
+    <Route path="/terms" element={<TermsAndConditions />} />
+    <Route path="/privacy" element={<PrivacyPolicy />} />
+    <Route path="/onboarding-success" element={<OnboardingSuccess />} />
+    <Route path="/calendly-success" element={<CalendlySuccess />} />
+    <Route path="/whatsapp" element={<WhatsappRedirect />} />
+    <Route path="/webinar" element={<WebinarExpired />} />
+    <Route path="/one" element={<One />} />
+    <Route path="/one/contacto" element={<OneContact />} />
+    <Route path="/blog" element={<BlogIndex />} />
+    <Route path="/blog/:slug" element={<BlogArticle />} />
+    <Route path="/works/*" element={<LegacyOneRedirect />} />
+    <Route path="*" element={<NotFound />} />
+  </>,
+);
+
+function preloadPage(pathname: string) {
+  const element = matchRoutes(routes, { pathname })?.[0]?.route.element;
+  return React.isValidElement(element) && typeof element.type === 'function' && 'preload' in element.type
+    ? (element.type.preload as () => Promise<unknown>)()
+    : undefined;
+}
+
+function PageRoutes() {
+  const page = useRoutes(routes);
+  const { pathname } = useLocation();
+  return (
+    <React.Suspense fallback={pathname === '/' ? <LandingLoading /> : <ResourceLoading />}>
+      {page}
+      <MarketingWhatsAppButton />
+    </React.Suspense>
+  );
+}
+
+const Toaster = React.lazy(() => import('@/components/ui/toaster').then((module) => ({ default: module.Toaster })));
+
+function RouteToaster() {
+  const { toasts } = useToast();
+  if (!toasts.length) return null;
+  return <React.Suspense fallback={null}><Toaster /></React.Suspense>;
+}
+
 function App() {
   useEffect(() => {
     // Capture UTM parameters on app load
@@ -130,72 +221,17 @@ function App() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="ruka-theme">
-        <BrowserRouter>
-          <ScrollToTopOnRouteChange />
-          <LeadAttributionObserver />
-          <InternalRouteSeo />
-          <Routes>
-            <Route path="/" element={<LandingV2 />} />
-            <Route path="/proveedores" element={<ResourceRoute><SuppliersIndex /></ResourceRoute>} />
-            <Route path="/proveedores/pagina/:page" element={<ResourceRoute><SuppliersIndex /></ResourceRoute>} />
-            <Route path="/proveedores-poc/:slug" element={<ResourceRoute><SupplierProfile /></ResourceRoute>} />
-            <Route path="/proveedores/:slug" element={<ResourceRoute><SupplierProfile /></ResourceRoute>} />
-            <Route path="/v2" element={<Navigate to="/" replace />} />
-            <Route path="/home-anterior" element={<Index />} />
-            <Route path="/restaurantes" element={<Restaurantes />} />
-            <Route path="/hoteles" element={<Hoteles />} />
-            <Route path="/retail" element={<Retail />} />
-            <Route path="/productos/ejemplo" element={<ProductoEjemplo />} />
-            <Route path="/productos/panel-control" element={<PanelControl />} />
-            <Route path="/productos/cuentas-por-pagar" element={<CuentasPorPagar />} />
-            <Route path="/productos/registro-de-compras" element={<RegistroDeCompras />} />
-            <Route path="/productos/conciliacion-automatica" element={<ConciliacionAutomatica />} />
-            <Route path="/productos/stock" element={<Stock />} />
-            <Route path="/productos/facturacion-electronica" element={<ResourceRoute><FacturacionElectronica /></ResourceRoute>} />
-            <Route path="/precios" element={<Navigate to="/#precios" replace />} />
-            <Route path="/integraciones" element={<Integraciones />} />
-            <Route path="/integraciones/:slug" element={<IntegrationGuide />} />
-            <Route path="/procesos/registrar-compras-toteat" element={<PurchaseProcessDossier />} />
-            <Route path="/partners" element={<Partners />} />
-            <Route path="/recursos" element={<ResourceRoute><Resources /></ResourceRoute>} />
-            <Route path="/novedades" element={<ResourceRoute><Updates /></ResourceRoute>} />
-            <Route path="/guias/compras" element={<ResourceRoute><PurchaseGuidesIndex /></ResourceRoute>} />
-            <Route path="/guias/compras/:slug" element={<ResourceRoute><PurchaseGuide /></ResourceRoute>} />
-            <Route path="/desarrolladores" element={<ResourceRoute><Developers /></ResourceRoute>} />
-            <Route path="/desarrolladores/guias/:slug" element={<ResourceRoute><ApiGuide /></ResourceRoute>} />
-            <Route path="/comparar" element={<ResourceRoute><CompareIndex /></ResourceRoute>} />
-            <Route path="/herramientas/margen-markup" element={<ResourceRoute><MarginTool /></ResourceRoute>} />
-            <Route path="/ayuda" element={<ResourceRoute><HelpIndex /></ResourceRoute>} />
-            <Route path="/seguridad" element={<ResourceRoute><Security /></ResourceRoute>} />
-            <Route path="/contadores" element={<ResourceRoute><Accountants /></ResourceRoute>} />
-            <Route path="/ayuda/:slug" element={<ResourceRoute><HelpGuide /></ResourceRoute>} />
-            <Route path="/comparar/:slug" element={<ResourceRoute><Comparison /></ResourceRoute>} />
-            <Route path="/herramientas/costo-unitario" element={<ResourceRoute><PurchaseCostTool /></ResourceRoute>} />
-            <Route path="/herramientas/variacion-costos" element={<ResourceRoute><PurchaseCostTool comparison /></ResourceRoute>} />
-            <Route path="/herramientas/conciliar-factura-orden-recepcion" element={<ReconciliationExample />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/about" element={<AboutUs />} />
-            <Route path="/terms" element={<TermsAndConditions />} />
-            <Route path="/privacy" element={<PrivacyPolicy />} />
-            <Route path="/onboarding-success" element={<OnboardingSuccess />} />
-            <Route path="/calendly-success" element={<CalendlySuccess />} />
-            <Route path="/whatsapp" element={<WhatsappRedirect />} />
-            <Route path="/webinar" element={<WebinarExpired />} />
-            <Route path="/one" element={<One />} />
-            <Route path="/one/contacto" element={<OneContact />} />
-            <Route path="/blog" element={<BlogIndex />} />
-            <Route path="/blog/:slug" element={<BlogArticle />} />
-            <Route path="/works/*" element={<LegacyOneRedirect />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          <MarketingWhatsAppButton />
-        </BrowserRouter>
-        <Toaster />
-      </ThemeProvider>
-    </QueryClientProvider>
+    <ThemeProvider defaultTheme="light" storageKey="ruka-theme">
+      <BrowserRouter>
+        <ScrollToTopOnRouteChange />
+        <LeadAttributionObserver />
+        <InternalRouteSeo />
+        <PageRoutes />
+      </BrowserRouter>
+      <RouteToaster />
+    </ThemeProvider>
   );
 }
 
+App.preloadPage = preloadPage;
 export default App;
