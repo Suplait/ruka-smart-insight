@@ -161,3 +161,37 @@ como usuario de despliegue y purga el hostname. La operación reemplaza
 restaurado y mantén Vercel hasta cerrar la observación. Una sola VM puede
 sufrir indisponibilidad propia. El ensayo y los sondeos durante el corte
 aportan evidencia de continuidad, no una garantía de disponibilidad futura.
+
+## Consulta de correo de intercambio SII
+
+La página usa `POST /api/tools/sii-exchange-lookup`. Node mantiene durante
+72 horas la vigencia de las respuestas verificadas, combina solicitudes
+simultáneas del mismo RUT y limita a 30 POST por minuto por IP. Los
+reinicios vacían la caché. Si el vhost está detrás de Cloudflare, verifica
+que `$remote_addr` se haya resuelto con `CF-Connecting-IP` únicamente
+para los rangos oficiales de Cloudflare configurados como proxies de
+confianza. Nginx sobrescribe la cabecera interna al pasar al socket.
+
+Antes de publicar, configura en `/etc/ruka-smart-insight/api.env`:
+
+- `SII_DIRECTORY_URL`: endpoint HTTPS privado del adaptador institucional.
+- `SII_DIRECTORY_CERT_FILE` y `SII_DIRECTORY_KEY_FILE`: archivos PEM de
+  autenticación mTLS legibles por el usuario del servicio. Mantén la
+  clave y el entorno fuera del checkout y de la versión publicada.
+
+El cliente de directorio en `ruka_biller` (`Sii::AutomaticExchange`)
+opera bajo una política por empresa y consulta contrapartes relacionadas.
+Para el sitio público hace falta un adaptador habilitado para ese uso,
+con autenticación, sesión SII y límites institucionales propios. Recibe JSON con `{"rut":"77.525.124-7"}` y devuelve HTTP
+200 con `rut`, `name`, `email` (cadena o nulo) y `dteActive` (booleano).
+Solo debe responder con datos contrastados para ese RUT. La URL del CGI
+de Palena no es un sustituto del adaptador. Una respuesta inválida o
+un fallo de conexión produce un error temporal y queda fuera de la caché.
+
+Instala la configuración revisada con el procedimiento de este runbook y
+reinicia `ruka-smart-insight` después de actualizar el entorno o el router.
+Verifica el 301 del alias, la respuesta válida, la ausencia de correo,
+el 429 y una segunda consulta que conserve la fecha de verificación.
+El RUT compartido en la URL puede aparecer en los registros de acceso
+del CDN y del origen. La página elimina el parámetro al cargar y evita
+enviarlo a la instrumentación del sitio.

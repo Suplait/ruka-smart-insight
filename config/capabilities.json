@@ -2,6 +2,16 @@
   "reviewedAt": "2026-10-14",
   "policy": "La revisión de implementación no prueba disponibilidad universal ni es una prueba E2E contra servicios externos. Publicar solo el alcance acotado y sus requisitos. Una demo no acredita resultados de clientes.",
   "capabilities": [
+    {
+      "id": "sii-exchange-lookup",
+      "assessment": "implemented-conditional",
+      "owner": "Ruka · Sitio",
+      "reviewedAt": "2026-12-15",
+      "basis": "Formulario, proxy y caché validados con datos ficticios. La consulta real requiere configurar un adaptador institucional habilitado para uso público.",
+      "allowedClaims": ["Consulta gratuita del correo de intercambio por RUT cuando el adaptador autorizado está operativo", "Guía sobre recepción de XML y casillas DTE"],
+      "notEstablished": ["Disponibilidad en producción", "Habilitación institucional para consulta pública", "Revisión profesional tributaria"],
+      "publicSources": ["https://www.sii.cl/servicios_online/1039-.html", "https://www.bcn.cl/leychile/"]
+    },
     { "id": "public-supplier-directory", "assessment": "public-curated-data", "basis": "Fuentes corporativas u oficiales, separadas del maestro operacional privado.", "allowedClaims": ["Consultar razón social, RUT empresarial y canales publicados con fuentes visibles"], "notEstablished": ["Vigencia o solvencia certificada", "Relación comercial con Ruka", "Cuenta bancaria o datos personales"], "publicSources": ["https://www.ruka.ai/proveedores"] },
     {
       "id": "customer-api",

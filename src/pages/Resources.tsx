@@ -49,6 +49,12 @@ const groups = [
     lead: "De la factura al pago, sin perder de vista lo recibido.",
     items: [
       {
+        title: "Correo de intercambio SII",
+        text: "Consulta por RUT dónde enviar el XML de una factura electrónica.",
+        href: "/herramientas/consultar-correo-intercambio-sii",
+        label: "Consultar correo",
+      },
+      {
         title: "Identificar un proveedor",
         text: "Busca por marca, razón social o RUT y revisa el canal oficial antes de registrar la compra.",
         href: "/proveedores",
