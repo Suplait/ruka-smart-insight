@@ -28,6 +28,10 @@ test("search and detail over HTTP with the restricted PostgreSQL role", {
     assert.equal((await get("search?q=81.094.100-6")).entries[0].slug, "colun");
     assert.ok((await get("search?q=810941")).entries.some(row => row.slug === "colun"));
     assert.ok((await get("search?q=GOOD%20F%C3%93OD")).entries.some(row => row.slug === "gourmet"));
+    const exact = await get("search?q=Fresh+SPA&limit=1");
+    assert.ok(exact.total > 1);
+    assert.equal(exact.entries[0].slug, "fresh-spa-770750814");
+    assert.equal(exact.entries[0].exact_match, undefined);
     assert.equal((await get("search?q=Colun&region=" + encodeURIComponent(colun.region))).entries[0].slug, "colun");
     assert.equal((await get("search?q=Colun&category=does-not-exist")).total, 0);
     const last = await get("search?page=999&limit=25");

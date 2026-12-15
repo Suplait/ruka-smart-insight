@@ -4,7 +4,8 @@ const searchSql = `
 WITH matches AS MATERIALIZED (
   SELECT slug, name, legal_name AS "legalName",
          regexp_replace(rut, '([0-9]{1,3})([0-9]{3})([0-9]{3})-', '\\1.\\2.\\3-') AS rut,
-         category, region, commune
+         category, region, commune,
+         ($1 <> '' AND (search_rut = $1 OR strpos('|' || search_text || '|', '|' || $1 || '|') > 0)) AS exact_match
   FROM directory.searchable_suppliers
   WHERE ($1 = '' OR search_text LIKE '%' || $1 || '%' OR search_rut LIKE $1 || '%')
     AND ($2 = '' OR category = $2) AND ($3 = '' OR region = $3)
@@ -13,8 +14,9 @@ WITH matches AS MATERIALIZED (
   FROM matches
 )
 SELECT pagination.*, coalesce((
-  SELECT jsonb_agg(result ORDER BY lower(result.name), result.slug)
-  FROM (SELECT * FROM matches ORDER BY lower(name), slug
+  SELECT jsonb_agg(to_jsonb(result) - 'exact_match'
+                   ORDER BY result.exact_match DESC, lower(result.name), result.slug)
+  FROM (SELECT * FROM matches ORDER BY exact_match DESC, lower(name), slug
         LIMIT $5 OFFSET (SELECT (page - 1) * $5 FROM pagination)) AS result
 ), '[]'::jsonb) AS entries FROM pagination`;
 

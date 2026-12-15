@@ -47,13 +47,25 @@ jobs:
           az storage blob download --auth-mode login --only-show-errors --no-progress \
             --account-name strukasupplierclc --container-name approved-releases \
             --name sii-2026-11-expansion-04.json --file "$release_dir/batch-04.json"
+          az storage blob download --auth-mode login --only-show-errors --no-progress \
+            --account-name strukasupplierclc --container-name approved-releases \
+            --name sii-2026-11-expansion-05.json --file "$release_dir/batch-05.json"
+          az storage blob download --auth-mode login --only-show-errors --no-progress \
+            --account-name strukasupplierclc --container-name approved-releases \
+            --name sii-2026-11-expansion-06.json --file "$release_dir/batch-06.json"
+          az storage blob download --auth-mode login --only-show-errors --no-progress \
+            --account-name strukasupplierclc --container-name approved-releases \
+            --name sii-2026-11-expansion-07.json --file "$release_dir/batch-07.json"
           az logout
           cat > "$release_dir/plan.json" <<'JSON'
           [
             {"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"},
             {"file":"batch-02.json","sha256":"3c173ebcd55ae2ff858f4ad1eb0778a370c52b09e5675a79c6d8e5cd9d49c1ce"},
             {"file":"batch-03.json","sha256":"521061546f38d3ed2b7fc8ca3b7813591d54924b4ae68528aa4f74c4cd2fa43a"},
-            {"file":"batch-04.json","sha256":"ab7d4efc6f570d6d44a31d7aedf14b659dd31f4d3ab834b578480d2229998ad5"}
+            {"file":"batch-04.json","sha256":"ab7d4efc6f570d6d44a31d7aedf14b659dd31f4d3ab834b578480d2229998ad5"},
+            {"file":"batch-05.json","sha256":"4b457975d602b9bfc059da8b99b8af8fc731784026eb828f8a6ae0befc35deff"},
+            {"file":"batch-06.json","sha256":"40cf37e020d3497a74dfe7e9a0266ea55bd3b5d46dceac377cbd8b9cef37aa73"},
+            {"file":"batch-07.json","sha256":"40bd4f60b336c76b646ccd2478fe875e7eb54637b409969261b807dac6856e5f"}
           ]
           JSON
           umask 022
