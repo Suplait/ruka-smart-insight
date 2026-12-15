@@ -14,6 +14,7 @@ import {
   resourceLinkClass,
 } from "@/components/resources/ResourceLayout";
 import { ToolDirectory } from "@/components/resources/ToolDirectory";
+import { siiExchangePath } from "@/content/siiExchange";
 
 const groups = [
   {
@@ -51,7 +52,7 @@ const groups = [
       {
         title: "Correo de intercambio SII",
         text: "Consulta por RUT dónde enviar el XML de una factura electrónica.",
-        href: "/herramientas/consultar-correo-intercambio-sii",
+        href: siiExchangePath,
         label: "Consultar correo",
       },
       {
@@ -268,7 +269,7 @@ export default function Resources() {
           .map((group) => ({
             ...group,
             items: group.items.filter(
-              (item) => !item.href.startsWith("/herramientas/"),
+              (item) => item.href === siiExchangePath || !item.href.startsWith("/herramientas/"),
             ),
           }))
           .filter((group) => group.items.length > 0)
