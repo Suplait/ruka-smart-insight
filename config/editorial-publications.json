@@ -2,6 +2,40 @@
   "version": 1,
   "publications": [
     {
+      "path": "/casos-de-exito",
+      "kind": "navigation",
+      "intent": "Encontrar casos de clientes que muestran cómo usan Ruka en sus operaciones",
+      "sources": [
+        "https://www.ruka.ai/productos/registro-de-compras"
+      ],
+      "reviewer": "Aprobación editorial confirmada por Lorenzo (Ruka)",
+      "capabilities": [
+        "purchase-intake"
+      ],
+      "owner": "Ruka · Editorial",
+      "author": "Ruka · Editorial",
+      "reviewedAt": "2026-12-16",
+      "reviewWithinDays": 180,
+      "status": "approved"
+    },
+    {
+      "path": "/casos-de-exito/grupo-24-siete",
+      "kind": "product",
+      "intent": "Entender cómo Grupo 24 Siete centraliza el registro de compras de sus locales",
+      "sources": [
+        "https://www.ruka.ai/productos/registro-de-compras"
+      ],
+      "reviewer": "Lorenzo (Ruka) confirmó la aprobación editorial y el permiso del cliente para publicar su nombre y testimonio",
+      "capabilities": [
+        "purchase-intake"
+      ],
+      "owner": "Ruka · Editorial",
+      "author": "Ruka · Editorial",
+      "reviewedAt": "2026-12-16",
+      "reviewWithinDays": 180,
+      "status": "approved"
+    },
+    {
       "path": "/novedades",
       "kind": "navigation",
       "intent": "Encontrar mejoras y recursos publicados sin confundirlos con habilitaciones de producto",
