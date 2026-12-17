@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+node --test scripts/tools/sii-exchange-proxy.test.mjs
 dir=$(mktemp -d)
 nginx=${NGINX_BIN:-nginx}
 port=${RUKA_TEST_PORT:-18745}
@@ -52,7 +53,7 @@ node scripts/validate-discovery-delivery.mjs "$origin"
 # Simulate HTML from the previous deployment referencing a chunk absent from the new archive.
 old_asset=$(find dist/assets -mindepth 1 -maxdepth 1 -name '*.js' -print -quit)
 tar --exclude="$old_asset" -czf "$dir/second.tar.gz" \
-  dist package.json api src/content/retiredWebinar.mjs scripts/suppliers/poc/{artifacts,delivery}.mjs
+  dist package.json api services/sii-exchange src/content/retiredWebinar.mjs scripts/suppliers/poc/{artifacts,delivery}.mjs
 deploy/azure/release.sh second < "$dir/second.tar.gz"
 curl -fsS "$origin/${old_asset#dist/}" | cmp "$old_asset" -
 test "$(readlink "$RUKA_CURRENT")" = releases/second

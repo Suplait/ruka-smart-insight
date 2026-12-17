@@ -30,6 +30,7 @@ jobs:
       - name: Build with the approved supplier catalog
         env:
           AZURE_CORE_OUTPUT: none
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: |
           set -euo pipefail
           umask 077

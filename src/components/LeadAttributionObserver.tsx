@@ -6,7 +6,8 @@ import { leadTraceabilityEnabled, queueLeadNavigation, takeLeadNavigations } fro
 export function LeadAttributionObserver() {
   const { pathname, search } = useLocation();
   useEffect(() => {
-    if (!leadTraceabilityEnabled()) return;
+    if (!leadTraceabilityEnabled() ||
+        /^\/herramientas\/(?:consultar-correo-intercambio-sii|correo-tributario-sii)\/?$/.test(pathname)) return;
     queueLeadNavigation();
     void import("@/utils/leadAttribution").then(
       ({ flushLeadNavigations }) => flushLeadNavigations(),

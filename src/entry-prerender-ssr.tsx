@@ -35,6 +35,8 @@ import Updates from "@/pages/Updates";
 import { updatesPath, updatesTitle, updatesDescription } from "@/content/releaseNotes";
 import { SuppliersIndex, SupplierProfileView } from "@/pages/Suppliers";
 import { suppliersPath, suppliersTitle, suppliersDescription } from "@/components/suppliers/SuppliersIndex";
+import SiiExchangeLookupTool from "@/pages/SiiExchangeLookupTool";
+import { siiExchangePath, siiExchangeTitle, siiExchangeDescription } from "@/content/siiExchange";
 import suppliers from "../config/supplier-profiles.json";
 import { supplierListing } from "./utils/supplierListing.mjs";
 import FacturacionElectronica from "@/pages/FacturacionElectronica";
@@ -81,6 +83,7 @@ const pages: Record<string, ComponentType> = {
   "/recursos": Resources,
   [updatesPath]: Updates,
   [suppliersPath]: SuppliersIndex,
+  [siiExchangePath]: SiiExchangeLookupTool,
   [billingPath]: FacturacionElectronica,
   [marginPath]: MarginTool,
   [helpPath]: HelpIndex,
@@ -107,6 +110,7 @@ export const discoveryEntries = [
   { path: caseStudiesPath, title: caseStudiesTitle, description: caseStudiesDescription, lastmod: caseStudies[0]?.datePublished ?? "2026-12-16" },
   ...caseStudies.map(study => ({ path: caseStudyPath(study.slug), title: study.metaTitle, description: study.metaDescription, lastmod: study.datePublished })),
   { path: updatesPath, title: updatesTitle, description: updatesDescription, lastmod: "2026-10-26" },
+  { path: siiExchangePath, title: siiExchangeTitle, description: siiExchangeDescription, lastmod: "2026-12-15", priority: 0.9 },
   { path: suppliersPath, title: suppliersTitle, description: suppliersDescription, lastmod: "2026-10-26" },
   ...supplierListing(suppliers).pages.slice(1).map((_, index) => ({ path: `${suppliersPath}/pagina/${index + 2}`, title: `Proveedores · página ${index + 2}`, description: `Página ${index + 2} del directorio de empresas, RUT y actividades económicas.`, lastmod: "2026-10-26" })),
   ...suppliers.map(profile => ({ path: `${suppliersPath}/${profile.slug}`, title: `${profile.name}: RUT y razón social`, description: profile.summary, lastmod: profile.reviewedAt })),

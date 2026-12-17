@@ -25,6 +25,7 @@ function lazyPage<Props extends object>(load: () => Promise<{ default: React.Com
   return Object.assign(Page, { preload });
 }
 
+const SiiExchangeLookupTool = lazyPage(() => import("./pages/SiiExchangeLookupTool"));
 const Index = lazyPage(() => import('./pages/Index'));
 const LandingV2 = lazyPage(() => import('./pages/LandingV2'));
 const Restaurantes = lazyPage(() => import('./pages/Restaurantes'));
@@ -163,6 +164,8 @@ const routes = createRoutesFromElements(
     <Route path="/desarrolladores" element={<Developers />} />
     <Route path="/desarrolladores/guias/:slug" element={<ApiGuide />} />
     <Route path="/comparar" element={<CompareIndex />} />
+    <Route path="/herramientas/consultar-correo-intercambio-sii" element={<SiiExchangeLookupTool />} />
+    <Route path="/herramientas/correo-tributario-sii" element={<SiiExchangeLookupTool />} />
     <Route path="/herramientas/margen-markup" element={<MarginTool />} />
     <Route path="/ayuda" element={<HelpIndex />} />
     <Route path="/seguridad" element={<Security />} />

@@ -2,6 +2,19 @@
   "version": 1,
   "publications": [
     {
+      "path": "/herramientas/consultar-correo-intercambio-sii",
+      "kind": "guide",
+      "intent": "Encontrar la casilla DTE por RUT y resolver problemas de entrega de XML",
+      "capabilities": ["sii-exchange-lookup"],
+      "sources": ["https://www.sii.cl/servicios_online/1039-.html", "https://www.bcn.cl/leychile/"],
+      "owner": "Ruka · Sitio",
+      "author": "Equipo editorial de Ruka",
+      "reviewer": "Revisión técnica asistida del alcance y los ejemplos de la herramienta; publicación operativa sujeta a la validación con un certificado institucional",
+      "reviewedAt": "2026-12-15",
+      "reviewWithinDays": 90,
+      "status": "approved"
+    },
+    {
       "path": "/casos-de-exito",
       "kind": "navigation",
       "intent": "Encontrar casos de clientes que muestran cómo usan Ruka en sus operaciones",

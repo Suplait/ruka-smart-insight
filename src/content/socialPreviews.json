@@ -1,4 +1,5 @@
 {
+  "/herramientas/consultar-correo-intercambio-sii": { "label": "Directorio DTE", "lines": ["Consulta el correo", "de intercambio SII"], "detail": "Por RUT, gratis y sin registro.", "logos": ["sii.jpg"] },
   "/productos/registro-de-compras": { "label": "Registro de compras", "lines": ["Tus facturas llegan.", "Ruka las registra."], "detail": "SII, XML, PDF y correo → tu sistema actual", "art": "public/assets/registro-compras/facturas-en-bandeja.png" },
   "/productos/conciliacion-automatica": { "label": "Conciliación automática", "lines": ["Factura, orden", "y recepción.", "Todo debe calzar."], "detail": "Revisa las diferencias. No cada compra.", "art": "public/assets/registro-compras/bloqueo-pago.png" },
   "/productos/cuentas-por-pagar": { "label": "Cuentas por pagar", "lines": ["Tu nómina de pagos.", "Lista para", "subir al banco."], "detail": "De las compras revisadas al archivo bancario.", "art": "src/assets/planilla-bancaria.png" },

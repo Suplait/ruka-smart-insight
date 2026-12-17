@@ -5,10 +5,12 @@ export function ToolQuestions({
   faqs,
   title = "Resuelve las dudas antes de usar la cifra.",
   returnTo = "#contenido",
+  returnLabel = "Volver al cálculo ↑",
 }: {
   faqs: readonly ToolFaq[];
   title?: string;
   returnTo?: string;
+  returnLabel?: string;
 }) {
   return (
     <section
@@ -25,14 +27,14 @@ export function ToolQuestions({
         >
           {title}
         </h2>
-        <p className="mt-4 max-w-sm text-base leading-7 text-[#505b70]">
+        <p className="mt-4 max-w-sm text-base leading-7 text-[#505b70] [main[data-sii-exchange]_&]:hidden">
           Ejemplos, criterios y límites para interpretar bien el resultado.
         </p>
         <a
           href={returnTo}
           className="mt-4 inline-flex min-h-11 items-center rounded text-sm font-semibold text-[#424ec0] hover:underline focus-visible:ring-2 focus-visible:ring-primary"
         >
-          Volver al cálculo ↑
+          {returnLabel}
         </a>
       </div>
       <div>

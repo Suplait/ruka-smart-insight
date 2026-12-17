@@ -6,6 +6,15 @@ import Resources from "@/pages/Resources";
 
 afterEach(cleanup);
 describe("resource discovery", () => {
+  it("shows the SII lookup in the resources catalog and search", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter><Resources /></MemoryRouter>);
+    const lookup = () => screen.getByRole("link", { name: /correo de intercambio SII/i });
+    expect(lookup().getAttribute("href")).toBe("/herramientas/consultar-correo-intercambio-sii");
+    await user.type(screen.getByRole("searchbox", { name: "Buscar un recurso" }), "intercambio");
+    expect(lookup()).toBeTruthy();
+  });
+
   it("finds API and unaccented tasks, provides recovery and keeps category anchors", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Resources /></MemoryRouter>);

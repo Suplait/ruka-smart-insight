@@ -20,7 +20,7 @@ const get = async (route, status, headers = {}, method = "GET") => {
 
 const dirs = await readdir("dist/proveedores", { withFileTypes: true });
 const supplier = dirs.find((dir) => dir.isDirectory() && dir.name !== "pagina").name;
-for (const route of ["/", `/proveedores/${supplier}`, "/blog", "/ayuda"]) {
+for (const route of ["/", "/herramientas/consultar-correo-intercambio-sii", `/proveedores/${supplier}`, "/blog", "/ayuda"]) {
   const html = await get(route, 200);
   assert.match(html, /<title[^>]*>[^<]+<\/title>/);
   assert.equal(html, await readFile(`dist${route === "/" ? "" : route}/index.html`, "utf8"), route);
@@ -53,6 +53,8 @@ await get("/works/contacto", 301, { location: "/one/contacto" });
 await get("/precios?utm_source=test", 301, { location: "/?utm_source=test#precios" });
 await get("/v2/old", 301, { location: "/" });
 await get("/precios/", 301, { location: "/#precios" });
+await get("/herramientas/correo-tributario-sii?rut=77.525.124-7", 301, { location: "/herramientas/consultar-correo-intercambio-sii?rut=77.525.124-7" });
+await get("/api/tools/sii-exchange-lookup", 405, { allow: "POST", "cache-control": "no-store" });
 await get("/api/openapi.json", 200);
 assert.match(await get("/api/webinar", 410, { "x-robots-tag": "noindex, nofollow, noarchive" }), /<html/);
 assert.equal(await get("/webinar/", 410, {}, "HEAD"), "");
@@ -71,4 +73,21 @@ await get("/assets/ruka-digital-operator-hero.webp", 200, {
   "cache-control": "public, max-age=0, must-revalidate",
 }, "HEAD");
 await get("/assets/no-existe-qa.js", 404, { "cache-control": "no-store" });
+const siiPath = "/herramientas/consultar-correo-intercambio-sii";
+const siiHTML = await get(`${siiPath}?rut=77.525.124-7`, 200, { "referrer-policy": "no-referrer", "content-encoding": "gzip" });
+assert.match(siiHTML, /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.ruka\.ai\/herramientas\/consultar-correo-intercambio-sii"/);
+const siiGraph = JSON.parse(siiHTML.match(/<script[^>]+type="application\/ld\+json"[^>]*>(.*?)<\/script>/s)[1])["@graph"];
+for (const type of ["WebApplication", "FAQPage", "BreadcrumbList", "Organization"]) {
+  assert.ok(siiGraph.some((entity) => entity["@type"] === type), type);
+}
+assert.equal(siiGraph.find((entity) => entity["@type"] === "WebApplication").subjectOf["@type"], "HowTo");
+const article = siiHTML.match(/<article[^>]+aria-labelledby="guia-dte"[^>]*>(.*?)<\/article>/s)[1];
+assert.ok(article.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length >= 1500);
+const invalidSii = await fetch(new URL("/api/tools/sii-exchange-lookup", origin), {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ rut: "77.525.124-6" }),
+});
+assert.equal(invalidSii.status, 400);
+assert.deepEqual(await invalidSii.json(), { error: "invalid_rut" });
 console.log("Azure HTTP contract verified.");
