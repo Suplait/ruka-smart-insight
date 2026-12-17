@@ -105,7 +105,7 @@
     },
     {
       "path": "config/capabilities.json",
-      "sha256": "0fb92871b1b2c22f6d21fe86101e140f1448d5225a8fbe0b76f579e77435c897"
+      "sha256": "9ba3770512399a89dcf0cf6e915d8d2f1f337c00f6c251f56fc3e64fe15ba3ab"
     },
     {
       "path": "config/api-public-catalog.json",

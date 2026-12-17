@@ -190,20 +190,9 @@ de sesión y la caché cifrada de 72 horas.
    `CF-Connecting-IP` solo desde proxies Cloudflare de confianza. Publica
    el sitio y verifica el trayecto público, tokens ausentes o vencidos,
    RUT fuera de alcance, casilla y caché con un segundo token.
-4. Tras verificar el trayecto real, elimina el cliente SII directo, sus
-   pruebas y su diagnóstico del sitio. Retira las variables PEM, los
-   archivos y el directorio de estado del servicio cuando se compruebe que
-   quedan sin otros usos y se confirme el cierre de la sesión reservada.
-
-### Integración directa anterior
-
-El código directo se conserva temporalmente para diagnóstico. La API
-pública usa Biller y Turnstile. La ejecución aislada del cliente anterior
-requiere `SII_DIRECTORY_CERT_FILE`, `SII_DIRECTORY_KEY_FILE` y un
-directorio de estado persistente. El script de diagnóstico es
-`scripts/tools/check-sii-exchange.mjs` y recibe
-`SII_DIRECTORY_PROBE_RUT`. La reserva `sii-directory-session` solo debe
-retirarse tras confirmar el estado de la sesión previa.
+El diagnóstico directo del SII se retiró del sitio. Si existe una reserva
+histórica `sii-directory-session` en Azure, consérvala hasta que se confirme
+el cierre o expiración de aquella sesión. El proxy de Biller no usa esa reserva.
 
 El RUT compartido en la URL puede aparecer en registros de acceso de CDN
 y origen. La página elimina el parámetro al cargar y evita enviarlo a la

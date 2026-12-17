@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import SiiExchangeLookupTool from "@/pages/SiiExchangeLookupTool";
 import { LookupForm } from "@/components/tools/sii-exchange/LookupForm";
-import { createLookup } from "../../services/sii-exchange/lookup.mjs";
 import { validRut } from "../../services/sii-exchange/rut.mjs";
 
 const rut = "77.525.124-7";
@@ -22,37 +21,6 @@ describe("correo de intercambio SII", () => {
     expect(validRut(" 77.525.124 - 7 ")).toBe(rut);
     expect(validRut("10000013k")).toBe("10.000.013-K");
     expect(validRut("775251246")).toBeNull();
-  });
-
-  it("coalesces requests, retries once and reuses the same record for 72 hours", async () => {
-    let now = Date.UTC(2026, 11, 15);
-    const upstream = vi.fn().mockRejectedValueOnce(Error()).mockResolvedValue(fixture);
-    const wait = vi.fn().mockResolvedValue(undefined);
-    const lookup = createLookup({ upstream, now: () => now, wait });
-    const [first, parallel] = await Promise.all([lookup("a", rut), lookup("b", "775251247")]);
-    expect(first).toMatchObject({ status: 200, body: fixture });
-    expect(parallel).toEqual(first);
-    expect(wait).toHaveBeenCalledWith(500);
-    expect(upstream).toHaveBeenCalledTimes(2);
-
-    now += 72 * 3600_000 - 1;
-    expect(await lookup("b", rut)).toEqual(first);
-    expect(upstream).toHaveBeenCalledTimes(2);
-    now++;
-    expect((await lookup("b", rut)).body).not.toEqual(first.body);
-    expect(upstream).toHaveBeenCalledTimes(3);
-  });
-
-  it("rate limits independently by IP and never caches mismatched data", async () => {
-    let now = 0;
-    const upstream = vi.fn().mockResolvedValue({ ...fixture, rut: "1-9" });
-    const lookup = createLookup({ upstream, now: () => now, wait: async () => {} });
-    for (let i = 0; i < 30; i++) expect((await lookup("a", "invalid")).status).toBe(400);
-    expect((await lookup("a", rut)).status).toBe(429);
-    expect((await lookup("b", rut)).status).toBe(503);
-    now += 60_000;
-    expect((await lookup("a", rut)).status).toBe(503);
-    expect(upstream).toHaveBeenCalledTimes(4);
   });
 
   it("blocks invalid input and shows, copies and remembers a verified result", async () => {
