@@ -169,7 +169,9 @@ aportan evidencia de continuidad, no una garantía de disponibilidad futura.
 El navegador llama a `POST /api/tools/sii-exchange-lookup`. El sitio valida
 el RUT y limita por IP. Siteverify exige un token Turnstile válido para la
 acción `sii_exchange_lookup` y el hostname configurado. Solo entonces
-consulta `POST /internal/sii/exchange-lookup` en Biller. El alcance inicial
+consulta `POST /internal/sii/exchange-lookup` en Biller. El proxy envía un
+identificador HMAC del visitante para que Biller aplique su límite por cliente
+aunque las solicitudes compartan IP de salida. El alcance inicial
 es un solo RUT, `77.525.124-7`. Biller controla el certificado, el cierre
 de sesión y la caché cifrada de 72 horas.
 

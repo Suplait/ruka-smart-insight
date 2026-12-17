@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { validRut } from "./rut.mjs";
 
 export const action = "sii_exchange_lookup";
@@ -48,11 +49,16 @@ export function createSiteLookup({ fetcher = fetch, env = process.env, now = Dat
 
       const response = await fetcher(url, {
         method: "POST",
-        headers: { Authorization: `Bearer ${BILLER_SII_EXCHANGE_TOKEN}`, "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${BILLER_SII_EXCHANGE_TOKEN}`,
+          "Content-Type": "application/json",
+          "X-Ruka-Lookup-Client": createHmac("sha256", BILLER_SII_EXCHANGE_TOKEN).update(`sii-lookup:${ip}`).digest("hex"),
+        },
         body: JSON.stringify({ rut }),
         redirect: "error",
         signal: AbortSignal.timeout(20_000),
       });
+      if (response.status === 429) return reply(429, "rate_limit");
       if (!response.ok) return reply(503, "unavailable");
 
       const data = await response.json();

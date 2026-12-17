@@ -21,11 +21,16 @@ test("validates each new Turnstile token before forwarding only the RUT to Bille
   } });
   assert.deepEqual(await lookup("client", rut, "first"), { status: 200, body: record });
   assert.deepEqual(await lookup("client", rut, "second"), { status: 200, body: record });
+  assert.deepEqual(await lookup("another-client", rut, "third"), { status: 200, body: record });
   assert.match(calls[0].url, /challenges.cloudflare.com\/turnstile\/v0\/siteverify$/);
   assert.equal(calls[0].options.body.get("response"), "first");
   assert.equal(calls[2].options.body.get("response"), "second");
   assert.deepEqual(JSON.parse(calls[1].options.body), { rut });
   assert.equal(calls[1].options.headers.Authorization, "Bearer demo-biller-secret");
+  const client = calls[1].options.headers["X-Ruka-Lookup-Client"];
+  assert.match(client, /^[a-f0-9]{64}$/);
+  assert.equal(calls[3].options.headers["X-Ruka-Lookup-Client"], client);
+  assert.notEqual(calls[5].options.headers["X-Ruka-Lookup-Client"], client);
 });
 
 test("rejects missing, expired, reused, and wrong-scope tokens before Biller", async () => {
@@ -52,4 +57,11 @@ test("rejects an upstream response for a different RUT", async () => {
     return json({ ...record, rut: "10.000.013-K" });
   } });
   assert.equal((await lookup("client", rut, "token")).status, 503);
+});
+
+test("preserves the Biller rate limit response", async () => {
+  const lookup = createSiteLookup({ env, fetcher: async (url) => (
+    String(url) === env.BILLER_SII_EXCHANGE_URL ? new Response(null, { status: 429 }) : json(challenge)
+  ) });
+  assert.deepEqual(await lookup("client", rut, "token"), { status: 429, body: { error: "rate_limit" } });
 });
