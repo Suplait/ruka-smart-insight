@@ -105,7 +105,7 @@
     },
     {
       "path": "config/capabilities.json",
-      "sha256": "a81a499a2f0b759bce5cddaab7ae4e48986b480e6699d4bdfaee5a3ca0677486"
+      "sha256": "0fb92871b1b2c22f6d21fe86101e140f1448d5225a8fbe0b76f579e77435c897"
     },
     {
       "path": "config/api-public-catalog.json",
@@ -113,7 +113,7 @@
     },
     {
       "path": "config/editorial-publications.json",
-      "sha256": "1d83c812139f27c928f13e5f5ed8e603e6b369abbf7a2a980d48f3e6f6700755"
+      "sha256": "baabd9057fcbc6b78690a3ae45cdbfcde3dda29fe656cb6d80f00bed040ceba7"
     },
     {
       "path": "config/supplier-profiles.json",
@@ -285,7 +285,7 @@
     },
     {
       "path": "src/components/resources/ToolQuestions.tsx",
-      "sha256": "b6369a342992cfa9884f731d6e2c4cd738f5208e4abfa4c55e777d018a193f35"
+      "sha256": "85c204c94fc93bdf9530ca04cab208b4337f01dd75a8b65250dde60b12f7f81a"
     },
     {
       "path": "src/components/resources/ToolNavigation.tsx",
@@ -329,7 +329,7 @@
     },
     {
       "path": "src/pages/SiiExchangeLookupTool.tsx",
-      "sha256": "2c7df1e08a7570728002f3bba88def64d9e63949b4871056421953e6914a4b12"
+      "sha256": "f7911c538af1913ffec5aace770e25c7c0088dc83d9d980c6c1ed3bd1e8f17df"
     }
   ]
 }

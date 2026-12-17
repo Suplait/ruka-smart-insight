@@ -7,7 +7,7 @@
       "assessment": "implemented-conditional",
       "owner": "Ruka · Sitio",
       "reviewedAt": "2026-12-15",
-      "basis": "Formulario, proxy y caché validados con datos ficticios. La consulta real requiere configurar un adaptador institucional habilitado para uso público.",
+      "basis": "Formulario, sesión directa con el SII y caché validados con fixtures. La consulta real requiere un certificado institucional dedicado y autorizado.",
       "allowedClaims": ["Consulta gratuita del correo de intercambio por RUT cuando el adaptador autorizado está operativo", "Guía sobre recepción de XML y casillas DTE"],
       "notEstablished": ["Disponibilidad en producción", "Habilitación institucional para consulta pública", "Revisión profesional tributaria"],
       "publicSources": ["https://www.sii.cl/servicios_online/1039-.html", "https://www.bcn.cl/leychile/"]

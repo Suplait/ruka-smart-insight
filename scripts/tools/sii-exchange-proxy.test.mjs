@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { action, createSiteLookup } from "../../services/sii-exchange/site.mjs";
+
+const rut = "77.525.124-7";
+const env = {
+  TURNSTILE_SECRET_KEY: "demo-cloudflare-secret",
+  TURNSTILE_HOSTNAME: "www.ruka.ai",
+  BILLER_SII_EXCHANGE_URL: "https://biller.example.test/internal/sii/exchange-lookup",
+  BILLER_SII_EXCHANGE_TOKEN: "demo-biller-secret",
+};
+const challenge = { success: true, hostname: env.TURNSTILE_HOSTNAME, action };
+const record = { rut, name: "Demo", email: "xml@example.test", dteActive: true, checkedAt: "2026-12-17T13:00:00Z" };
+const json = (data) => new Response(JSON.stringify(data));
+
+test("validates each new Turnstile token before forwarding only the RUT to Biller", async () => {
+  const calls = [];
+  const lookup = createSiteLookup({ env, fetcher: async (url, options) => {
+    calls.push({ url: String(url), options });
+    return calls.length % 2 ? json(challenge) : json(record);
+  } });
+  assert.deepEqual(await lookup("client", rut, "first"), { status: 200, body: record });
+  assert.deepEqual(await lookup("client", rut, "second"), { status: 200, body: record });
+  assert.match(calls[0].url, /challenges.cloudflare.com\/turnstile\/v0\/siteverify$/);
+  assert.equal(calls[0].options.body.get("response"), "first");
+  assert.equal(calls[2].options.body.get("response"), "second");
+  assert.deepEqual(JSON.parse(calls[1].options.body), { rut });
+  assert.equal(calls[1].options.headers.Authorization, "Bearer demo-biller-secret");
+});
+
+test("rejects missing, expired, reused, and wrong-scope tokens before Biller", async () => {
+  const replies = [
+    { success: false, "error-codes": ["timeout-or-duplicate"] },
+    { success: false, "error-codes": ["timeout-or-duplicate"] },
+    { ...challenge, hostname: "other.example.test" },
+    { ...challenge, action: "other-action" },
+  ];
+  let calls = 0;
+  const lookup = createSiteLookup({ env, fetcher: async () => json(replies[calls++]) });
+  assert.equal((await lookup("client", rut, "")).status, 403);
+  assert.equal((await lookup("client", "10.000.013-K", "token")).body.error, "rut_not_allowed");
+  for (const token of ["expired", "duplicate", "wrong-host", "wrong-action"]) {
+    assert.equal((await lookup("client", rut, token)).body.error, "turnstile_failed");
+  }
+  assert.equal(calls, replies.length);
+});
+
+test("rejects an upstream response for a different RUT", async () => {
+  let first = true;
+  const lookup = createSiteLookup({ env, fetcher: async () => {
+    if (first) { first = false; return json(challenge); }
+    return json({ ...record, rut: "10.000.013-K" });
+  } });
+  assert.equal((await lookup("client", rut, "token")).status, 503);
+});

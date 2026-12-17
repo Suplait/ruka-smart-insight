@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+node --test scripts/tools/check-sii-exchange.test.mjs scripts/tools/sii-exchange-proxy.test.mjs
 dir=$(mktemp -d)
 nginx=${NGINX_BIN:-nginx}
 port=${RUKA_TEST_PORT:-18745}

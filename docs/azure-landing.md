@@ -164,34 +164,47 @@ aportan evidencia de continuidad, no una garantía de disponibilidad futura.
 
 ## Consulta de correo de intercambio SII
 
-La página usa `POST /api/tools/sii-exchange-lookup`. Node mantiene durante
-72 horas la vigencia de las respuestas verificadas, combina solicitudes
-simultáneas del mismo RUT y limita a 30 POST por minuto por IP. Los
-reinicios vacían la caché. Si el vhost está detrás de Cloudflare, verifica
-que `$remote_addr` se haya resuelto con `CF-Connecting-IP` únicamente
-para los rangos oficiales de Cloudflare configurados como proxies de
-confianza. Nginx sobrescribe la cabecera interna al pasar al socket.
+### Corte hacia Ruka Biller
 
-Antes de publicar, configura en `/etc/ruka-smart-insight/api.env`:
+El navegador llama a `POST /api/tools/sii-exchange-lookup`. El sitio valida
+el RUT y limita por IP. Siteverify exige un token Turnstile válido para la
+acción `sii_exchange_lookup` y el hostname configurado. Solo entonces
+consulta `POST /internal/sii/exchange-lookup` en Biller. El alcance inicial
+es un solo RUT, `77.525.124-7`. Biller controla el certificado, el cierre
+de sesión y la caché cifrada de 72 horas.
 
-- `SII_DIRECTORY_URL`: endpoint HTTPS privado del adaptador institucional.
-- `SII_DIRECTORY_CERT_FILE` y `SII_DIRECTORY_KEY_FILE`: archivos PEM de
-  autenticación mTLS legibles por el usuario del servicio. Mantén la
-  clave y el entorno fuera del checkout y de la versión publicada.
+1. Configura `BILLER_SII_EXCHANGE_TOKEN` en el archivo de entorno de Biller
+   y `site_sii_exchange.company_id` en sus credenciales cifradas. Usa una empresa habilitada con un
+   certificado vigente y autorizado para este uso. Despliega Biller primero y
+   comprueba la consulta directa con el RUT acordado, el cierre de sesión y
+   el resultado idéntico desde caché.
+2. Crea un widget Turnstile **Managed** para `www.ruka.ai`. Configura
+   `VITE_TURNSTILE_SITE_KEY` al compilar. El workflow Azure Landing la lee
+   de la variable de GitHub Actions homónima. En
+   `/etc/ruka-smart-insight/api.env` configura `TURNSTILE_SECRET_KEY`,
+   `TURNSTILE_HOSTNAME=www.ruka.ai`, `BILLER_SII_EXCHANGE_URL` (HTTPS,
+   ruta exacta `/internal/sii/exchange-lookup`) y
+   `BILLER_SII_EXCHANGE_TOKEN` (mismo token que en Biller). Mantén
+   los secretos fuera de Git y de las variables `VITE_*`.
+3. Valida la configuración Nginx, incluyendo la CSP de Turnstile y
+   `CF-Connecting-IP` solo desde proxies Cloudflare de confianza. Publica
+   el sitio y verifica el trayecto público, tokens ausentes o vencidos,
+   RUT fuera de alcance, casilla y caché con un segundo token.
+4. Tras verificar el trayecto real, elimina el cliente SII directo, sus
+   pruebas y su diagnóstico del sitio. Retira las variables PEM, los
+   archivos y el directorio de estado del servicio cuando se compruebe que
+   quedan sin otros usos y se confirme el cierre de la sesión reservada.
 
-El cliente de directorio en `ruka_biller` (`Sii::AutomaticExchange`)
-opera bajo una política por empresa y consulta contrapartes relacionadas.
-Para el sitio público hace falta un adaptador habilitado para ese uso,
-con autenticación, sesión SII y límites institucionales propios. Recibe JSON con `{"rut":"77.525.124-7"}` y devuelve HTTP
-200 con `rut`, `name`, `email` (cadena o nulo) y `dteActive` (booleano).
-Solo debe responder con datos contrastados para ese RUT. La URL del CGI
-de Palena no es un sustituto del adaptador. Una respuesta inválida o
-un fallo de conexión produce un error temporal y queda fuera de la caché.
+### Integración directa anterior
 
-Instala la configuración revisada con el procedimiento de este runbook y
-reinicia `ruka-smart-insight` después de actualizar el entorno o el router.
-Verifica el 301 del alias, la respuesta válida, la ausencia de correo,
-el 429 y una segunda consulta que conserve la fecha de verificación.
-El RUT compartido en la URL puede aparecer en los registros de acceso
-del CDN y del origen. La página elimina el parámetro al cargar y evita
-enviarlo a la instrumentación del sitio.
+El código directo se conserva temporalmente para diagnóstico. La API
+pública usa Biller y Turnstile. La ejecución aislada del cliente anterior
+requiere `SII_DIRECTORY_CERT_FILE`, `SII_DIRECTORY_KEY_FILE` y un
+directorio de estado persistente. El script de diagnóstico es
+`scripts/tools/check-sii-exchange.mjs` y recibe
+`SII_DIRECTORY_PROBE_RUT`. La reserva `sii-directory-session` solo debe
+retirarse tras confirmar el estado de la sesión previa.
+
+El RUT compartido en la URL puede aparecer en registros de acceso de CDN
+y origen. La página elimina el parámetro al cargar y evita enviarlo a la
+instrumentación del sitio.

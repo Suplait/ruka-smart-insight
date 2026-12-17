@@ -1,5 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import SiiExchangeLookupTool from "@/pages/SiiExchangeLookupTool";
 import { LookupForm } from "@/components/tools/sii-exchange/LookupForm";
 import { createLookup } from "../../services/sii-exchange/lookup.mjs";
 import { validRut } from "../../services/sii-exchange/rut.mjs";
@@ -12,6 +14,7 @@ afterEach(() => {
   localStorage.clear();
   history.replaceState(null, "", "/");
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("correo de intercambio SII", () => {
@@ -75,6 +78,74 @@ describe("correo de intercambio SII", () => {
     expect(await screen.findByText("¡Correo copiado!")).toBeTruthy();
     expect(writeText).toHaveBeenCalledWith(fixture.email);
     expect(localStorage.getItem("ruka.sii-exchange.recent")).toBe(JSON.stringify([rut]));
+  });
+
+  it("keeps the RUT after a temporary error and offers a retry", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...fixture, checkedAt: "2026-12-15T12:00:00Z" })));
+    vi.stubGlobal("fetch", fetch);
+    render(<LookupForm />);
+    const field = screen.getByRole("textbox", { name: "RUT del contribuyente" }) as HTMLInputElement;
+    fireEvent.change(field, { target: { value: rut } });
+    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+    expect(await screen.findByText(/El directorio no respondió/)).toBeTruthy();
+    expect(field.value).toBe(rut);
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText(fixture.name)).toBeTruthy();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("lets users disclose and clear local history", () => {
+    localStorage.setItem("ruka.sii-exchange.recent", JSON.stringify([rut]));
+    render(<LookupForm />);
+    const summary = screen.getByText("RUT consultados");
+    const details = summary.closest("details");
+    expect(details?.open).toBe(false);
+    fireEvent.click(summary);
+    fireEvent.click(screen.getByRole("button", { name: "Borrar historial" }));
+    expect(localStorage.getItem("ruka.sii-exchange.recent")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "RUT del contribuyente" }));
+  });
+
+  it("opens the requested help topic, switches sections and restores focus", async () => {
+    render(<MemoryRouter><SiiExchangeLookupTool /></MemoryRouter>);
+    const shortcut = screen.getByRole("link", { name: "Actualizar la casilla" });
+    expect(screen.queryByRole("article")).toBeNull();
+    fireEvent.click(shortcut);
+    const dialog = await screen.findByRole("dialog", { name: "Actualizar la casilla" });
+    expect(dialog.querySelector("ol")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Preguntas frecuentes" }));
+    expect(screen.getByRole("dialog", { name: "Preguntas frecuentes" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar ayuda" }));
+    await vi.waitFor(() => expect(document.activeElement).toBe(shortcut));
+  });
+
+  it("waits for Turnstile and sends the token with the lookup", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "widget-test");
+    let solved: (token: string) => void = () => {};
+    const reset = vi.fn();
+    vi.stubGlobal("turnstile", {
+      render: (_element: HTMLElement, options: { callback: (token: string) => void }) => {
+        solved = options.callback;
+        return "widget";
+      },
+      remove: vi.fn(),
+      reset,
+    });
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      ...fixture, checkedAt: "2026-12-15T12:00:00Z",
+    })));
+    vi.stubGlobal("fetch", fetch);
+    render(<LookupForm />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: rut } });
+    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+    expect(fetch).not.toHaveBeenCalled();
+    act(() => solved("valid-widget-token"));
+    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByText(fixture.name)).toBeTruthy();
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ rut, turnstileToken: "valid-widget-token" });
+    expect(reset).toHaveBeenCalledWith("widget");
   });
 
   it("offers K with the numeric keyboard", () => {

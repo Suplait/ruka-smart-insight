@@ -1,46 +1,12 @@
-import { readFile } from "node:fs/promises";
-import { request } from "node:https";
 import { setTimeout as delay } from "node:timers/promises";
 import { validRut } from "./rut.mjs";
+import { lookupInstitutional } from "./sii.mjs";
 
 const maxEntries = 10_000;
 const ttl = 72 * 60 * 60 * 1000;
 
-export async function lookupInstitutional(rut) {
-  const { SII_DIRECTORY_URL, SII_DIRECTORY_CERT_FILE, SII_DIRECTORY_KEY_FILE } = process.env;
-  const url = new URL(SII_DIRECTORY_URL);
-  if (url.protocol !== "https:" || url.username || url.password || !SII_DIRECTORY_CERT_FILE || !SII_DIRECTORY_KEY_FILE) {
-    throw new Error("Invalid SII directory configuration");
-  }
-  const [cert, key] = await Promise.all([readFile(SII_DIRECTORY_CERT_FILE), readFile(SII_DIRECTORY_KEY_FILE)]);
-  const body = JSON.stringify({ rut });
-  return new Promise((resolve, reject) => {
-    const req = request(url, {
-      cert, key, method: "POST", signal: AbortSignal.timeout(3500),
-      headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) },
-    }, async (res) => {
-      try {
-        if (res.statusCode !== 200) throw new Error("SII directory unavailable");
-        let size = 0;
-        const chunks = [];
-        for await (const chunk of res) {
-          size += chunk.length;
-          if (size > 8192) throw new Error("SII directory response too large");
-          chunks.push(chunk);
-        }
-        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
-      } catch (error) {
-        res.destroy();
-        reject(error);
-      }
-    });
-    req.on("error", reject);
-    req.end(body);
-  });
-}
-
 function verifiedRecord(data, rut, now) {
-  if (validRut(data?.rut) !== rut || ![true, false].includes(data.dteActive)) throw new Error("Invalid directory record");
+  if (validRut(data?.rut) !== rut || ![true, false, null].includes(data.dteActive)) throw new Error("Invalid directory record");
   const { name, email, dteActive } = data;
   if (typeof name !== "string" || !name.trim() || name.length > 250 ||
     (email !== null && (typeof email !== "string" || email.length > 254 ||
