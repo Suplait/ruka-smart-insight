@@ -20,6 +20,9 @@ import TermsAndConditions from "@/pages/TermsAndConditions";
 import One from "@/pages/One";
 import OneContact from "@/pages/OneContact";
 import BlogIndex from "@/pages/BlogIndex";
+import CaseStudiesIndex from "@/pages/CaseStudiesIndex";
+import CaseStudyDetail from "@/pages/CaseStudyDetail";
+import { caseStudies, caseStudiesDescription, caseStudiesPath, caseStudiesTitle, caseStudyPath } from "@/content/caseStudies/studies";
 import BlogArticle from "@/pages/BlogArticle";
 import { blogPosts } from "@/content/blog/posts";
 import IntegrationGuide from "@/pages/IntegrationGuide";
@@ -74,6 +77,7 @@ const pages: Record<string, ComponentType> = {
   "/one": One,
   "/one/contacto": OneContact,
   "/blog": BlogIndex,
+  [caseStudiesPath]: CaseStudiesIndex,
   "/recursos": Resources,
   [updatesPath]: Updates,
   [suppliersPath]: SuppliersIndex,
@@ -100,6 +104,8 @@ for (const guide of purchaseGuides) {
 }
 
 export const discoveryEntries = [
+  { path: caseStudiesPath, title: caseStudiesTitle, description: caseStudiesDescription, lastmod: caseStudies[0]?.datePublished ?? "2026-12-16" },
+  ...caseStudies.map(study => ({ path: caseStudyPath(study.slug), title: study.metaTitle, description: study.metaDescription, lastmod: study.datePublished })),
   { path: updatesPath, title: updatesTitle, description: updatesDescription, lastmod: "2026-10-26" },
   { path: suppliersPath, title: suppliersTitle, description: suppliersDescription, lastmod: "2026-10-26" },
   ...supplierListing(suppliers).pages.slice(1).map((_, index) => ({ path: `${suppliersPath}/pagina/${index + 2}`, title: `Proveedores · página ${index + 2}`, description: `Página ${index + 2} del directorio de empresas, RUT y actividades económicas.`, lastmod: "2026-10-26" })),
@@ -125,6 +131,9 @@ export const discoveryEntries = [
   { path: reconciliationExamplePath, title: "Conciliador de factura, orden y recepción en CSV", description: "Compara tus archivos localmente, revisa diferencias y descarga el resultado. Sin registro ni envío de documentos al servidor.", lastmod: "2026-10-15" },
 ];
 
+for (const study of caseStudies) {
+  pages[caseStudyPath(study.slug)] = () => <CaseStudyDetail study={study} />;
+}
 for (const post of blogPosts) {
   pages[`/blog/${post.slug}`] = () => <BlogArticle post={post} />;
 }

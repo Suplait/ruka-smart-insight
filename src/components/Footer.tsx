@@ -20,6 +20,7 @@ const companyLinks = [
   { label: "Seguridad", to: "/seguridad" },
   { label: "Quiénes somos", to: "/about" },
   { label: "Blog", to: "/blog" },
+  { label: "Casos de éxito", to: "/casos-de-exito" },
   { label: "Privacidad", to: "/privacy" },
   { label: "Términos", to: "/terms" },
 ] as const;

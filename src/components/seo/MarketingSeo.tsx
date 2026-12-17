@@ -21,6 +21,7 @@ type MarketingSeoProps = {
   imageAlt?: string;
   faqs?: readonly Faq[];
   primaryEntity?: SchemaEntity;
+  parents?: ReturnType<typeof resourceParents>;
 };
 
 const origin = "https://www.ruka.ai";
@@ -34,6 +35,7 @@ export function MarketingSeo({
   imageAlt = "Ruka conecta los sistemas de una empresa y ejecuta trabajo operativo",
   faqs = [],
   primaryEntity,
+  parents = resourceParents(path),
 }: MarketingSeoProps) {
   const preview = socialPreview(path);
   if (preview) { image = preview.image; imageAlt = preview.alt; }
@@ -73,8 +75,8 @@ export function MarketingSeo({
       "@id": breadcrumbId,
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Ruka", item: `${origin}/` },
-        ...resourceParents(path).map((parent, index) => ({ "@type": "ListItem", position: index + 2, name: parent.name, item: `${origin}${parent.path}` })),
-        { "@type": "ListItem", position: resourceParents(path).length + 2, name, item: canonical },
+        ...parents.map((parent, index) => ({ "@type": "ListItem", position: index + 2, name: parent.name, item: `${origin}${parent.path}` })),
+        { "@type": "ListItem", position: parents.length + 2, name, item: canonical },
       ],
     },
   ];

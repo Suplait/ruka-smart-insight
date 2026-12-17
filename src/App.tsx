@@ -50,6 +50,8 @@ const One = lazyPage(() => import('./pages/One'));
 const OneContact = lazyPage(() => import('./pages/OneContact'));
 const BlogIndex = lazyPage(() => import('./pages/BlogIndex'));
 const BlogArticle = lazyPage(() => import('./pages/BlogArticle'));
+const CaseStudiesIndex = lazyPage(() => import('./pages/CaseStudiesIndex'));
+const CaseStudyDetail = lazyPage(() => import('./pages/CaseStudyDetail'));
 const IntegrationGuide = lazyPage(() => import('./pages/IntegrationGuide'));
 const PurchaseProcessDossier = lazyPage(() => import('./pages/PurchaseProcessDossier'));
 const Partners = lazyPage(() => import('./pages/Partners'));
@@ -182,6 +184,8 @@ const routes = createRoutesFromElements(
     <Route path="/one/contacto" element={<OneContact />} />
     <Route path="/blog" element={<BlogIndex />} />
     <Route path="/blog/:slug" element={<BlogArticle />} />
+    <Route path="/casos-de-exito" element={<CaseStudiesIndex />} />
+    <Route path="/casos-de-exito/:slug" element={<CaseStudyDetail />} />
     <Route path="/works/*" element={<LegacyOneRedirect />} />
     <Route path="*" element={<NotFound />} />
   </>,

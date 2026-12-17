@@ -130,7 +130,7 @@ export default function Navbar({
 
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Abrir menú">
+                <Button variant="ghost" size="icon" className="text-[#171827] hover:bg-[#f0f2fa] hover:text-[#171827] xl:hidden" aria-label="Abrir menú">
                   <Menu className="h-6 w-6" />
                 </Button>
               </SheetTrigger>
