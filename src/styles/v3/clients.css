@@ -1,0 +1,433 @@
+/*
+ * Ruka V3 landing · section «clientes».
+ * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
+ *
+ * A room of the night with one light: a wide glow that falls from above on the two figures. Everything else is
+ * type and air: the logos in one ink, the quote set large, and two quiet facts on a hairline.
+ */
+
+.v3-clientes {
+  --v3-clientes-loop: 80s;
+  --v3-clientes-settle: 1100ms;
+  --v3-clientes-gap: clamp(72px, 9vw, 136px);
+  overflow: clip;
+  padding-block: clamp(88px, 11vw, 168px) clamp(64px, 6.5vw, 96px);
+}
+
+/* The one light of the room: it comes from above, behind the figures, and dies before the logos. */
+.v3-clientes__light {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(820px, 100%);
+  pointer-events: none;
+  background:
+    radial-gradient(44% 46% at 70% 40%, rgb(96 122 255 / 0.2), transparent 72%),
+    radial-gradient(20% 26% at 70% 38%, rgb(169 184 255 / 0.13), transparent 70%);
+}
+
+.v3-clientes > :not(.v3-clientes__light) {
+  position: relative;
+}
+
+/* ------------------------------------------------------------------ Headline and figures */
+
+.v3-clientes__top {
+  display: grid;
+  gap: var(--v3-s-8);
+}
+
+.v3-clientes__title {
+  max-width: 12ch;
+}
+
+.v3-clientes__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v3-s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-clientes__figure > p {
+  display: grid;
+  gap: var(--v3-s-3);
+  margin: 0;
+}
+
+/* Monumental and sober: one weight, lit from above like the rest of the room. */
+.v3-clientes__num {
+  display: block;
+  padding-bottom: 0.06em;
+  background: linear-gradient(180deg, #fff 18%, #a9b8ff 118%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(64px, 17vw, 152px);
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  transition:
+    filter var(--v3-clientes-settle) var(--v3-ease-out),
+    transform var(--v3-clientes-settle) var(--v3-ease-out);
+  transition-delay: calc(var(--v3-i, 0) * 90ms);
+}
+
+/* The figures settle: they arrive out of focus, a little low, and come to rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .v3-root[data-v3-motion="on"] .v3-clientes__figure:not([data-v3-in]) .v3-clientes__num {
+    filter: blur(14px);
+    transform: translate3d(0, 28px, 0);
+  }
+}
+
+.v3-clientes__unit {
+  max-width: 18ch;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-body);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .v3-clientes__figures {
+    gap: var(--v3-s-7);
+  }
+
+  .v3-clientes__unit {
+    font-size: var(--v3-fs-lead);
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-clientes__top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+    gap: var(--v3-gap);
+  }
+
+  .v3-clientes__num {
+    font-size: clamp(104px, 10.6vw, 152px);
+  }
+
+  .v3-clientes__unit {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .v3-clientes__title {
+    font-size: clamp(40px, 3.9vw, 56px);
+  }
+}
+
+/* ------------------------------------------------------------------ Logos: one slow strip */
+
+.v3-clientes__strip {
+  margin-top: var(--v3-clientes-gap);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+
+.v3-clientes__track {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  animation: v3-clientes-loop var(--v3-clientes-loop) linear infinite;
+}
+
+.v3-clientes__echo {
+  display: flex;
+  max-width: none;
+}
+
+.v3-clientes__logos {
+  --v3-logo-h: 26px;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: none;
+}
+
+.v3-clientes__logos > li {
+  padding-inline: clamp(24px, 3.2vw, 44px);
+}
+
+.v3-clientes__logos img {
+  opacity: 0.58;
+}
+
+@keyframes v3-clientes-loop {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-clientes__strip:hover .v3-clientes__track {
+    animation-play-state: paused;
+  }
+}
+
+@media (min-width: 768px) {
+  .v3-clientes__logos {
+    --v3-logo-h: 30px;
+  }
+}
+
+/* ------------------------------------------------------------------ The quote */
+
+.v3-clientes__quote {
+  display: grid;
+  gap: var(--v3-s-7);
+  margin: var(--v3-clientes-gap) 0 0;
+}
+
+.v3-clientes__words {
+  margin: 0;
+}
+
+.v3-clientes__words > p {
+  max-width: 24ch;
+  margin: 0;
+  color: var(--v3-fg);
+  font-size: clamp(28px, 4.5vw, 60px);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  /* Hang the opening mark so the words keep the left edge of the page. */
+  text-indent: -0.52em;
+}
+
+.v3-clientes__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-4) var(--v3-s-5);
+}
+
+.v3-clientes__dash {
+  flex: none;
+  width: 40px;
+  height: 1px;
+  background: var(--v3-brand-soft);
+}
+
+.v3-clientes__who {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+  font-size: var(--v3-fs-body);
+  line-height: 1.35;
+}
+
+.v3-clientes__who > strong {
+  color: var(--v3-fg);
+  font-weight: 600;
+}
+
+.v3-clientes__who > span {
+  color: var(--v3-fg-muted);
+}
+
+/* Text link with an arrow: the two body links of this room. */
+.v3-clientes__more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v3-s-2);
+  min-height: 44px;
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-body);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition: color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-clientes__more > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  transition: transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-clientes__more:hover {
+    color: var(--v3-fg);
+  }
+
+  .v3-clientes__more:hover > svg {
+    transform: translate3d(4px, 0, 0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-clientes__words > p {
+    max-width: 26ch;
+  }
+}
+
+/* ------------------------------------------------------------------ Two quiet facts, each on its hairline */
+
+.v3-clientes__base {
+  display: grid;
+  margin-top: var(--v3-clientes-gap);
+}
+
+.v3-clientes__fact {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--v3-s-5);
+  min-width: 0;
+  padding-block: var(--v3-s-7);
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-clientes__fact:last-child {
+  padding-bottom: 0;
+}
+
+.v3-clientes__h3 {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-h3);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.v3-clientes__list {
+  display: grid;
+  justify-items: start;
+  gap: var(--v3-s-4);
+  min-width: 0;
+}
+
+.v3-clientes__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--v3-s-2) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-lead);
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+}
+
+.v3-clientes__names > li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.v3-clientes__names > li:not(:last-child) {
+  margin-right: var(--v3-s-5);
+}
+
+.v3-clientes__backers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-5) var(--v3-s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-clientes__backers > li {
+  display: flex;
+  align-items: center;
+}
+
+.v3-clientes__backer {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: calc(24px * var(--v3-clientes-k, 1));
+  user-select: none;
+}
+
+/* Marks with a transparent ground are drawn in the light ink of the page. */
+.v3-clientes__backer.is-ink {
+  filter: brightness(0) invert(1);
+  opacity: 0.66;
+}
+
+/* 500 Global is published as an opaque tile: it stays a tile, dimmed to the weight of the others. */
+.v3-clientes__backer.is-tile {
+  border-radius: 6px;
+  filter: grayscale(1) brightness(1.2);
+  opacity: 0.56;
+}
+
+@media (min-width: 1024px) {
+  .v3-clientes__fact {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--v3-gap);
+    padding-block: var(--v3-s-8);
+  }
+
+  .v3-clientes__names {
+    font-size: 19px;
+  }
+
+  /* One line here, so the names can be ruled apart. */
+  .v3-clientes__names > li:not(:last-child) {
+    margin-right: 0;
+  }
+
+  .v3-clientes__names > li:not(:last-child)::after {
+    content: "";
+    width: 1px;
+    height: 0.85em;
+    margin-inline: var(--v3-s-4);
+    background: var(--v3-line-strong);
+  }
+
+  .v3-clientes__backers {
+    column-gap: var(--v3-s-8);
+    min-height: 58px;
+  }
+
+  .v3-clientes__backer {
+    height: calc(28px * var(--v3-clientes-k, 1));
+  }
+}
+
+/* ------------------------------------------------------------------ Reduced motion: a still wall */
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-clientes__strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .v3-clientes__track {
+    width: auto;
+    padding-inline: var(--v3-gutter);
+    animation: none;
+  }
+
+  .v3-clientes__echo {
+    display: none;
+  }
+
+  .v3-clientes__logos {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: var(--v3-s-6);
+  }
+
+  .v3-clientes__more > svg {
+    transition: none;
+  }
+}

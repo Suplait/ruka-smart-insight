@@ -1,0 +1,3463 @@
+/*
+ * Ruka V3 landing · base system ("la pantalla encendida").
+ * The page is ink; the product windows are the real light theme of the app.
+ * Everything lives under .v3-root and is self-sufficient: nothing here depends on one.css.
+ *
+ * Index
+ *   1. Tokens (page, app windows, type, space, shape, motion)
+ *   2. Document fixes and root
+ *   3. Typography
+ *   4. Layout (container, grid, section, eyebrow)
+ *   5. Actions (button, link, offer, CTA block)
+ *   6. Motion utilities (reveal, enter)
+ *   7. Backdrop and glow
+ *   8. Windows: frame and light surface
+ *   9. App window (shell, sidebar, topbar, assistant rail)
+ *  10. App content (page head, segmented, KPIs, buttons, table, selection bar, fields)
+ *  11. Chips, agent mark, narration
+ *  12. Portal window (top, rail, screen type, task rows, CTA)
+ *  13. Portal task card (so-art) and scene atoms
+ *  14. Client logos
+ *  15. Visibility utilities
+ *  16. Reduced motion
+ */
+
+@import "@fontsource-variable/figtree/wght.css";
+
+/* Arial drawn with the metrics of Figtree (measured: same advance width within 1%, ascent 950 and descent 250 per
+   1000). Until the web font arrives, the headline occupies the lines it will keep: no jump on swap.
+   The weight range keeps the browser from synthesising a wider bold. */
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 300 900;
+  size-adjust: 99.6%;
+  ascent-override: 95.4%;
+  descent-override: 25.1%;
+  line-gap-override: 0%;
+}
+
+/* Android has no Arial: Roboto is the closest metric neighbour of Figtree there. */
+@font-face {
+  font-family: "Figtree Fallback Android";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 300 900;
+  size-adjust: 100.6%;
+  ascent-override: 94.4%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
+/* Stagger index of an entrance. Registered so it does not inherit: a nested reveal without its own index starts at 0
+   instead of taking its ancestor's delay. */
+@property --v3-i {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* ------------------------------------------------------------------ 1. Tokens */
+
+.v3-root {
+  /* Page (ink) */
+  --v3-bg: #070a13;
+  --v3-bg-raise: #0c1120;
+  --v3-bg-sunk: #04060c;
+  --v3-fg: #f2f4fb;
+  --v3-fg-soft: #c2c8da;
+  --v3-fg-muted: #8f97ae;
+  --v3-line: rgb(173 186 255 / 0.12);
+  --v3-line-strong: rgb(173 186 255 / 0.22);
+  --v3-brand: #4e68eb;
+  --v3-brand-hover: #4560e0; /* darker than the brand: white text keeps AA (5.2:1) while hovered */
+  --v3-brand-press: #3f58d6;
+  --v3-brand-soft: #a9b8ff;
+  --v3-brand-wash: rgb(78 104 235 / 0.14);
+  --v3-on-brand: #ffffff;
+  --v3-ok: #7fe0d0; /* a finished step, said on the ink */
+  --v3-ledger: rgb(173 186 255 / 0.05); /* rules of «el libro» */
+  --v3-selection: rgb(78 104 235 / 0.45);
+
+  /* Paper (only #clientes) */
+  --v3-paper: #f4f6fb;
+  --v3-paper-ink: #0f1629;
+  --v3-paper-soft: #4a556b;
+  --v3-paper-line: #dce1ec;
+  --v3-paper-line-strong: #c3cad9;
+  --v3-paper-accent: #3450cc;
+
+  /* Product windows: the light root of the app (ruka_v3 application.css, :root). */
+  --app-bg: #f9f9fb; /* --bg-surface: shell backdrop, pills */
+  --app-sidebar: #f9f9fb; /* --bg-subtle */
+  --app-surface: #ffffff; /* --bg-elevated / --bg-page: main panel, cards */
+  --app-raised: #ffffff; /* --bg-elevated: floating bars */
+  --app-inset: #f9f9fb; /* --bg-inset: table head, segmented track */
+  --app-alt: #f0f0f4; /* --bg-surface-alt: neutral chips, hover wells */
+  --app-border: #e0e0e8; /* --border-default */
+  --app-border-subtle: #f0f0f4; /* --border-subtle */
+  --app-border-strong: #c8c8d4; /* --border-strong */
+  --app-border-control: #888898; /* --border-control */
+  --app-text: #343a40; /* --fg-primary */
+  --app-strong: #343a40; /* --fg-strong */
+  --app-secondary: #5c656d; /* --fg-secondary */
+  --app-faint: #6c6c7e; /* --fg-muted */
+  --app-disabled: #9898a8; /* --fg-disabled */
+  --app-link: #4e68eb; /* --fg-link */
+  --app-accent-text: #4560e0; /* --fg-accent */
+  --app-primary: #4e68eb; /* --color-primary */
+  --app-primary-dark: #3450cc; /* --color-primary-dark */
+  --app-primary-ring: rgb(78 104 235 / 0.18);
+  --app-on-primary: #ffffff;
+  --app-primary-subtle-bg: #eef1fd; /* --bg-primary-subtle */
+  --app-primary-subtle-fg: #3450cc; /* --fg-primary-on-subtle */
+  --app-ok: #00867a; /* --color-success (icons) */
+  --app-ok-bg: #e6f5f4; /* --bg-success-subtle */
+  --app-ok-fg: #006b62; /* --fg-success-on-subtle */
+  --app-warn: #c9a40c; /* --color-warning-dark (icons) */
+  --app-warn-bg: #fef9e5; /* --bg-warning-subtle */
+  --app-warn-fg: #6d5500; /* --fg-warning-on-subtle */
+  --app-danger: #cb1575; /* --color-danger */
+  --app-danger-bg: #fce8f3; /* --bg-danger-subtle */
+  --app-danger-fg: #a30f5d; /* --fg-danger-on-subtle */
+  --app-sii-red: #a52c2d; /* --fg-fiscal-document: the SII box of a tax document */
+  --app-shadow-xs: 0 1px 2px rgb(52 58 64 / 0.06);
+  --app-shadow-sm: 0 1px 2px rgb(52 58 64 / 0.05), 0 1px 4px rgb(52 58 64 / 0.06);
+  --app-shadow-md: 0 1px 3px rgb(52 58 64 / 0.06), 0 4px 12px -2px rgb(52 58 64 / 0.1);
+  --app-shadow-lg: 0 2px 6px -1px rgb(52 58 64 / 0.06), 0 12px 28px -6px rgb(52 58 64 / 0.12);
+  --app-shadow-card: 0 0 0 1px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 24px -12px rgb(15 23 42 / 0.1), 0 40px 80px -40px rgb(15 23 42 / 0.18);
+  --app-shadow-cta: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(15 23 42 / 0.16), 0 8px 20px -8px rgb(78 104 235 / 0.55);
+  --app-logo-ink: #131519; /* wordmark on light surfaces */
+  --app-sunk: rgb(15 23 42 / 0.035); /* icon wells of the portal */
+  --app-r-check: 5px; /* the portal's 20px checkbox */
+  --app-r-xs: 4px;
+  --app-r-sm: 6px;
+  --app-r-md: 8px;
+  --app-r-lg: 12px;
+  --app-r-xl: 16px;
+  --app-fs-chip: 12px;
+  --app-fs-meta: 13px;
+  --app-fs: 14px;
+  --app-fs-strong: 16px;
+  --app-fs-row: 15px; /* task rows and the button of the portal */
+  --app-fs-kpi: 16px; /* .invoice-metric-value */
+  --app-fs-title-sm: 20px; /* page title on phones */
+  --app-fs-screen-sm: 24px; /* portal screen title, narrow */
+  --app-fs-title: 28px;
+  --app-fs-screen: 32px; /* portal screen title */
+  --app-fs-figure: 40px; /* the one leading figure of a scene */
+  --app-pad: 48px; /* .page: 40px 48px */
+  --app-pad-top: 40px;
+
+  /* Type. The page speaks in Figtree; the product windows keep the voice of the app (Avenir where the system has it). */
+  --v3-font: "Figtree Variable", "Figtree", "Figtree Fallback", "Figtree Fallback Android", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --app-font: "Avenir Next", "Avenir", var(--v3-font);
+  --v3-fs-micro: 0.8125rem;
+  --v3-fs-small: 0.875rem;
+  --v3-fs-body: 1rem;
+  --v3-fs-lead: 1.0625rem;
+  --v3-fs-h3: 1.25rem;
+  --v3-fs-h2: clamp(1.875rem, 3.3vw, 3rem);
+  --v3-fs-h1: clamp(2.25rem, 4.4vw, 4rem);
+  --v3-fs-display: clamp(2.5rem, 5.2vw, 5rem);
+
+  /* Space: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128 */
+  --v3-s-1: 4px;
+  --v3-s-2: 8px;
+  --v3-s-3: 12px;
+  --v3-s-4: 16px;
+  --v3-s-5: 24px;
+  --v3-s-6: 32px;
+  --v3-s-7: 48px;
+  --v3-s-8: 64px;
+  --v3-s-9: 96px;
+  --v3-s-10: 128px;
+  --v3-max: 1360px;
+  --v3-gutter: 20px;
+  --v3-cols: 4;
+  --v3-gap: 16px;
+  --v3-sec: 56px;
+  --v3-head-gap: 32px;
+  --v3-header-h: 56px;
+
+  /* Shape */
+  --v3-r-xs: 4px;
+  --v3-r-sm: 8px;
+  --v3-r-md: 12px;
+  --v3-r-lg: 20px;
+  --v3-r-xl: 28px; /* the app window: its 16px panels sit 12px inside, so the corners stay concentric */
+  --v3-r-pill: 999px;
+  --v3-window-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 60px 120px -48px rgb(0 0 0 / 0.9), 0 0 140px -36px rgb(78 104 235 / 0.32);
+  --v3-btn-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(3 6 20 / 0.4), 0 10px 22px -10px rgb(78 104 235 / 0.7);
+  --v3-btn-shadow-flat: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(3 6 20 / 0.4); /* persistent chrome: no halo */
+
+  /* Motion */
+  --v3-t-press: 120ms;
+  --v3-t-state: 180ms;
+  --v3-t-enter: 280ms;
+  --v3-t-move: 420ms;
+  --v3-t-reveal: 560ms;
+  --v3-t-scene: 640ms;
+  --v3-t-swap-out: 120ms;
+  --v3-t-swap-in: 220ms;
+  --v3-stagger: 70ms;
+  --v3-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --v3-ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (min-width: 768px) {
+  .v3-root {
+    --v3-gutter: 32px;
+    --v3-cols: 8;
+    --v3-gap: 20px;
+    --v3-sec: 80px;
+    --v3-head-gap: 48px;
+    --v3-fs-body: 1.0625rem;
+    --v3-fs-lead: 1.25rem;
+    --v3-fs-h3: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-root {
+    --v3-gutter: 48px;
+    --v3-cols: 12;
+    --v3-gap: 24px;
+    --v3-header-h: 64px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .v3-root {
+    --v3-sec: 104px;
+    --v3-head-gap: 56px;
+  }
+}
+
+/* ------------------------------------------------------------------ 2. Document fixes and root */
+
+/* The global reset (index.css) gives html and body overflow-x: hidden, which turns body into a scroll
+   container: sticky and fixed anchors break. Clip keeps the page from scrolling sideways without that. */
+html:has(.v3-root),
+html:has(.v3-root) body {
+  overflow-x: clip;
+  background: #070a13; /* --v3-bg: the tokens live on .v3-root, below this element */
+}
+
+/* Anchors land below the fixed header (desktop) and above the fixed bar (phones). */
+html:has(.v3-root) {
+  scroll-padding-top: 72px;
+  scroll-padding-bottom: 88px;
+}
+
+@media (min-width: 1024px) {
+  html:has(.v3-root) {
+    scroll-padding-top: 88px;
+    scroll-padding-bottom: 0px;
+  }
+}
+
+.v3-root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--v3-bg);
+  color: var(--v3-fg);
+  font-family: var(--v3-font);
+  font-size: 1rem;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  font-feature-settings: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--v3-line-strong) var(--v3-bg);
+  caret-color: var(--v3-brand-soft);
+}
+
+.v3-root ::selection {
+  background: var(--v3-selection);
+  color: var(--v3-on-brand);
+}
+
+.v3-root :focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: 3px;
+}
+
+.v3-main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Target of «Saltar al contenido»: it takes the focus without drawing a ring around the whole page. */
+.v3-main:focus {
+  outline: none;
+}
+
+.v3-skip {
+  position: fixed;
+  left: var(--v3-s-4);
+  top: var(--v3-s-4);
+  z-index: 80;
+  padding: var(--v3-s-3) var(--v3-s-4);
+  border-radius: var(--v3-r-md);
+  background: var(--v3-fg);
+  color: var(--v3-bg);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.v3-skip:focus-visible {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------ 3. Typography */
+
+/* Text classes reset their margin with zero specificity, so a spacing utility (mt-6) or a section rule
+   on the same element always wins. */
+:where(.v3-display, .v3-h1, .v3-h2, .v3-h3, .v3-lead, .v3-body, .v3-small, .v3-micro, .v3-eyebrow, .v3-offer, .v3-rule, .v3-cta-block__note),
+:where(.v3-so-step, .v3-so-title, .v3-so-sub, .v3-so-caption, .v3-so-group-title, .v3-so-note),
+:where(.v3-app-subtitle, .v3-app-h2, .v3-app-label, .v3-app-meta) {
+  margin: 0;
+}
+
+.v3-display,
+.v3-h1,
+.v3-h2,
+.v3-h3 {
+  color: var(--v3-fg);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.v3-display {
+  font-size: var(--v3-fs-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.v3-h1 {
+  max-width: 18ch;
+  font-size: var(--v3-fs-h1);
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+}
+
+/* The accented sentence of the H1 starts its own line: the accent never breaks after its first word. */
+.v3-h1 .v3-accent {
+  display: block;
+}
+
+.v3-h2 {
+  max-width: 24ch;
+  font-size: var(--v3-fs-h2);
+  line-height: 1.06;
+  letter-spacing: -0.028em;
+}
+
+.v3-h3 {
+  font-size: var(--v3-fs-h3);
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
+
+.v3-lead {
+  max-width: 58ch;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-lead);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.v3-body {
+  max-width: 66ch;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-body);
+  font-weight: 400;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.v3-small {
+  font-size: var(--v3-fs-small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.v3-micro {
+  font-size: var(--v3-fs-micro);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* The one accent of a headline: the second sentence of the H1, a key phrase of a card title. */
+.v3-accent {
+  color: var(--v3-brand-soft);
+  font-style: normal;
+}
+
+.v3-soft {
+  color: var(--v3-fg-soft);
+}
+
+/* Contrast floor: muted only at 13px and above. */
+.v3-muted {
+  color: var(--v3-fg-muted);
+}
+
+.v3-strong {
+  color: var(--v3-fg);
+  font-weight: 600;
+}
+
+.v3-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ 4. Layout */
+
+.v3-container {
+  width: 100%;
+  max-width: var(--v3-max);
+  margin-inline: auto;
+  padding-inline: var(--v3-gutter);
+}
+
+.v3-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--v3-cols), minmax(0, 1fr));
+  column-gap: var(--v3-gap);
+}
+
+/* A child without a span takes the whole row; Tailwind col-span utilities win over this. */
+:where(.v3-grid > *) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.v3-section {
+  position: relative;
+  padding-block: var(--v3-sec);
+}
+
+.v3-section--flush-top {
+  padding-top: 0;
+}
+
+/* The first section starts under the header, which floats over it. Tight on purpose: the product has to reach
+   the first screen. */
+.v3-section--first {
+  padding-top: calc(var(--v3-header-h) + var(--v3-s-5));
+}
+
+@media (min-width: 1024px) {
+  .v3-section--first {
+    padding-top: calc(var(--v3-header-h) + var(--v3-s-6));
+  }
+}
+
+/* Ledger rules that travel with the content: only the hero (--first) and the close (--ruled) carry them.
+   Offset by half a row so no rule falls on the lower edge of the header. */
+.v3-section--first::before,
+.v3-section--ruled::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, var(--v3-ledger) 1px, transparent 1px);
+  background-size: 100% var(--v3-s-8);
+  background-position: 0 var(--v3-s-6);
+  -webkit-mask-image: linear-gradient(#000 0, #000 55%, transparent 92%);
+  mask-image: linear-gradient(#000 0, #000 55%, transparent 92%);
+}
+
+.v3-section__head {
+  margin-bottom: var(--v3-head-gap);
+}
+
+/* Every ink section opens on a rule, with its numeral hanging from it like an entry of the ledger.
+   The paper band and the hero open on their own change of surface. */
+.v3-section:not(.v3-section--paper):not(.v3-section--first) > .v3-container > .v3-section__head {
+  padding-top: var(--v3-s-5);
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-section__head-main {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.v3-section__eyebrow {
+  margin-bottom: var(--v3-s-4);
+}
+
+.v3-section__lead {
+  margin-top: calc(var(--v3-s-4) + var(--v3-s-1));
+}
+
+.v3-section__head-aside {
+  margin-top: var(--v3-s-5);
+}
+
+/* Header with something beside it: headline on columns 1-7, the aside on 8-12, on one baseline. */
+@media (min-width: 1024px) {
+  .v3-section__head--split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    column-gap: var(--v3-gap);
+  }
+
+  .v3-section__head--split > .v3-section__head-main {
+    grid-column: 1 / span 7;
+  }
+
+  .v3-section__head--split > .v3-section__head-aside {
+    grid-column: 8 / -1;
+    margin-top: 0;
+  }
+}
+
+/* The one light band of the page. Type and lines switch through the same tokens. */
+.v3-section--paper {
+  --v3-fg: var(--v3-paper-ink);
+  --v3-fg-soft: var(--v3-paper-soft);
+  --v3-fg-muted: var(--v3-paper-soft);
+  --v3-line: var(--v3-paper-line);
+  --v3-line-strong: var(--v3-paper-line-strong);
+  --v3-brand-soft: var(--v3-paper-accent);
+  --v3-brand-wash: rgb(78 104 235 / 0.1);
+  --v3-window-shadow: 0 0 0 1px var(--v3-paper-line), 0 40px 80px -40px rgb(15 22 41 / 0.28);
+  background: var(--v3-paper);
+  color: var(--v3-paper-ink);
+}
+
+.v3-section--paper :focus-visible {
+  outline-color: var(--v3-brand);
+}
+
+.v3-rule {
+  height: 1px;
+  border: 0;
+  background: var(--v3-line);
+}
+
+/* Section numeral + 24px rule + label. No tiles. */
+.v3-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v3-s-3);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .v3-eyebrow {
+    letter-spacing: 0.14em;
+  }
+}
+
+/* Figures keep their own spacing: tracked out they read «0 1». */
+.v3-eyebrow__num {
+  color: var(--v3-brand-soft);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.v3-eyebrow__rule {
+  flex: none;
+  width: 24px;
+  height: 1px;
+  background: var(--v3-line-strong);
+}
+
+/* Logo: the isotype keeps the brand blue; the wordmark follows the surface. */
+.v3-logo {
+  display: block;
+  flex: none;
+  max-width: none;
+}
+
+.v3-logo__glyph {
+  fill: var(--v3-brand);
+}
+
+.v3-logo--ink .v3-logo__word {
+  fill: var(--v3-on-brand);
+}
+
+.v3-logo--light .v3-logo__word {
+  fill: var(--app-logo-ink);
+}
+
+/* ------------------------------------------------------------------ 5. Actions */
+
+.v3-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: none;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--v3-r-md);
+  background: var(--v3-brand);
+  color: var(--v3-on-brand);
+  box-shadow: var(--v3-btn-shadow);
+  font-family: var(--v3-font);
+  font-size: var(--v3-fs-body);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--v3-t-state) var(--v3-ease-out),
+    border-color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-press) var(--v3-ease-out);
+}
+
+.v3-btn--lg {
+  min-height: 56px;
+  padding: 0 28px;
+  font-size: 1.0625rem;
+}
+
+/* Header and fixed bar: the same button without the halo, which would spill over the edge of the chrome. */
+.v3-btn--sm {
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  box-shadow: var(--v3-btn-shadow-flat);
+  font-size: var(--v3-fs-small);
+}
+
+/* The fixed bar of phones: 44px tall, the touch minimum. */
+.v3-btn--touch {
+  min-height: 44px;
+}
+
+.v3-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.v3-btn__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  transition: transform var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-btn--sm .v3-btn__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.v3-btn:active {
+  background: var(--v3-brand-press);
+  transform: scale(0.97);
+}
+
+.v3-btn:focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: 3px;
+}
+
+.v3-btn--ghost {
+  border: 1px solid var(--v3-line-strong);
+  background: transparent;
+  color: var(--v3-fg);
+  box-shadow: none;
+}
+
+.v3-btn--ghost:active {
+  background: var(--v3-brand-wash);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-btn:hover {
+    background: var(--v3-brand-hover);
+  }
+
+  .v3-btn:hover .v3-btn__icon {
+    transform: translateX(3px);
+  }
+
+  .v3-btn--ghost:hover {
+    border-color: var(--v3-brand-soft);
+    background: var(--v3-brand-wash);
+  }
+}
+
+/* A quiet text link: a hairline that the hover redraws in the accent. */
+.v3-link {
+  display: inline;
+  padding-bottom: 2px;
+  color: var(--v3-fg);
+  font-weight: 500;
+  text-decoration: none;
+  background-image: linear-gradient(var(--v3-brand-soft), var(--v3-brand-soft)), linear-gradient(var(--v3-line-strong), var(--v3-line-strong));
+  background-repeat: no-repeat;
+  background-position: 0 100%, 0 100%;
+  background-size: 0 1px, 100% 1px;
+  transition: background-size var(--v3-t-enter) var(--v3-ease-out);
+}
+
+.v3-link:active {
+  color: var(--v3-brand-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-link:hover {
+    background-size: 100% 1px, 100% 1px;
+  }
+}
+
+/* A link that is a row of its own (lists, footers): keeps a 44px target. */
+.v3-link-row {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-small);
+  text-decoration: none;
+  transition: color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-link-row:active {
+  color: var(--v3-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-link-row:hover {
+    color: var(--v3-fg);
+  }
+}
+
+.v3-offer {
+  max-width: 44ch;
+  color: var(--v3-fg-soft);
+  font-family: var(--v3-font);
+  font-size: var(--v3-fs-small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.v3-offer strong {
+  color: var(--v3-fg);
+  font-weight: 600;
+}
+
+/* offer="responsive": phones read the short offer; the starting price joins from 768px. */
+@media (max-width: 767px) {
+  .v3-offer--wide .v3-offer__after {
+    display: none;
+  }
+}
+
+.v3-cta-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--v3-s-3);
+}
+
+.v3-cta-block__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-3) var(--v3-s-5);
+}
+
+/* Beside the button the offer wraps inside the room that is left instead of dropping under it. */
+.v3-cta-block__row > .v3-offer {
+  flex: 1 1 14rem;
+  max-width: 32ch;
+}
+
+.v3-cta-block__note {
+  max-width: 52ch;
+  color: var(--v3-fg-muted);
+  font-family: var(--v3-font);
+  font-size: var(--v3-fs-small);
+  line-height: 1.45;
+}
+
+.v3-cta-block--center {
+  align-items: center;
+  text-align: center;
+}
+
+.v3-cta-block--center .v3-cta-block__row {
+  justify-content: center;
+}
+
+/* Phones: the action takes the whole row. */
+@media (max-width: 639px) {
+  .v3-cta-block--stretch,
+  .v3-cta-block--stretch .v3-cta-block__row {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .v3-cta-block--stretch .v3-cta-block__row {
+    flex-direction: column;
+  }
+
+  .v3-cta-block--stretch .v3-btn {
+    width: 100%;
+  }
+
+  /* Only the button stretches: a text link keeps its own width (and its underline). */
+  .v3-cta-block--stretch > :not(.v3-btn):not(.v3-cta-block__row) {
+    align-self: flex-start;
+  }
+
+  .v3-cta-block--stretch .v3-cta-block__row > .v3-offer {
+    flex-basis: auto;
+    max-width: 44ch;
+  }
+}
+
+/* ------------------------------------------------------------------ 6. Motion utilities */
+
+/* Scroll reveal. Hidden only once the root is armed by useV3Reveal: without JS everything is visible.
+   The transition exists only while the element arrives (data-v3-in=""); useV3Reveal then marks it "done", so the
+   entrance never slows a later change of the same element. */
+.v3-root[data-v3-motion="on"] [data-v3-reveal][data-v3-in=""] {
+  transition:
+    opacity var(--v3-t-reveal) var(--v3-ease-out),
+    transform var(--v3-t-reveal) var(--v3-ease-out);
+  transition-delay: calc(var(--v3-i) * var(--v3-stagger));
+}
+
+.v3-root[data-v3-motion="on"] [data-v3-reveal="window"][data-v3-in=""] {
+  transition-duration: var(--v3-t-scene);
+}
+
+.v3-root[data-v3-motion="on"] [data-v3-reveal]:not([data-v3-in]) {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.v3-root[data-v3-motion="on"] [data-v3-reveal="window"]:not([data-v3-in]) {
+  transform: translate3d(0, 24px, 0);
+}
+
+.v3-root[data-v3-motion="on"] [data-v3-reveal="fade"]:not([data-v3-in]) {
+  transform: none;
+}
+
+/* CSS-only entrance for what must never wait for JS (hero H1, lead, action). */
+.v3-enter {
+  animation: v3-enter var(--v3-t-reveal) var(--v3-ease-out) both;
+  animation-delay: calc(var(--v3-i) * var(--v3-stagger));
+}
+
+@keyframes v3-enter {
+  from {
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+/* The server already painted this text: it must not move again when the app mounts. */
+html[data-prerendered] .v3-enter {
+  animation-duration: 0s;
+}
+
+/* Content swap inside a box of stable height: the old content fades out (120ms), the new one in (220ms). */
+.v3-swap-out {
+  animation: v3-swap-out var(--v3-t-swap-out) var(--v3-ease-out) both;
+}
+
+.v3-swap-in {
+  animation: v3-swap-in var(--v3-t-swap-in) var(--v3-ease-out) both;
+}
+
+@keyframes v3-swap-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes v3-swap-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ 7. Backdrop and glow */
+
+/* "El libro": the column rules of the ledger behind the whole page. Static: no canvas, no JS.
+   They are fixed because they coincide with the grid at any scroll; the row rules travel with hero and close. */
+.v3-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  contain: strict;
+  pointer-events: none;
+  background: var(--v3-bg);
+}
+
+/* One vertical rule on each column edge of the 12 / 8 / 4 grid. */
+.v3-backdrop__cols {
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  right: auto;
+  width: calc(min(100vw, var(--v3-max)) - 2 * var(--v3-gutter));
+  max-width: none;
+  transform: translateX(-50%);
+  border-right: 1px solid var(--v3-ledger);
+  background-image: linear-gradient(to right, var(--v3-ledger) 1px, transparent 1px);
+  background-size: calc((100% + var(--v3-gap)) / var(--v3-cols)) 100%;
+  -webkit-mask-image: radial-gradient(120% 78% at 50% 0%, #000 0%, rgb(0 0 0 / 0.55) 42%, transparent 82%);
+  mask-image: radial-gradient(120% 78% at 50% 0%, #000 0%, rgb(0 0 0 / 0.55) 42%, transparent 82%);
+}
+
+/* The light of the screen: one blurred ellipse behind a product window. Hero and close only.
+   Place it inside a position: relative wrapper, before the window. It is born below the narration bar
+   (--v3-glow-top), never behind small text. */
+.v3-glow {
+  position: absolute;
+  z-index: 0;
+  inset: var(--v3-glow-top, var(--v3-s-8)) 6% 22%;
+  max-width: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(78 104 235 / 0.62), rgb(169 184 255 / 0.2) 58%, transparent);
+  filter: blur(72px);
+  opacity: 0.78;
+  pointer-events: none;
+  will-change: opacity;
+  transform: translateZ(0);
+  animation: v3-glow-breathe 9s var(--v3-ease-io) infinite alternate;
+}
+
+@keyframes v3-glow-breathe {
+  from {
+    opacity: 0.56;
+  }
+
+  to {
+    opacity: 0.86;
+  }
+}
+
+/* ------------------------------------------------------------------ 8. Windows: frame and light surface */
+
+/* Any light product surface on the ink: the windows and the standalone task card. */
+.v3-window,
+.v3-so-art {
+  /* Page pieces placed on a light product surface (V3CtaBlock, V3Offer, .v3-link, ghost button) read these. */
+  --v3-fg: var(--app-strong);
+  --v3-fg-soft: var(--app-secondary);
+  --v3-fg-muted: var(--app-faint);
+  --v3-line: var(--app-border);
+  --v3-line-strong: var(--app-border-strong);
+  --v3-brand-soft: var(--app-primary-dark);
+  --v3-brand-wash: var(--app-primary-subtle-bg);
+  color-scheme: light;
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: var(--app-fs);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  scrollbar-color: var(--app-border-strong) transparent;
+  caret-color: var(--app-primary);
+}
+
+.v3-window :focus-visible,
+.v3-so-art :focus-visible {
+  outline: 2px solid var(--app-primary);
+  outline-offset: 2px;
+}
+
+.v3-window ::selection,
+.v3-so-art ::selection {
+  background: var(--app-primary-ring);
+  color: var(--app-strong);
+}
+
+.v3-window {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: var(--v3-window-h, auto);
+  margin: 0;
+  border-radius: var(--v3-r-lg);
+  background: var(--app-bg);
+  box-shadow: var(--v3-window-shadow);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ------------------------------------------------------------------ 9. App window */
+
+.v3-app {
+  container: v3-app / inline-size;
+  border-radius: var(--v3-r-xl);
+}
+
+.v3-app__shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 44px;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 0 12px 12px;
+}
+
+/* Sidebar */
+.v3-app__sidebar,
+.v3-app__siderail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-xl);
+  background: var(--app-sidebar);
+  box-shadow: var(--app-shadow-sm);
+  overflow: hidden;
+  user-select: none;
+}
+
+.v3-app__siderail {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 0 12px;
+}
+
+.v3-app__side-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 18px 12px;
+}
+
+.v3-app__side-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-lg);
+  background: var(--app-bg);
+  color: var(--app-secondary);
+}
+
+.v3-app__side-toggle > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.v3-app__nav {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 8px;
+  overflow: hidden;
+}
+
+.v3-app__nav-title {
+  margin: 0;
+  padding: 14px 10px 6px;
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v3-app__nav-item,
+.v3-app__nav-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--app-r-md);
+  color: var(--app-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.v3-app__nav-item {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: var(--app-fs);
+  line-height: 20px;
+}
+
+.v3-app__nav-item > svg:first-child {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.v3-app__nav-item.is-active {
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+  font-weight: 600;
+}
+
+.v3-app__nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-app__nav-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--app-faint);
+}
+
+.v3-app__nav-item.is-active .v3-app__nav-chevron {
+  color: var(--app-primary-subtle-fg);
+}
+
+.v3-app__nav-children {
+  padding-left: 10px;
+  margin-bottom: 2px;
+}
+
+.v3-app__nav-child {
+  min-height: 30px;
+  padding: 7px 10px;
+  font-size: var(--app-fs-meta);
+  line-height: 16px;
+}
+
+.v3-app__nav-child > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline: 2px;
+  color: var(--app-faint);
+}
+
+.v3-app__nav-child.is-active {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.v3-app__nav-child.is-active > svg {
+  color: var(--app-accent-text);
+}
+
+.v3-app__side-foot {
+  padding: 8px 8px 10px;
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-app__progress {
+  display: inline-flex;
+  flex: none;
+  padding: 0 8px;
+  border-radius: var(--v3-r-pill);
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-link);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+/* Collapsed rail (the real state of the collapse button) */
+.v3-app__siderail-logo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 10px;
+}
+
+.v3-app__siderail-item {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--app-r-md);
+  color: var(--app-secondary);
+}
+
+.v3-app__siderail-item > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.v3-app__siderail-item.is-active {
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+}
+
+.v3-app__siderail-sep {
+  flex: none;
+  width: 24px;
+  height: 1px;
+  margin: 6px 0;
+  background: var(--app-border);
+}
+
+/* Main panel */
+.v3-app__main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-xl);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+  overflow: hidden;
+}
+
+.v3-app__topbar,
+.v3-app__mtopbar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  height: 56px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
+  user-select: none;
+}
+
+.v3-app__mtopbar {
+  display: none;
+  gap: 10px;
+  height: 48px;
+  padding: 6px 12px;
+}
+
+.v3-app__search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 280px;
+  gap: 8px;
+  min-width: 0;
+  max-width: 600px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-lg);
+  background: var(--app-bg);
+  color: var(--app-faint);
+  font-size: var(--app-fs-meta);
+  white-space: nowrap;
+}
+
+.v3-app__search > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.v3-app__search > span:not(.v3-app__kbd) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-app__kbd {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-sm);
+  background: var(--app-alt);
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.v3-app__pill {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  max-width: 220px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-lg);
+  background: var(--app-bg);
+  color: var(--app-secondary);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-app__pill > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.v3-app__pill > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v3-app__spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.v3-app__iconbtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-lg);
+  background: var(--app-bg);
+  color: var(--app-secondary);
+}
+
+.v3-app__iconbtn > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.v3-app__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+}
+
+.v3-app__mtopbar .v3-app__avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.v3-app__mtopbar-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: var(--app-fs-meta);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* .page of the app: 40px above, 48px at the sides. The bottom keeps the side padding so a card never touches
+   the rounded edge of the panel. */
+.v3-app__content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--app-pad-top) var(--app-pad) var(--app-pad);
+  overflow: hidden;
+}
+
+/* Assistant rail: 44px, full height, outside the main panel. */
+.v3-app__assistant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-block: -12px;
+  padding: 22px 0;
+  border-left: 1px solid var(--app-border);
+  background: var(--app-sidebar);
+  color: var(--app-secondary);
+  user-select: none;
+}
+
+.v3-app__assistant > svg:first-child {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--app-link);
+}
+
+.v3-app__assistant > span {
+  font-size: var(--app-fs-meta);
+  font-weight: 600;
+  writing-mode: vertical-rl;
+}
+
+.v3-app__assistant > svg:last-child {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* Compact (container <= 1100px, or the `compact` prop): icon rail, no assistant. */
+@container v3-app (max-width: 1100px) {
+  .v3-app__shell {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding-right: 12px;
+  }
+
+  .v3-app__sidebar,
+  .v3-app__assistant {
+    display: none;
+  }
+
+  .v3-app__siderail {
+    display: flex;
+  }
+
+  .v3-app__content {
+    --app-pad: 24px;
+    --app-pad-top: 24px;
+  }
+
+  .v3-app-hide-compact {
+    display: none !important;
+  }
+}
+
+/* A column that only fits the wider half of the compact layout (a table's fifth or sixth column). */
+@container v3-app (max-width: 760px) {
+  .v3-app-hide-narrow {
+    display: none !important;
+  }
+}
+
+.v3-app--compact .v3-app__shell {
+  grid-template-columns: 56px minmax(0, 1fr);
+  padding-right: 12px;
+}
+
+.v3-app--compact .v3-app__sidebar,
+.v3-app--compact .v3-app__assistant {
+  display: none;
+}
+
+.v3-app--compact .v3-app__siderail {
+  display: flex;
+}
+
+.v3-app--compact .v3-app__content {
+  --app-pad: 24px;
+  --app-pad-top: 24px;
+}
+
+.v3-app--compact .v3-app-hide-compact {
+  display: none !important;
+}
+
+@container v3-app (max-width: 860px) {
+  .v3-app__pill--store {
+    display: none;
+  }
+}
+
+/* Mobile (container < 640px, or the `mobile` prop): no sidebar, compact topbar. */
+@container v3-app (max-width: 639px) {
+  .v3-app__shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .v3-app__siderail,
+  .v3-app__topbar {
+    display: none;
+  }
+
+  .v3-app__mtopbar {
+    display: flex;
+  }
+
+  .v3-app__main {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .v3-app__content {
+    --app-pad: 16px;
+    --app-pad-top: 16px;
+  }
+
+  .v3-app-hide-mobile {
+    display: none !important;
+  }
+}
+
+/* The phone pattern has no inner panels, so the frame goes back to the plain window radius. (A container cannot
+   restyle itself from its own query: below 640px of viewport the window is always in its phone pattern.) */
+@media (max-width: 639px) {
+  .v3-app {
+    border-radius: var(--v3-r-lg);
+  }
+}
+
+.v3-app--mobile {
+  border-radius: var(--v3-r-lg);
+}
+
+.v3-app--mobile .v3-app__shell {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+
+.v3-app--mobile .v3-app__sidebar,
+.v3-app--mobile .v3-app__siderail,
+.v3-app--mobile .v3-app__assistant,
+.v3-app--mobile .v3-app__topbar {
+  display: none;
+}
+
+.v3-app--mobile .v3-app__mtopbar {
+  display: flex;
+}
+
+.v3-app--mobile .v3-app__main {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.v3-app--mobile .v3-app__content {
+  --app-pad: 16px;
+  --app-pad-top: 16px;
+}
+
+.v3-app--mobile .v3-app-hide-mobile,
+.v3-app--mobile .v3-app-hide-narrow,
+.v3-app--mobile .v3-app-hide-compact {
+  display: none !important;
+}
+
+/* Shown only in the mobile pattern. The rule only hides: the element keeps whatever display its author gave it
+   (flex, grid), so the class is safe on a layout container. */
+@container v3-app (min-width: 640px) {
+  .v3-app:not(.v3-app--mobile) .v3-app-only-mobile {
+    display: none !important;
+  }
+}
+
+/* `--wide` is set by the width fallback of V3AppWindow where container queries are missing. */
+.v3-app--wide .v3-app-only-mobile {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ 10. App content */
+
+.v3-app-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.v3-app-head > :first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.v3-app-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v3-app-title {
+  margin: 0 0 8px;
+  color: var(--app-strong);
+  font-size: var(--app-fs-title);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.v3-app-subtitle {
+  color: var(--app-secondary);
+  font-size: var(--app-fs);
+  line-height: 1.5;
+}
+
+/* A second-level heading inside a panel ("Revisa y registra", "Revisar productos"). */
+.v3-app-h2 {
+  color: var(--app-strong);
+  font-size: var(--app-fs-strong);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.v3-app-label {
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  line-height: 1.35;
+}
+
+.v3-app-meta {
+  color: var(--app-secondary);
+  font-size: var(--app-fs-meta);
+  line-height: 1.5;
+}
+
+.v3-app-link {
+  color: var(--app-link);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Segmented control */
+.v3-app-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 2px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-md);
+  background: var(--app-inset);
+}
+
+.v3-app-seg__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: var(--app-r-sm);
+  color: var(--app-secondary);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.v3-app-seg__item.is-active {
+  background: var(--app-surface);
+  color: var(--app-strong);
+  box-shadow: var(--app-shadow-xs), 0 0 0 1px var(--app-border-subtle);
+}
+
+/* KPI cards (invoice-metric-card) */
+.v3-app-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.v3-app-kpi {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-md);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-xs);
+}
+
+.v3-app-kpi__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+}
+
+.v3-app-kpi__icon > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.v3-app-kpi__copy {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.v3-app-kpi__label,
+.v3-app-kpi__note {
+  overflow: hidden;
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-app-kpi__value {
+  margin-top: 2px;
+  color: var(--app-strong);
+  font-size: var(--app-fs-kpi);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v3-app-kpi__note {
+  margin-top: 3px;
+}
+
+@container v3-app (max-width: 860px) {
+  .v3-app-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phone: the four figures stay together, two by two, without their icon tile. */
+@container v3-app (max-width: 639px) {
+  .v3-app-kpis {
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .v3-app-kpi {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 10px 12px;
+  }
+
+  .v3-app-kpi__icon {
+    display: none;
+  }
+
+  /* A real label is never cut with an ellipsis: on a phone it takes a second line. */
+  .v3-app-kpi__label {
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .v3-app-title {
+    margin-bottom: 4px;
+    font-size: var(--app-fs-title-sm);
+  }
+
+  .v3-app-subtitle {
+    font-size: var(--app-fs-meta);
+  }
+
+  .v3-app-head {
+    margin-bottom: 12px;
+  }
+}
+
+.v3-app--mobile .v3-app-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.v3-app--mobile .v3-app-kpi {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  padding: 10px 12px;
+}
+
+.v3-app--mobile .v3-app-kpi__icon {
+  display: none;
+}
+
+.v3-app--mobile .v3-app-kpi__label {
+  white-space: normal;
+  text-overflow: clip;
+}
+
+.v3-app--mobile .v3-app-title {
+  margin-bottom: 4px;
+  font-size: var(--app-fs-title-sm);
+}
+
+.v3-app--mobile .v3-app-subtitle {
+  font-size: var(--app-fs-meta);
+}
+
+.v3-app--mobile .v3-app-head {
+  margin-bottom: 12px;
+}
+
+/* Buttons of the app (.btn): 36px, 12/600. */
+.v3-app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-md);
+  background: var(--app-surface);
+  color: var(--app-text);
+  box-shadow: var(--app-shadow-xs);
+  font-family: inherit;
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    background-color var(--v3-t-state) var(--v3-ease-out),
+    border-color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-press) var(--v3-ease-out);
+}
+
+.v3-app-btn > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.v3-app-btn--primary {
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  box-shadow: var(--app-shadow-xs), inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.v3-app-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--app-accent-text);
+  box-shadow: none;
+}
+
+.v3-app-btn--sm {
+  min-height: 30px;
+  padding: 5px 12px;
+}
+
+/* A real target for touch: same look, 44px tall. */
+.v3-app-btn--lg {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: var(--app-fs-meta);
+}
+
+.v3-app-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+:is(button, a).v3-app-btn {
+  cursor: pointer;
+}
+
+:is(button, a).v3-app-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a).v3-app-btn:hover {
+    border-color: var(--app-border-strong);
+    background: var(--app-alt);
+  }
+
+  :is(button, a).v3-app-btn--primary:hover {
+    border-color: var(--app-primary-dark);
+    background: var(--app-primary-dark);
+  }
+
+  :is(button, a).v3-app-btn--ghost:hover {
+    border-color: transparent;
+    background: var(--app-primary-subtle-bg);
+    color: var(--app-primary-subtle-fg);
+  }
+}
+
+/* Card */
+.v3-app-card {
+  min-width: 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-lg);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-xs);
+}
+
+/* Table (.tbl + .cxp-table): 13px, sentence-case head on the inset tone. */
+.v3-app-table-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.v3-app-table {
+  width: 100%;
+  max-width: none;
+  border-collapse: collapse;
+  font-size: var(--app-fs-meta);
+}
+
+.v3-app-table th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-inset);
+  color: var(--app-text);
+  font-size: var(--app-fs-meta);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.v3-app-table td {
+  height: 48px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.v3-app-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.v3-app-table :is(th, td).is-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.v3-app-table :is(th, td).is-check {
+  width: 44px;
+  padding-inline: 12px 4px;
+  text-align: center;
+}
+
+.v3-app-table tbody tr {
+  transition: background-color var(--v3-t-state) var(--v3-ease-out);
+}
+
+/* A marked row is not tinted in the app: only its checkbox changes. The grey belongs to the hover.
+   `tr.is-row` is a row the visitor can press anywhere to mark it. */
+.v3-app-table tbody tr.is-row {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-app-table tbody tr.is-row:hover {
+    background: var(--app-inset);
+    background: color-mix(in srgb, var(--app-alt) 64%, var(--app-surface));
+  }
+}
+
+/* Sortable head: label + 12px arrows. The active order reads in the link colour («Vence ↑»). */
+.v3-app-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.v3-app-sort > svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--app-faint);
+}
+
+.v3-app-sort.is-active,
+.v3-app-sort.is-active > svg {
+  color: var(--app-link);
+}
+
+/* Folio cell: number + the two status glyphs of the real list. */
+.v3-app-folio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.v3-app-folio > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--app-secondary);
+}
+
+.v3-app-folio > svg:first-of-type {
+  margin-left: 6px;
+}
+
+.v3-app-folio > svg.is-ok {
+  color: var(--app-ok);
+}
+
+/* Phone: tighter cells and the folio alone, so folio, balance and status fit without scrolling. */
+@container v3-app (max-width: 639px) {
+  .v3-app-table :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .v3-app-table :is(th, td).is-check {
+    width: 36px;
+    padding-inline: 10px 2px;
+  }
+
+  .v3-app-folio > svg {
+    display: none;
+  }
+}
+
+.v3-app--mobile .v3-app-table :is(th, td) {
+  padding-inline: 8px;
+}
+
+.v3-app--mobile .v3-app-table :is(th, td).is-check {
+  width: 36px;
+  padding-inline: 10px 2px;
+}
+
+.v3-app--mobile .v3-app-folio > svg {
+  display: none;
+}
+
+/* Native checkbox in the brand accent, as the app draws it: small, thin stroke. */
+.v3-app-check {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: var(--app-r-xs);
+  accent-color: var(--app-primary);
+  vertical-align: middle;
+}
+
+:is(input.v3-app-check):not(:disabled) {
+  cursor: pointer;
+}
+
+/* Selection bar (.cxp-fab): count · "Facturas seleccionadas" · total · actions. */
+.v3-app-fab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-r-lg);
+  background: var(--app-raised);
+  color: var(--app-text);
+  box-shadow: var(--app-shadow-md);
+}
+
+.v3-app-fab__summary {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+}
+
+.v3-app-fab__copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--app-fs-meta);
+  line-height: 1.35;
+}
+
+.v3-app-fab__count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 36px;
+  height: 36px;
+  padding-inline: 6px;
+  border-radius: var(--app-r-sm);
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3-app-fab__hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--app-secondary);
+  font-size: var(--app-fs-chip);
+}
+
+.v3-app-fab__total {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.v3-app-fab__total > span {
+  display: block;
+  color: var(--app-secondary);
+  font-size: var(--app-fs-chip);
+}
+
+.v3-app-fab__total > strong {
+  font-size: var(--app-fs-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3-app-fab__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-app-fab__clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--app-r-sm);
+  background: transparent;
+  color: var(--app-secondary);
+  cursor: pointer;
+}
+
+.v3-app-fab__clear > svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-app-fab__clear:hover {
+    background: var(--app-alt);
+    color: var(--app-strong);
+  }
+}
+
+/* Phone: count and total on one row, the action across the next, the clear button at touch size. */
+@container v3-app (max-width: 639px) {
+  .v3-app-fab {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 12px;
+  }
+
+  .v3-app-fab__summary {
+    flex-basis: 100%;
+    gap: 12px;
+  }
+
+  .v3-app-fab__actions {
+    flex: 1;
+  }
+
+  .v3-app-fab__actions > .v3-app-btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .v3-app-fab__clear {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.v3-app--mobile .v3-app-fab {
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 12px;
+}
+
+.v3-app--mobile .v3-app-fab__summary {
+  flex-basis: 100%;
+  gap: 12px;
+}
+
+.v3-app--mobile .v3-app-fab__actions,
+.v3-app--mobile .v3-app-fab__actions > .v3-app-btn {
+  flex: 1;
+}
+
+.v3-app--mobile .v3-app-fab__actions > .v3-app-btn {
+  min-height: 44px;
+}
+
+.v3-app--mobile .v3-app-fab__clear {
+  width: 44px;
+  height: 44px;
+}
+
+/* Read-only field: the look of an input, never an input. */
+.v3-app-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.v3-app-field__label {
+  color: var(--app-secondary);
+  font-size: var(--app-fs-meta);
+  line-height: 1.35;
+}
+
+.v3-app-field__box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border-control);
+  border-radius: var(--app-r-md);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: var(--app-fs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-app-field__box.is-placeholder {
+  color: var(--app-faint);
+}
+
+/* The SII box of a Chilean tax document: R.U.T. · FACTURA ELECTRÓNICA · Nº. */
+.v3-sii-box {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--app-sii-red);
+  color: var(--app-sii-red);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.v3-sii-box > :first-child {
+  font-size: var(--app-fs-chip);
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------ 11. Chips, agent mark, narration */
+
+.v3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--v3-r-pill);
+  background: var(--app-alt);
+  color: var(--app-secondary);
+  font-size: var(--app-fs-chip);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.v3-chip__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.v3-chip--primary {
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+}
+
+.v3-chip--ok {
+  background: var(--app-ok-bg);
+  color: var(--app-ok-fg);
+}
+
+.v3-chip--warn {
+  background: var(--app-warn-bg);
+  color: var(--app-warn-fg);
+}
+
+.v3-chip--danger {
+  background: var(--app-danger-bg);
+  color: var(--app-danger-fg);
+}
+
+/* Agent mark: the task icon in a tinted squircle with a status pip. */
+.v3-agent-mark {
+  --m: 36px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--m);
+  height: var(--m);
+  border-radius: var(--v3-r-sm);
+  background: var(--app-primary-subtle-bg);
+  background: color-mix(in srgb, var(--app-primary) 10%, var(--app-bg));
+  color: var(--app-primary);
+  box-shadow: inset 0 0 0 1px var(--app-primary-ring);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-primary) 22%, transparent);
+}
+
+.v3-agent-mark--sm {
+  --m: 28px;
+  border-radius: var(--app-r-md);
+}
+
+.v3-agent-mark > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.v3-agent-mark--sm > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.v3-agent-mark__pip {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-faint);
+  box-shadow: 0 0 0 2px var(--app-bg);
+  transition: background-color var(--v3-t-state) var(--v3-ease-out);
+}
+
+/* At rest the seal carries no pip: a row of grey dots reads as «offline». */
+.v3-agent-mark[data-state="idle"] .v3-agent-mark__pip {
+  display: none;
+}
+
+.v3-agent-mark[data-state="ready"] .v3-agent-mark__pip {
+  background: var(--app-ok);
+}
+
+.v3-agent-mark[data-state="turn"] .v3-agent-mark__pip,
+.v3-agent-mark[data-state="working"] .v3-agent-mark__pip {
+  background: var(--app-primary);
+}
+
+/* On the ink (narration bar, task list). */
+.v3-agent-mark--ink {
+  background: var(--v3-brand-wash);
+  color: var(--v3-brand-soft);
+  box-shadow: inset 0 0 0 1px var(--v3-line-strong);
+}
+
+.v3-agent-mark--ink .v3-agent-mark__pip {
+  background: var(--v3-fg-muted);
+  box-shadow: 0 0 0 2px var(--v3-bg);
+}
+
+.v3-agent-mark--ink[data-state="ready"] .v3-agent-mark__pip {
+  background: var(--v3-ok);
+}
+
+.v3-agent-mark--ink[data-state="turn"] .v3-agent-mark__pip,
+.v3-agent-mark--ink[data-state="working"] .v3-agent-mark__pip {
+  background: var(--v3-brand-soft);
+}
+
+/* "Tu turno" */
+.v3-turn {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px 0 8px;
+  border-radius: var(--v3-r-pill);
+  background: var(--v3-brand);
+  color: var(--v3-on-brand);
+  font-size: var(--app-fs-chip);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.v3-turn::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Narration: sits on the ink, above the window. The agents live here, never inside the app. */
+.v3-narration {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--v3-s-2) var(--v3-s-4);
+  min-height: 44px;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-small);
+  line-height: 1.4;
+}
+
+.v3-narration__agent {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  color: var(--v3-fg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-narration__story {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  gap: 6px var(--v3-s-4);
+  min-width: 0;
+}
+
+/* One accent per row: the sentence stays in the text colour and only its check carries the «done» tone. */
+.v3-narration__did {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v3-fg-soft);
+  font-weight: 500;
+}
+
+.v3-narration__did > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--v3-ok);
+}
+
+.v3-narration__turn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v3-s-2);
+  color: var(--v3-fg);
+  font-weight: 500;
+}
+
+.v3-narration__status {
+  color: var(--v3-fg-soft);
+}
+
+.v3-narration__aside {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--v3-s-2);
+  margin-left: auto;
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-micro);
+  white-space: nowrap;
+}
+
+
+.v3-narration__replay {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border: 0;
+  border-radius: var(--v3-r-sm);
+  background: transparent;
+  color: var(--v3-fg-muted);
+  cursor: pointer;
+  transition:
+    color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-press) var(--v3-ease-out);
+}
+
+.v3-narration__replay > svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-narration__replay:active {
+  transform: scale(0.94);
+}
+
+.v3-narration__replay:active > svg {
+  transform: rotate(-60deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-narration__replay:hover {
+    color: var(--v3-fg);
+  }
+}
+
+/* Phones: two rows of constant height. Who works and the example label; then the one thing that matters now
+   (what the agent already did gives way to the visitor's turn or to the closing line). */
+@media (max-width: 767px) {
+  .v3-narration {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: var(--v3-s-3);
+  }
+
+  .v3-narration__agent {
+    min-height: 44px;
+  }
+
+  .v3-narration__story {
+    flex-basis: 100%;
+    order: 3;
+    gap: var(--v3-s-1) var(--v3-s-3);
+    min-height: var(--v3-s-5);
+  }
+
+  .v3-narration--next .v3-narration__did,
+  .v3-narration__note-long {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ 12. Portal window */
+
+.v3-portal {
+  container: v3-portal / inline-size;
+  background: var(--app-surface);
+}
+
+.v3-portal__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.v3-portal__top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--app-border-subtle);
+  background: var(--app-surface);
+  user-select: none;
+}
+
+.v3-portal__brand {
+  justify-self: start;
+}
+
+.v3-portal__signin {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  color: var(--app-strong);
+  font-size: var(--app-fs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.v3-portal__signin > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.v3-portal__body {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 32px 40px;
+  overflow: hidden;
+}
+
+/* The 5-segment rail (.step-indicator / .so-rail) */
+.v3-so-rail {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-so-rail > li {
+  display: grid;
+  gap: 4px;
+  min-width: 64px;
+}
+
+.v3-so-rail__seg {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--app-border-strong);
+  overflow: hidden;
+}
+
+.v3-so-rail__seg > span {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: inherit;
+  background: var(--app-secondary);
+  background: color-mix(in srgb, var(--app-strong) 60%, transparent);
+}
+
+.v3-so-rail > li.is-current .v3-so-rail__seg > span {
+  background: var(--app-primary);
+}
+
+.v3-so-rail__label {
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.v3-so-rail > li.is-done .v3-so-rail__label {
+  color: var(--app-secondary);
+}
+
+.v3-so-rail > li.is-current .v3-so-rail__label {
+  color: var(--app-strong);
+  font-weight: 500;
+}
+
+@container v3-portal (max-width: 720px) {
+  .v3-portal__top {
+    grid-template-columns: auto 1fr;
+    padding: 0 20px;
+  }
+
+  .v3-portal__signin {
+    display: none;
+  }
+
+  .v3-portal__rail {
+    justify-self: end;
+    width: 100%;
+    max-width: 212px;
+    min-width: 0;
+  }
+
+  .v3-so-rail > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .v3-so-rail__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .v3-portal__body {
+    padding: 24px 20px;
+  }
+}
+
+/* The same narrow layout by class, set by the width fallback where container queries are missing. */
+.v3-portal--narrow .v3-portal__top {
+  grid-template-columns: auto 1fr;
+  padding: 0 20px;
+}
+
+.v3-portal--narrow .v3-portal__signin {
+  display: none;
+}
+
+.v3-portal--narrow .v3-portal__rail {
+  justify-self: end;
+  width: 100%;
+  max-width: 212px;
+  min-width: 0;
+}
+
+.v3-portal--narrow .v3-so-rail > li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.v3-portal--narrow .v3-so-rail__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.v3-portal--narrow .v3-portal__body {
+  padding: 24px 20px;
+}
+
+.v3-portal--narrow .v3-so-title {
+  font-size: var(--app-fs-screen-sm);
+}
+
+/* Screen type of the portal: "Paso 2 de 5 · Prueba", title, sub. */
+.v3-so-step {
+  color: var(--app-secondary);
+  font-size: var(--app-fs-chip);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.v3-so-title {
+  color: var(--app-strong);
+  font-size: var(--app-fs-screen);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.v3-so-title em {
+  color: var(--app-primary);
+  font-style: normal;
+}
+
+.v3-so-sub {
+  color: var(--app-secondary);
+  font-size: var(--app-fs-strong);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.v3-so-caption {
+  color: var(--app-faint);
+  font-size: var(--app-fs-meta);
+  line-height: 1.5;
+}
+
+.v3-so-caption strong {
+  color: var(--app-strong);
+  font-weight: 600;
+}
+
+@container v3-portal (max-width: 720px) {
+  .v3-so-title {
+    font-size: var(--app-fs-screen-sm);
+  }
+}
+
+/* Task rows of step 1 (.so-pain) */
+.v3-so-group-title {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-secondary);
+  font-size: var(--app-fs-meta);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.v3-so-pains {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-so-pain {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--app-border-subtle);
+  color: var(--app-strong);
+  text-decoration: none;
+}
+
+.v3-so-pain__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--app-r-md);
+  background: var(--app-sunk);
+  color: var(--app-secondary);
+}
+
+.v3-so-pain__icon > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.v3-so-pain__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v3-so-pain__copy > strong {
+  color: var(--app-strong);
+  font-size: var(--app-fs-row);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.v3-so-pain__copy > span {
+  color: var(--app-faint);
+  font-size: var(--app-fs-meta);
+  line-height: 1.4;
+}
+
+.v3-so-pain__go {
+  display: grid;
+  color: var(--app-faint);
+}
+
+.v3-so-pain__go > svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The portal's own primary button (.so-cta), for replicas of its screens. */
+.v3-so-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--app-r-lg);
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  box-shadow: var(--app-shadow-cta);
+  font-family: inherit;
+  font-size: var(--app-fs-row);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.v3-so-cta > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ------------------------------------------------------------------ 13. Portal task card (so-art) */
+
+.v3-so-art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(64px, auto) minmax(0, 1fr) auto;
+  height: var(--v3-so-art-h, auto);
+  container: v3-so-art / inline-size;
+  border-radius: var(--app-r-xl);
+  background: var(--app-bg);
+  box-shadow: var(--v3-so-art-shadow, var(--app-shadow-card));
+  overflow: hidden;
+}
+
+/* Alone on the ink (tasks): the card shadow is drawn for light surfaces, so it takes the one of a window. */
+.v3-so-art--ink {
+  --v3-so-art-shadow: var(--v3-window-shadow);
+}
+
+/* The visitor's turn: a hairline of the accent around the card. */
+.v3-so-art[data-phase="turn"] {
+  box-shadow: 0 0 0 1px var(--app-primary-ring), var(--v3-so-art-shadow, var(--app-shadow-card));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-primary) 35%, transparent), var(--v3-so-art-shadow, var(--app-shadow-card));
+}
+
+.v3-so-art__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 12px 0 24px;
+}
+
+.v3-so-agent {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.v3-so-agent__name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--app-strong);
+  font-size: var(--app-fs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.v3-so-agent__did {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--app-ok-fg);
+  font-size: var(--app-fs-meta);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.v3-so-agent__did > svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.v3-so-agent__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--app-secondary);
+  font-size: var(--app-fs-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-so-agent__line > strong {
+  overflow: hidden;
+  color: var(--app-strong);
+  font-size: var(--app-fs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+/* Inside the card head the pill is text: accent word + dot, as the portal draws it. */
+.v3-so-art__head .v3-turn {
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--app-primary-dark);
+  font-size: var(--app-fs-meta);
+  font-weight: 600;
+}
+
+.v3-so-art__head .v3-turn::before {
+  background: var(--app-primary);
+}
+
+.v3-so-art__meta {
+  flex: none;
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  white-space: nowrap;
+}
+
+.v3-so-replay {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--app-r-md);
+  background: transparent;
+  color: var(--app-faint);
+  cursor: pointer;
+  transition:
+    color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-press) var(--v3-ease-out);
+}
+
+.v3-so-replay > svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-so-replay:active {
+  transform: scale(0.94);
+}
+
+.v3-so-replay:active > svg {
+  transform: rotate(-60deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-so-replay:hover {
+    color: var(--app-strong);
+  }
+}
+
+.v3-so-scene {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 24px 20px;
+}
+
+.v3-so-art__foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 16px 8px 24px;
+  border-top: 1px solid var(--app-border);
+}
+
+/* "Pregúntale a la IA: «…»" */
+.v3-so-ai {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--app-primary);
+  font-size: var(--app-fs-meta);
+  line-height: 18px;
+}
+
+.v3-so-ai > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.v3-so-ai__label {
+  margin-right: 6px;
+  color: var(--app-primary-dark);
+  font-size: var(--app-fs-chip);
+  font-weight: 500;
+}
+
+.v3-so-ai__text {
+  color: var(--app-secondary);
+}
+
+/* Scene atoms */
+.v3-so-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-so-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+}
+
+.v3-so-row--check {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+}
+
+.v3-so-rows > .v3-so-row + .v3-so-row {
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-so-row__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v3-so-row__main strong {
+  color: var(--app-strong);
+  font-size: var(--app-fs);
+  font-weight: 500;
+}
+
+.v3-so-row__main small {
+  overflow: hidden;
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole row is the label of its checkbox. */
+label.v3-so-row__main {
+  cursor: pointer;
+}
+
+label.v3-so-row__main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.v3-so-amount {
+  color: var(--app-strong);
+  font-size: var(--app-fs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* An invoice kept out of the roster: muted figures, its reason in the warning tone. */
+.v3-so-row.is-held :is(.v3-so-row__main strong, .v3-so-amount) {
+  color: var(--app-secondary);
+}
+
+.v3-so-row.is-held .v3-so-row__main small {
+  color: var(--app-warn-fg);
+}
+
+/* Checkbox of the portal: a native input drawn as a 20px box with a check. */
+.v3-so-check {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--app-r-check);
+  color: var(--app-on-primary);
+}
+
+.v3-so-check > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 1.5px solid var(--app-strong);
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background-color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-so-check > input:checked {
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+}
+
+.v3-so-check > svg {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.6);
+  transition:
+    opacity var(--v3-t-press) var(--v3-ease-out),
+    transform var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-so-check > input:checked + svg,
+.v3-so-check.is-checked > svg {
+  opacity: 1;
+  transform: none;
+}
+
+.v3-so-check.is-checked {
+  background: var(--app-primary);
+}
+
+/* Held: one warning tone for the lock and its reason. */
+.v3-so-check--held {
+  color: var(--app-warn-fg);
+}
+
+.v3-so-check--held > svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* The cue next to the control of the visitor's turn ("Desmárcala"). */
+.v3-so-cue {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: var(--v3-r-pill);
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+  font-size: var(--app-fs-chip);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The scene's one leading figure; every other number stays at body size. */
+.v3-so-figure {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v3-so-figure__label {
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+}
+
+.v3-so-figure > strong {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 6px;
+  color: var(--app-strong);
+  font-size: var(--app-fs-figure);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.v3-so-figure > strong::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--app-primary);
+}
+
+.v3-so-figure > small {
+  color: var(--app-secondary);
+  font-size: var(--app-fs-meta);
+  line-height: 1.45;
+}
+
+.v3-so-note {
+  color: var(--app-faint);
+  font-size: var(--app-fs-chip);
+  line-height: 1.5;
+}
+
+/* Narrow card (phones): the head becomes two rows so nothing is cut: agent and repeat, then the label. */
+@container v3-so-art (max-width: 440px) {
+  .v3-so-art__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 2px 12px;
+    padding: 14px 4px 10px 16px;
+  }
+
+  .v3-so-art__head > .v3-agent-mark {
+    margin-top: 2px;
+  }
+
+  .v3-so-agent__name,
+  .v3-so-agent__line {
+    flex-wrap: wrap;
+    row-gap: 0;
+    white-space: normal;
+  }
+
+  .v3-so-art__meta {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
+  .v3-so-replay {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: -10px;
+  }
+
+  .v3-so-scene {
+    padding-inline: 16px;
+  }
+
+  .v3-so-row__main small {
+    white-space: normal;
+  }
+
+  .v3-so-art__foot {
+    padding-inline: 16px;
+  }
+}
+
+/* The same narrow card by class, set by the width fallback where container queries are missing. */
+.v3-so-art--narrow .v3-so-art__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 12px;
+  padding: 14px 4px 10px 16px;
+}
+
+.v3-so-art--narrow .v3-so-art__head > .v3-agent-mark {
+  margin-top: 2px;
+}
+
+.v3-so-art--narrow :is(.v3-so-agent__name, .v3-so-agent__line) {
+  flex-wrap: wrap;
+  row-gap: 0;
+  white-space: normal;
+}
+
+.v3-so-art--narrow .v3-so-art__meta {
+  grid-column: 2 / -1;
+  grid-row: 2;
+}
+
+.v3-so-art--narrow .v3-so-replay {
+  grid-column: 3;
+  grid-row: 1;
+  margin-top: -10px;
+}
+
+.v3-so-art--narrow :is(.v3-so-scene, .v3-so-art__foot) {
+  padding-inline: 16px;
+}
+
+.v3-so-art--narrow .v3-so-row__main small {
+  white-space: normal;
+}
+
+/* ------------------------------------------------------------------ 14. Client logos */
+
+/* Real clients in one ink: light on the dark page, dark on the paper band. Height from --v3-logo-h; each logo
+   evens out its weight with --v3-logo-k (set by V3ClientLogos from its proportion). */
+.v3-logos {
+  --v3-logo-h: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-5) var(--v3-s-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-logos--sm {
+  --v3-logo-h: 20px;
+  flex-wrap: nowrap;
+  gap: var(--v3-s-6);
+}
+
+.v3-logos > li {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.v3-logos img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: calc(var(--v3-logo-h) * var(--v3-logo-k, 1));
+  filter: brightness(0) invert(1);
+  opacity: 0.72;
+  user-select: none;
+}
+
+.v3-section--paper .v3-logos img {
+  filter: brightness(0);
+  opacity: 0.62;
+}
+
+/* ------------------------------------------------------------------ 15. Visibility utilities */
+
+/* This stylesheet loads after Tailwind, so `hidden` or `lg:flex` on an element that carries a v3-* class with its
+   own display does nothing. Use these instead (or wrap the element in a plain div). */
+@media (max-width: 767px) {
+  .v3-from-md {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .v3-until-md {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .v3-from-lg {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-until-lg {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ 16. Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-glow,
+  .v3-enter {
+    animation: none;
+  }
+
+  /* The preference changed after the page was armed: nothing waits hidden for an entrance. */
+  .v3-root[data-v3-motion="on"] [data-v3-reveal]:not([data-v3-in]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .v3-root[data-v3-motion="on"] [data-v3-reveal][data-v3-in=""] {
+    transition-delay: 0ms;
+  }
+
+  .v3-btn:active,
+  .v3-btn:hover .v3-btn__icon,
+  .v3-narration__replay:active,
+  .v3-so-replay:active,
+  :is(button, a).v3-app-btn:active {
+    transform: none;
+  }
+}

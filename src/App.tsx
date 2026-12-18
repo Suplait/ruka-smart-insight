@@ -47,6 +47,7 @@ const WhatsappRedirect = lazyPage(() => import('./pages/WhatsappRedirect'));
 const CalendlySuccess = lazyPage(() => import('./pages/CalendlySuccess'));
 const WebinarExpired = lazyPage(() => import('./pages/WebinarExpired'));
 const One = lazyPage(() => import('./pages/One'));
+const V3 = lazyPage(() => import('./pages/V3'));
 const OneContact = lazyPage(() => import('./pages/OneContact'));
 const BlogIndex = lazyPage(() => import('./pages/BlogIndex'));
 const BlogArticle = lazyPage(() => import('./pages/BlogArticle'));
@@ -180,6 +181,7 @@ const routes = createRoutesFromElements(
     <Route path="/calendly-success" element={<CalendlySuccess />} />
     <Route path="/whatsapp" element={<WhatsappRedirect />} />
     <Route path="/webinar" element={<WebinarExpired />} />
+    <Route path="/v3" element={<V3 />} />
     <Route path="/one" element={<One />} />
     <Route path="/one/contacto" element={<OneContact />} />
     <Route path="/blog" element={<BlogIndex />} />

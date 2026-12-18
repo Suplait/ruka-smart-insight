@@ -1,0 +1,1621 @@
+/*
+ * Ruka V3 landing · section «tareas».
+ * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
+ *
+ * Two layouts from one HTML:
+ *  - below 1024px: six stacked blocks, every one open, each with its scene;
+ *  - from 1024px: a typographic list on the left, one large scene on the right. With motion allowed and
+ *    enough height the stage pins and the scroll walks the six tasks (see useTasksStage.ts).
+ * Inactive panels are hidden with `data-state` + CSS (never `hidden`), so the six are in the server HTML.
+ */
+
+.v3-tasks {
+  --v3-tasks-row: clamp(44px, 6.4svh, 60px); /* height of a row of the list */
+  --v3-tasks-step: 42svh; /* scroll each task gets while the stage is pinned */
+  --v3-tasks-body: 330px; /* room reserved under the list for the open panel */
+  --v3-tasks-t-in: 900ms;
+  --v3-tasks-t-out: 280ms;
+  --v3-tasks-t-fade: 520ms;
+  --v3-tasks-stagger: 110ms;
+  --v3-tasks-float: 11s;
+  overflow-x: clip; /* tilted sheets never widen the page */
+}
+
+.v3-tasks__head {
+  display: grid;
+  gap: var(--v3-s-4);
+  padding-bottom: var(--v3-s-8);
+}
+
+.v3-tasks__title {
+  max-width: 20ch;
+}
+
+/* ------------------------------------------------------------------ Panels: text (phones first) */
+
+.v3-tasks__pin {
+  position: relative;
+}
+
+.v3-tasks__light,
+.v3-tasks__rail,
+.v3-tasks__tabs {
+  display: none;
+}
+
+.v3-tasks__list {
+  display: grid;
+  gap: var(--v3-s-9);
+}
+
+/* The body dissolves into the grid of the block, so the scene can sit between the promise and the steps. */
+.v3-tasks__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--v3-s-3);
+  align-items: baseline;
+}
+
+.v3-tasks__body {
+  display: contents;
+}
+
+.v3-tasks__num,
+.v3-tasks__agent,
+.v3-tasks__promise,
+.v3-tasks__limit,
+.v3-tasks__links,
+.v3-tasks__steps,
+.v3-tasks__label {
+  margin: 0;
+}
+
+.v3-tasks__num {
+  grid-area: 1 / 1;
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-micro);
+  font-weight: 500;
+}
+
+.v3-tasks__agent {
+  grid-area: 1 / 2;
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+}
+
+.v3-tasks__label {
+  grid-area: 2 / 1 / auto / -1;
+  margin-top: var(--v3-s-3);
+  color: var(--v3-fg);
+  font-size: clamp(26px, 7vw, 34px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+
+.v3-tasks__promise {
+  grid-area: 3 / 1 / auto / -1;
+  max-width: 36ch;
+  margin-top: var(--v3-s-3);
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-lead);
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.v3-tasks__scene {
+  grid-area: 4 / 1 / auto / -1;
+}
+
+.v3-tasks__steps {
+  grid-area: 5 / 1 / auto / -1;
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-tasks__steps > li {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 11px;
+  border-top: 1px solid var(--v3-line);
+  color: var(--v3-fg-soft);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.v3-tasks__steps > li:last-child {
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.v3-tasks__actor {
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+}
+
+/* The step that is the visitor's own reads brighter: it is the decision. */
+.v3-tasks__steps > li[data-actor="you"] {
+  color: var(--v3-fg);
+}
+
+.v3-tasks__steps > li[data-actor="you"] > .v3-tasks__actor {
+  color: var(--v3-fg);
+}
+
+.v3-tasks__limit {
+  grid-area: 6 / 1 / auto / -1;
+  max-width: 48ch;
+  margin-top: var(--v3-s-4);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.v3-tasks__links {
+  grid-area: 7 / 1 / auto / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-2) var(--v3-s-5);
+  margin-top: var(--v3-s-4);
+}
+
+.v3-tasks__start {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v3-s-2);
+  min-height: 44px;
+  color: var(--v3-fg);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.v3-tasks__start > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--v3-brand-soft);
+  transition: transform var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-tasks__start:active {
+  color: var(--v3-brand-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-tasks__start:hover > svg {
+    transform: translateX(3px);
+  }
+}
+
+.v3-tasks__more {
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-small);
+}
+
+/* ------------------------------------------------------------------ Scene: canvas and camera */
+
+.v3-tasks__scene {
+  /* The unit of the scene: the canvas is 31u wide on phones, so the replica keeps a readable size. */
+  --v3-tasks-u: min(calc((100vw - 2 * var(--v3-gutter)) / 31), 14px);
+  --v3-tasks-cw: 31;
+  --v3-tasks-ch: 36;
+  position: relative;
+  height: calc(var(--v3-tasks-ch) * 1em + 3.4em);
+  margin-top: var(--v3-s-6);
+  margin-bottom: var(--v3-s-5);
+  font-size: var(--v3-tasks-u);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The light of each block on phones: a pool behind its sheets. */
+.v3-tasks__scene::before {
+  content: "";
+  position: absolute;
+  inset: -8% -30% 0;
+  background: radial-gradient(closest-side, rgb(110 138 255 / 0.26), rgb(78 104 235 / 0.08) 55%, transparent);
+}
+
+.v3-tasks-scene {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--v3-tasks-cw) * 1em);
+  height: calc(var(--v3-tasks-ch) * 1em);
+  margin-left: calc(var(--v3-tasks-cw) * -0.5em);
+  perspective: 110em;
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 1em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.v3-tasks-scene *,
+.v3-tasks-scene *::before,
+.v3-tasks-scene *::after {
+  box-sizing: border-box;
+  max-width: none; /* index.css caps every element at 100% on phones, which would crush the 3D layers */
+}
+
+.v3-tasks-scene__cam,
+.v3-tasks-scene__float {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.v3-tasks-scene__cam {
+  --rx: 5deg;
+  --ry: -9deg;
+  --rz: 0.6deg;
+  transform: rotateX(calc(var(--rx) + var(--v3-tasks-tilt-x, 0deg))) rotateY(calc(var(--ry) + var(--v3-tasks-tilt-y, 0deg))) rotateZ(var(--rz));
+}
+
+.v3-tasks-scene__note {
+  position: absolute;
+  top: calc(100% + 1.6em);
+  right: 0;
+  margin: 0;
+  color: var(--v3-fg-muted);
+  font-family: var(--v3-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------ Scene: the sheet of paper */
+
+.v3-tasks-sheet {
+  position: absolute;
+  top: calc(var(--y) * 1em);
+  left: calc(var(--x) * 1em);
+  width: calc(var(--w) * 1em);
+  transform: translate3d(0, 0, calc(var(--z, 0) * 1em));
+  transform-style: preserve-3d;
+  transition:
+    transform var(--v3-tasks-t-in) var(--v3-ease-out) calc(var(--d, 0) * var(--v3-tasks-stagger) + 80ms),
+    opacity var(--v3-tasks-t-fade) var(--v3-ease-out) calc(var(--d, 0) * var(--v3-tasks-stagger) + 80ms);
+}
+
+/* Thickness: the right and lower edges of the sheet, folded back. */
+.v3-tasks-sheet::before,
+.v3-tasks-sheet::after {
+  content: "";
+  position: absolute;
+}
+
+.v3-tasks-sheet::before {
+  top: 0.6em;
+  bottom: 0.6em;
+  left: 100%;
+  width: 0.5em;
+  background: linear-gradient(180deg, #f5f7ff, #c3cdee 60%, #9aa7d6);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.v3-tasks-sheet::after {
+  top: 100%;
+  right: 0.6em;
+  left: 0.6em;
+  height: 0.5em;
+  background: linear-gradient(90deg, #7a87b8, #a9b5de);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+}
+
+.v3-tasks-sheet__paper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.85em;
+  background: linear-gradient(172deg, #ffffff 0%, #fcfdff 42%, #f0f3fc 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 1.6em 4em rgb(3 5 12 / 0.55),
+    0 0 7em rgb(110 138 255 / 0.26);
+}
+
+/* Reflection: the sheet continues, faint, under the line where it would touch the floor. */
+.v3-tasks-sheet__mirror {
+  position: absolute;
+  top: calc(100% + 1.2em);
+  right: 0;
+  left: 0;
+  height: 9em;
+  border-radius: 0.85em;
+  background: linear-gradient(to bottom, rgb(214 224 255 / 0.2), rgb(150 172 255 / 0.05) 45%, transparent 88%);
+  filter: blur(0.25em);
+}
+
+/* A sheet that has not arrived yet waits behind the scene; so does one whose task is not on stage. */
+.v3-tasks__scene[data-seen="false"] .v3-tasks-sheet {
+  opacity: 0;
+  transform: translate3d(0, 3em, calc(var(--z, 0) * 1em - 14em));
+}
+
+/* Figures and marks settle a moment after their sheet. */
+.v3-tasks-settle {
+  transition:
+    opacity var(--v3-tasks-t-fade) var(--v3-ease-out) calc(var(--d, 0) * var(--v3-tasks-stagger) + var(--r, 0) * 70ms + 460ms),
+    transform var(--v3-tasks-t-in) var(--v3-ease-out) calc(var(--d, 0) * var(--v3-tasks-stagger) + var(--r, 0) * 70ms + 460ms);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-tasks-settle {
+  opacity: 0;
+  transform: translateY(0.7em);
+}
+
+/* ------------------------------------------------------------------ Scene: atoms of the app */
+
+.v3-tasks-pad {
+  padding: 1.5em 1.7em;
+}
+
+.v3-tasks-pad--rule {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.v3-tasks-pad--top-rule {
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-tasks-scene p,
+.v3-tasks-scene dl,
+.v3-tasks-scene dd {
+  margin: 0;
+}
+
+.v3-tasks-scene b,
+.v3-tasks-scene strong {
+  color: var(--app-strong);
+  font-weight: 600;
+}
+
+.v3-tasks-scene small {
+  color: var(--app-faint);
+  font-size: 0.88em;
+}
+
+.v3-tasks-scene svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.v3-tasks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  min-width: 0;
+}
+
+.v3-tasks-k {
+  color: var(--app-faint);
+  font-size: 0.9em;
+}
+
+.v3-tasks-title {
+  color: var(--app-strong);
+  font-size: 1.45em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.v3-tasks-title--lg {
+  margin-top: 0.3em;
+  font-size: 1.7em;
+}
+
+.v3-tasks-sub {
+  margin-top: 0.3em;
+  color: var(--app-faint);
+  font-size: 0.94em;
+}
+
+.v3-tasks-scene .v3-tasks-link {
+  color: var(--app-link);
+}
+
+.v3-tasks-figure {
+  font-size: 1.75em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+}
+
+.v3-tasks-figure--lg {
+  font-size: 2.3em;
+}
+
+.v3-tasks-clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-tasks-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.22em 0.72em;
+  border-radius: 99em;
+  background: var(--app-alt);
+  color: var(--app-secondary);
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.v3-tasks-chip > i {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.v3-tasks-chip--warn {
+  background: var(--app-warn-bg);
+  color: var(--app-warn-fg);
+}
+
+.v3-tasks-chip--danger {
+  background: var(--app-danger-bg);
+  color: var(--app-danger-fg);
+}
+
+.v3-tasks-chip--ok {
+  background: var(--app-ok-bg);
+  color: var(--app-ok-fg);
+}
+
+.v3-tasks-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin-top: 0.9em;
+}
+
+.v3-tasks-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 2.9em;
+  padding: 0 1.2em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.6em;
+  background: var(--app-surface);
+  color: var(--app-strong);
+  font-size: 0.92em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-tasks-btn--primary {
+  border-color: transparent;
+  background: var(--app-primary);
+  box-shadow: var(--app-shadow-cta);
+  color: var(--app-on-primary);
+}
+
+.v3-tasks-check {
+  display: grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border: 1px solid var(--app-border-control);
+  border-radius: 0.22em;
+  background: var(--app-surface);
+  color: var(--app-on-primary);
+}
+
+.v3-tasks-check.is-checked {
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+}
+
+.v3-tasks-check > svg {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+/* Tables: rows of a grid, one template per table. */
+.v3-tasks-table {
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-tasks-tr {
+  display: grid;
+  align-items: center;
+  column-gap: 1em;
+  min-height: 3.9em;
+  padding: 0 1.7em;
+  border-top: 1px solid var(--app-border-subtle);
+}
+
+.v3-tasks-tr > * {
+  min-width: 0;
+}
+
+.v3-tasks-tr--head {
+  min-height: 2.8em;
+  border-top: 0;
+  background: var(--app-inset);
+}
+
+.v3-tasks-tr--head > span {
+  color: var(--app-strong);
+  font-size: 0.9em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-tasks-tr .is-num {
+  text-align: right;
+}
+
+.v3-tasks-tr .is-strong {
+  color: var(--app-strong);
+  font-weight: 600;
+}
+
+.v3-tasks-tr .v3-tasks-link.is-strong {
+  color: var(--app-link);
+}
+
+.v3-tasks-tr .v3-tasks-stack > b,
+.v3-tasks-tr .v3-tasks-stack > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-tasks-table--purchases .v3-tasks-tr {
+  grid-template-columns: 4.4em minmax(0, 1fr) 6.2em;
+}
+
+.v3-tasks-table--purchases .v3-tasks-tr > :nth-child(5) {
+  display: none;
+}
+
+.v3-tasks-table--supplies .v3-tasks-tr {
+  grid-template-columns: minmax(0, 1fr) 3.2em 6.4em 6.6em;
+}
+
+.v3-tasks-table--payments {
+  border-top: 0;
+}
+
+.v3-tasks-table--payments .v3-tasks-tr {
+  grid-template-columns: 1.2em 3.8em minmax(0, 1fr) 5.8em;
+  min-height: 3.5em;
+}
+
+.v3-tasks-table--payments .v3-tasks-tr > :nth-child(6) {
+  display: none;
+}
+
+/* Invoice header */
+.v3-tasks-invoice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.3em 1.4em;
+  padding: 1.7em;
+}
+
+.v3-tasks-invoice__parties {
+  display: flex;
+  gap: 2.4em;
+  min-width: 0;
+}
+
+.v3-tasks-invoice__parties > * {
+  flex: 1 1 0;
+  white-space: nowrap;
+}
+
+.v3-tasks-invoice__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.22em;
+  line-height: 1.25;
+}
+
+.v3-tasks-sii {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  align-self: start;
+  width: 11.6em;
+  padding: 0.85em 0.5em;
+  border: 0.12em solid var(--app-sii-red);
+  background: #fff;
+  color: var(--app-sii-red);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.v3-tasks-scene .v3-tasks-sii > * {
+  color: inherit;
+}
+
+.v3-tasks-sii > span {
+  font-size: 0.86em;
+}
+
+.v3-tasks-sii > strong {
+  font-size: 0.94em;
+  font-weight: 700;
+}
+
+.v3-tasks-sii > b {
+  font-size: 1.28em;
+  font-weight: 700;
+}
+
+.v3-tasks-invoice__meta,
+.v3-tasks-invoice__total {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1.5em;
+}
+
+.v3-tasks-invoice__total {
+  justify-content: flex-end;
+  gap: 0.8em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-tasks-chip > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* Product line of an invoice, with the master supply it is linked to */
+.v3-tasks-source {
+  padding: 0.9em 1.5em 0;
+  color: var(--app-faint);
+  font-size: 0.86em;
+}
+
+.v3-tasks-line {
+  display: grid;
+  gap: 0.9em;
+  padding: 0.7em 1.5em 1.2em;
+}
+
+.v3-tasks-line__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.v3-tasks-line__head > b {
+  font-size: 1.1em;
+}
+
+.v3-tasks-line__head > span {
+  white-space: nowrap;
+}
+
+.v3-tasks-amount {
+  font-size: 1.15em;
+}
+
+.v3-tasks-line__grid {
+  display: flex;
+  gap: 3em;
+}
+
+.v3-tasks-line__grid u {
+  text-decoration-color: var(--app-border-strong);
+  text-underline-offset: 0.2em;
+}
+
+.v3-tasks-line__foot {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  padding: 0.85em 1.5em;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-inset);
+}
+
+.v3-tasks-line__foot > .v3-tasks-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(78 104 235 / 0.4);
+  text-underline-offset: 0.22em;
+}
+
+/* Price control */
+.v3-tasks-hold {
+  display: flex;
+  gap: 0.9em;
+  padding: 1.2em 1.7em;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-inset);
+}
+
+.v3-tasks-hold > svg {
+  margin-top: 0.1em;
+  color: var(--app-secondary);
+}
+
+.v3-tasks-card {
+  margin-top: 1.4em;
+  padding: 1.3em 1.4em 1.4em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.8em;
+  background: var(--app-surface);
+}
+
+.v3-tasks-card__title {
+  color: var(--app-strong);
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.v3-tasks-trend {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin-top: 0.9em;
+  padding-block: 0.9em;
+  border-block: 1px solid var(--app-border);
+}
+
+.v3-tasks-trend > svg {
+  color: var(--app-primary);
+}
+
+.v3-tasks-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4em;
+  margin-top: 1.1em;
+}
+
+/* The agent's finding, lifted off the sheet */
+.v3-tasks-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  height: 2.5em;
+  padding: 0 1.1em 0 0.9em;
+  border-radius: 99em;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgb(203 21 117 / 0.3),
+    0 0 0 0.36em rgb(203 21 117 / 0.08),
+    0 0.9em 2.4em rgb(7 10 19 / 0.34);
+  color: var(--app-danger);
+  font-size: 1.06em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-tasks-tag > i {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.v3-tasks-sheet--prices-tag {
+  width: auto;
+}
+
+.v3-tasks-sheet--prices-tag::before,
+.v3-tasks-sheet--prices-tag::after {
+  content: none;
+}
+
+/* Reception */
+.v3-tasks-options {
+  display: grid;
+  gap: 0.9em;
+  margin-bottom: 1.4em;
+}
+
+.v3-tasks-option {
+  display: flex;
+  gap: 0.8em;
+  padding: 1em 1.1em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.7em;
+  background: var(--app-surface);
+}
+
+.v3-tasks-option > i {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  margin-top: 0.15em;
+  border: 1px solid var(--app-border-control);
+  border-radius: 50%;
+}
+
+.v3-tasks-option.is-selected {
+  border-color: var(--app-primary);
+  background: var(--app-primary-subtle-bg);
+}
+
+.v3-tasks-option.is-selected > i {
+  border: 0.32em solid var(--app-primary);
+  background: #fff;
+}
+
+.v3-tasks-received {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.2em;
+  margin-top: 1em;
+}
+
+.v3-tasks-stepper {
+  display: grid;
+  grid-template-columns: 2.8em 6.4em 2.8em;
+  gap: 0.3em;
+  margin-top: 0.3em;
+}
+
+.v3-tasks-stepper > * {
+  display: grid;
+  place-items: center;
+  height: 2.8em;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 0.5em;
+  background: var(--app-surface);
+  font-style: normal;
+}
+
+.v3-tasks-stepper > b {
+  border-color: var(--app-border-control);
+  font-size: 1.05em;
+}
+
+.v3-tasks-missing {
+  margin-top: 0.3em;
+  color: var(--app-danger);
+  font-weight: 500;
+}
+
+.v3-tasks-foot {
+  display: grid;
+  gap: 0.9em;
+  padding: 1.2em 1.7em 1.4em;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-secondary);
+  font-size: 0.94em;
+}
+
+.v3-tasks-side {
+  padding: 1.2em 1.3em 1.3em;
+}
+
+.v3-tasks-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+
+.v3-tasks-side__head > b {
+  font-size: 1.2em;
+}
+
+.v3-tasks-dl {
+  display: grid;
+  margin-top: 0.9em;
+}
+
+.v3-tasks-dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 0.55em;
+  border-top: 1px solid var(--app-border-subtle);
+}
+
+.v3-tasks-dl dt {
+  color: var(--app-faint);
+}
+
+.v3-tasks-dl dd {
+  color: var(--app-strong);
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+/* Costing */
+.v3-tasks-live {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.v3-tasks-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.3em 1.2em;
+  margin-top: 1.3em;
+  padding-top: 1.3em;
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-tasks-seg {
+  display: inline-flex;
+  padding: 0.22em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.6em;
+  background: var(--app-inset);
+  font-size: 0.9em;
+}
+
+.v3-tasks-seg > * {
+  padding: 0.3em 0.9em;
+  border-radius: 0.42em;
+  color: var(--app-secondary);
+}
+
+.v3-tasks-seg > b {
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow-xs);
+}
+
+.v3-tasks-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8em;
+  height: 9em;
+  margin-top: 1.3em;
+}
+
+.v3-tasks-chart__axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--app-faint);
+  font-size: 0.82em;
+  line-height: 1;
+  text-align: right;
+}
+
+.v3-tasks-chart__grid {
+  stroke: var(--app-border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.v3-tasks-chart__line {
+  stroke: var(--app-ok);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--v3-tasks-t-in) var(--v3-ease-io) calc(var(--d, 0) * var(--v3-tasks-stagger) + 500ms);
+}
+
+.v3-tasks-chart__line--up {
+  stroke: var(--app-danger);
+  transition-delay: calc(var(--d, 0) * var(--v3-tasks-stagger) + 1100ms);
+  transition-duration: var(--v3-tasks-t-fade);
+}
+
+.v3-tasks-chart__line--late {
+  transition-delay: calc(var(--d, 0) * var(--v3-tasks-stagger) + 1400ms);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-tasks-chart__line {
+  stroke-dashoffset: 1;
+}
+
+.v3-tasks-chart__plot {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.v3-tasks-chart__plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v3-tasks-chart__plot > i {
+  position: absolute;
+  width: 0.56em;
+  height: 0.56em;
+  margin: -0.28em;
+  border-radius: 50%;
+  background: var(--app-ok);
+}
+
+.v3-tasks-chart__plot > i.is-up {
+  background: var(--app-danger);
+}
+
+/* Payments */
+.v3-tasks-fab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8em 1em;
+  padding: 1em 1.1em;
+}
+
+.v3-tasks-fab__count {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 0.5em;
+  background: var(--app-primary-subtle-bg);
+}
+
+.v3-tasks-scene .v3-tasks-fab__count {
+  color: var(--app-primary-subtle-fg);
+}
+
+.v3-tasks-fab__copy {
+  flex: 1;
+}
+
+.v3-tasks-fab__total {
+  align-items: flex-end;
+}
+
+.v3-tasks-fab__total > b {
+  font-size: 1.2em;
+}
+
+.v3-tasks-fab > .v3-tasks-btn {
+  flex: 1 0 100%;
+}
+
+.v3-tasks-fab > svg {
+  color: var(--app-secondary);
+}
+
+.v3-tasks-step {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-bottom: 1.2em;
+}
+
+.v3-tasks-step > i {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.42em;
+  color: var(--app-secondary);
+  font-size: 0.9em;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.v3-tasks-step > b {
+  font-size: 1.25em;
+}
+
+/* ------------------------------------------------------------------ Scene: where each sheet floats (phones) */
+
+.v3-tasks-sheet--purchases-list { --x: 0; --y: 0; --w: 29; }
+.v3-tasks-sheet--purchases-invoice { --x: 3; --y: 19.5; --w: 28; --z: 5; }
+
+.v3-tasks-sheet--supplies-a { --x: 0; --y: 0; --w: 27; }
+.v3-tasks-sheet--supplies-b { --x: 4; --y: 11.5; --w: 27; --z: 3; }
+.v3-tasks-sheet--supplies-master { --x: 0; --y: 24; --w: 31; --z: 7; }
+
+.v3-tasks-sheet--prices-case { --x: 0; --y: 0; --w: 30; }
+.v3-tasks-sheet--prices-tag { --x: 13.5; --y: 28.6; --z: 6; }
+
+.v3-tasks-sheet--reception-form { --x: 0; --y: 0; --w: 29.5; }
+.v3-tasks-sheet--reception-card { --x: 13; --y: 32.5; --w: 18; --z: 7; }
+
+.v3-tasks-sheet--recipes-live { --x: 0; --y: 0; --w: 29.5; }
+.v3-tasks-sheet--recipes-chart { --x: 3; --y: 18.5; --w: 28; --z: 6; }
+
+.v3-tasks-sheet--payments-list { --x: 0; --y: 0; --w: 29.5; }
+.v3-tasks-sheet--payments-bar { --x: 1.5; --y: 13.4; --w: 29.5; --z: 4; }
+.v3-tasks-sheet--payments-review { --x: 6; --y: 23.5; --w: 25; --z: 8; }
+
+/* The height of the block follows the canvas of its scene. */
+.v3-tasks__item:nth-child(3) > .v3-tasks__scene { --v3-tasks-ch: 33; }
+.v3-tasks__item:nth-child(4) > .v3-tasks__scene { --v3-tasks-ch: 34.5; }
+.v3-tasks__item:nth-child(5) > .v3-tasks__scene { --v3-tasks-ch: 30.5; }
+.v3-tasks__item:nth-child(6) > .v3-tasks__scene { --v3-tasks-ch: 43; }
+.v3-tasks__item:nth-child(7) > .v3-tasks__scene { --v3-tasks-ch: 35.5; }
+.v3-tasks__item:nth-child(8) > .v3-tasks__scene { --v3-tasks-ch: 44; }
+
+@media (max-width: 1023.98px) {
+  .v3-tasks-wide {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ Wide screens: list and one stage */
+
+@media (min-width: 1024px) {
+  .v3-tasks__head {
+    padding-bottom: var(--v3-s-7);
+  }
+
+  /* The stage is the containing block of everything that is placed: tabs, rail, open panel and scene. */
+  .v3-tasks__stage {
+    --v3-tasks-top: clamp(16px, 4svh, 48px);
+    --v3-tasks-list: calc((100% - 2 * var(--v3-gutter)) * 0.43);
+    position: relative;
+    padding-top: var(--v3-tasks-top);
+  }
+
+  /* One light for the room: a beam from above that pools on the floor under the sheets. */
+  .v3-tasks__light {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    background:
+      radial-gradient(36% 14% at 71% 90%, rgb(130 154 255 / 0.4), rgb(78 104 235 / 0.1) 60%, transparent),
+      conic-gradient(from 167deg at 73% -22%, transparent 0deg, rgb(78 104 235 / 0.14) 5deg, rgb(160 180 255 / 0.32) 13deg, rgb(78 104 235 / 0.14) 21deg, transparent 26deg);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 70%, transparent 100%);
+    filter: blur(16px);
+  }
+
+  .v3-tasks__list {
+    display: block;
+    width: 43%;
+    padding-bottom: calc(var(--v3-s-6) + var(--v3-tasks-body));
+  }
+
+  /* The six rows never move: the open panel lives under the list, in a place of its own. */
+  .v3-tasks__item {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 0;
+    height: var(--v3-tasks-row);
+    padding-left: var(--v3-s-5);
+    align-items: center;
+  }
+
+  .v3-tasks__num {
+    grid-area: auto;
+    transition: color var(--v3-t-enter) var(--v3-ease-out);
+  }
+
+  .v3-tasks__label {
+    grid-area: auto;
+    margin-top: 0;
+    color: var(--v3-fg-muted);
+    font-size: clamp(19px, 1.95vw, 28px);
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    white-space: nowrap;
+    text-wrap: nowrap;
+    transition: color var(--v3-t-enter) var(--v3-ease-out);
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__label {
+    color: var(--v3-fg);
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__num {
+    color: var(--v3-brand-soft);
+  }
+
+  .v3-tasks__body {
+    position: absolute;
+    top: calc(var(--v3-tasks-top) + 6 * var(--v3-tasks-row) + var(--v3-s-6));
+    left: calc(var(--v3-gutter) + var(--v3-s-5) + 40px);
+    display: block;
+    width: calc(var(--v3-tasks-list) - var(--v3-s-5) - 40px);
+    animation: v3-tasks-body-in var(--v3-t-reveal) var(--v3-ease-out) both;
+  }
+
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__body {
+    display: none;
+  }
+
+  .v3-tasks__promise {
+    max-width: 30ch;
+    margin-top: var(--v3-s-2);
+    color: var(--v3-fg);
+    font-size: 19px;
+    line-height: 1.36;
+  }
+
+  .v3-tasks__steps {
+    margin-top: var(--v3-s-4);
+  }
+
+  .v3-tasks__steps > li {
+    padding-block: 7px;
+    font-size: 14px;
+  }
+
+  .v3-tasks__limit {
+    margin-top: var(--v3-s-3);
+    font-size: var(--v3-fs-micro);
+  }
+
+  .v3-tasks__links {
+    margin-top: var(--v3-s-2);
+  }
+
+  /* Tabs: one transparent button over each row. The label is the <h3> under it, outside the button. */
+  .v3-tasks__tabs {
+    position: absolute;
+    top: var(--v3-tasks-top);
+    left: var(--v3-gutter);
+    z-index: 2;
+    display: grid;
+    width: var(--v3-tasks-list);
+    grid-auto-rows: var(--v3-tasks-row);
+  }
+
+  .v3-tasks__tab {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0 var(--v3-r-sm) var(--v3-r-sm) 0;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color var(--v3-t-state) var(--v3-ease-out);
+  }
+
+  .v3-tasks__tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .v3-tasks__tab:active {
+    background: rgb(173 186 255 / 0.08);
+  }
+
+  .v3-tasks__rail {
+    position: absolute;
+    top: var(--v3-tasks-top);
+    left: var(--v3-gutter);
+    display: block;
+    width: 1px;
+    height: calc(6 * var(--v3-tasks-row));
+    background: var(--v3-line-strong);
+  }
+
+  /* The marker travels to the row on stage and fills as the scroll crosses that task. */
+  .v3-tasks__rail > i {
+    position: absolute;
+    top: 0;
+    left: -0.5px;
+    width: 2px;
+    height: var(--v3-tasks-row);
+    background: rgb(169 184 255 / 0.3);
+    transform: translateY(calc(var(--v3-tasks-active, 0) * var(--v3-tasks-row)));
+    transition: transform var(--v3-t-move) var(--v3-ease-out);
+  }
+
+  .v3-tasks__rail > i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--v3-brand-soft);
+    transform: scaleY(var(--v3-tasks-p, 1));
+    transform-origin: center top;
+  }
+
+  /* The scene: one canvas of 50 × 50 units, on the right of the stage. */
+  .v3-tasks__scene {
+    --v3-tasks-u: min(calc((min(var(--v3-max), 100vw) - 2 * var(--v3-gutter)) * 0.55 / 50), calc((100svh - var(--v3-header-h) - 56px) / 50));
+    --v3-tasks-cw: 50;
+    --v3-tasks-ch: 50 !important;
+    position: absolute;
+    top: 0;
+    right: var(--v3-gutter);
+    bottom: 0;
+    width: calc((100% - 2 * var(--v3-gutter)) * 0.55);
+    height: auto;
+    margin: 0;
+    transition: visibility 0s;
+  }
+
+  .v3-tasks__scene::before {
+    content: none;
+  }
+
+  .v3-tasks-scene {
+    top: 50%;
+    margin-top: -25em;
+  }
+
+  .v3-tasks-scene__cam {
+    --rx: 7deg;
+    --ry: -17deg;
+    --rz: 1.2deg;
+  }
+
+  .v3-tasks-scene__note {
+    top: auto;
+    right: 1em;
+    bottom: 1.5em;
+  }
+
+  .v3-tasks-sheet__mirror {
+    height: 14em;
+  }
+
+  /* The scene of a task that is not on stage leaves backwards, fast; the next one comes forward in layers. */
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene {
+    visibility: hidden;
+    transition: visibility 0s var(--v3-tasks-t-out);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-tasks-sheet {
+    opacity: 0;
+    transform: translate3d(0, 3em, calc(var(--z, 0) * 1em - 14em));
+    transition:
+      transform var(--v3-tasks-t-out) var(--v3-ease-io),
+      opacity var(--v3-tasks-t-out) linear;
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-tasks-settle {
+    opacity: 0;
+    transform: translateY(0.7em);
+    transition: none;
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-tasks-chart__line {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  /* Tables and cards recover the columns the phone drops. */
+  .v3-tasks-table--purchases .v3-tasks-tr {
+    grid-template-columns: 5.2em minmax(0, 1fr) 6em 5.6em 6.4em;
+    column-gap: 0.8em;
+  }
+
+  .v3-tasks-invoice__parties {
+    gap: 1.8em;
+  }
+
+  .v3-tasks-invoice__parties > * {
+    flex: 0 0 auto;
+  }
+
+  .v3-tasks-table--purchases .v3-tasks-tr > :nth-child(5) {
+    display: block;
+  }
+
+  .v3-tasks-table--supplies .v3-tasks-tr {
+    grid-template-columns: minmax(0, 1fr) 8em 4em 7em 7.4em;
+  }
+
+  .v3-tasks-table--payments .v3-tasks-tr {
+    grid-template-columns: 1.2em 4em minmax(0, 1fr) 6.4em 6.2em 6.4em;
+    min-height: 3.7em;
+  }
+
+  .v3-tasks-table--payments .v3-tasks-tr > :nth-child(6) {
+    display: block;
+  }
+
+  .v3-tasks-options {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .v3-tasks-foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .v3-tasks-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .v3-tasks-metrics > * + * {
+    padding-left: 1.1em;
+    border-left: 1px solid var(--app-border);
+  }
+
+  .v3-tasks-metrics > * {
+    padding-right: 0.6em;
+  }
+
+  .v3-tasks-chart {
+    height: 11em;
+  }
+
+  .v3-tasks-fab {
+    flex-wrap: nowrap;
+    padding: 1em 1.3em;
+  }
+
+  .v3-tasks-fab > .v3-tasks-btn {
+    flex: none;
+  }
+
+  .v3-tasks-sheet--purchases-list { --x: 0; --y: 5; --w: 42; }
+  .v3-tasks-sheet--purchases-invoice { --x: 8; --y: 26.5; --w: 42; --z: 7; }
+
+  .v3-tasks-sheet--supplies-a { --x: 0; --y: 4.5; --w: 34; }
+  .v3-tasks-sheet--supplies-b { --x: 13; --y: 16.5; --w: 34; --z: 4; }
+  .v3-tasks-sheet--supplies-master { --x: 3; --y: 30.5; --w: 44; --z: 9; }
+
+  .v3-tasks-sheet--prices-case { --x: 3; --y: 8; --w: 40; }
+  .v3-tasks-sheet--prices-tag { --x: 32.5; --y: 31.4; --z: 9; }
+
+  .v3-tasks-sheet--reception-form { --x: 0; --y: 3; --w: 42; }
+  .v3-tasks-sheet--reception-card { --x: 29; --y: 33.5; --w: 19; --z: 9; }
+
+  .v3-tasks-sheet--recipes-live { --x: 0; --y: 5; --w: 48; }
+  .v3-tasks-sheet--recipes-chart { --x: 9; --y: 22.5; --w: 39; --z: 7; }
+
+  .v3-tasks-sheet--payments-list { --x: 0; --y: 4; --w: 44; }
+  .v3-tasks-sheet--payments-bar { --x: 4; --y: 19.2; --w: 44; --z: 5; }
+  .v3-tasks-sheet--payments-review { --x: 23; --y: 27.5; --w: 25; --z: 10; }
+}
+
+/* Short screens: tighter type so the open panel still fits under the list. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .v3-tasks {
+    --v3-tasks-body: 292px;
+  }
+
+  .v3-tasks__promise {
+    font-size: 17px;
+  }
+
+  .v3-tasks__steps {
+    margin-top: var(--v3-s-3);
+  }
+
+  .v3-tasks__steps > li {
+    padding-block: 5px;
+  }
+}
+
+/* The stage pins and the scroll walks the tasks. Same condition as PINNED in useTasksStage.ts. */
+@media (min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .v3-tasks__track {
+    height: calc(100svh - var(--v3-header-h) + 6 * var(--v3-tasks-step));
+  }
+
+  .v3-tasks__pin {
+    position: sticky;
+    top: var(--v3-header-h);
+    height: calc(100svh - var(--v3-header-h));
+  }
+
+  .v3-tasks__stage {
+    height: 100%;
+  }
+}
+
+/* ------------------------------------------------------------------ Idle motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-tasks-scene__float {
+    animation: v3-tasks-float var(--v3-tasks-float) ease-in-out infinite;
+  }
+
+  .v3-tasks[data-inview="false"] .v3-tasks-scene__float,
+  .v3-tasks__item[data-state="inactive"] .v3-tasks-scene__float {
+    animation-play-state: paused;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .v3-tasks__item[data-state="inactive"] .v3-tasks-scene__float {
+    animation-play-state: running;
+  }
+}
+
+@keyframes v3-tasks-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -0.7em, 0);
+  }
+}
+
+@keyframes v3-tasks-body-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-tasks__body {
+    animation: none;
+  }
+
+  .v3-tasks-sheet,
+  .v3-tasks-settle,
+  .v3-tasks-chart__line {
+    transition: none;
+  }
+}
+
+/* «Más allá de compras»: four plain columns under the stage. Type and a hairline, no cards. */
+.v3-tasks__beyond {
+  padding-top: var(--v3-s-9);
+}
+
+.v3-tasks__beyond-title {
+  max-width: 22ch;
+  color: var(--v3-fg);
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.v3-tasks__beyond-list {
+  display: grid;
+  gap: var(--v3-s-6);
+  margin-top: var(--v3-s-7);
+}
+
+.v3-tasks__beyond-list > div {
+  padding-top: var(--v3-s-4);
+  border-top: 1px solid var(--v3-line-strong);
+}
+
+.v3-tasks__beyond-list dt {
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+}
+
+.v3-tasks__beyond-list dd {
+  max-width: 34ch;
+  margin-top: var(--v3-s-3);
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-body);
+  line-height: 1.55;
+}
+
+@media (min-width: 640px) {
+  .v3-tasks__beyond-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-tasks__beyond-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--v3-s-7);
+  }
+}

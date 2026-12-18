@@ -8,6 +8,7 @@ import ConciliacionAutomatica from "@/pages/ConciliacionAutomatica";
 import Hoteles from "@/pages/Hoteles";
 import Integraciones from "@/pages/Integraciones";
 import LandingV2 from "@/pages/LandingV2";
+import V3 from "@/pages/V3";
 import PanelControl from "@/pages/PanelControl";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import ProductoEjemplo from "@/pages/ProductoEjemplo";
@@ -167,6 +168,20 @@ for (const [routePath, metadata] of Object.entries(internalRoutes)) {
     </>
   );
 }
+
+// The new landing renders complete on the server while it is under review at /v3 (noindex comes from
+// InternalRouteSeo, which also drops any JSON-LD). To move it to the root: set this to "/", register V3 alone
+// (it will mount its own SEO) and remove "/v3" from internalRouteSeo.json. See docs/landing-v3-root-swap.md.
+const v3Path = "/v3";
+pages[v3Path] = () => (
+  <>
+    <InternalRouteSeo />
+    <V3 />
+  </>
+);
+
+/** Prerendered routes whose lazy chunk and stylesheets are linked in the head: route → key of the Vite manifest. */
+export const routeEntries: Record<string, string> = { [v3Path]: "src/pages/V3.tsx" };
 
 export const prerenderPaths = Object.keys(pages);
 export const blogSitemapEntries = [

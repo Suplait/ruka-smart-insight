@@ -18,5 +18,10 @@
     "title": "Conversemos por WhatsApp | Ruka.ai",
     "description": "Abre una conversación por WhatsApp con el equipo de Ruka.",
     "heading": "Abriendo WhatsApp"
+  },
+  "/v3": {
+    "title": "Agentes de IA para compras, costos y pagos | Ruka.ai",
+    "description": "Ruka trae tus facturas de compra desde el SII, controla precios y recepciones, costea y arma la nómina de pagos para tu banco. 7 días gratis. Sin tarjeta.",
+    "heading": "Ruka: agentes de IA para tus compras."
   }
 }

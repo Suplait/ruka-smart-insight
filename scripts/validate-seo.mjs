@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bodyText, normalizeText } from "./seo-body-text.mjs";
 import { validateProcessDossierPdf } from "./validate-process-dossier-pdf.mjs";
+import { routeAssets } from "./prerender-route-assets.mjs";
+import { checkLanding, checkLandingHead } from "./v3-landing-rules.mjs";
 import { supplierPageTitle } from "../src/utils/supplierMetadata.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -761,6 +763,32 @@ for (const routePath of Object.keys(internalRoutes)) {
   assert(!html.includes('type="application/ld+json"'), `${routePath}: no publicar schema comercial en una pantalla operativa`);
   for (const source of [routePath, `${routePath}/`]) {
     assert(vercel.rewrites.some((rule) => rule.source === source && rule.destination === `${routePath}/index.html`), `${source}: rewrite incorrecto`);
+  }
+}
+// The new landing (src/content/v3/seoContract.json). Its rules do not name the route: when it moves to the root,
+// `path` becomes "/" and `indexable` true in the contract, and the same assertions guard the home page.
+const landing = JSON.parse(await readFile(path.join(projectRoot, "src/content/v3/seoContract.json"), "utf8"));
+const landingHtml = await readFile(routeFile(landing.path), "utf8");
+for (const failure of checkLanding(landingHtml, landing)) assert(false, `${landing.path}: ${failure}`);
+assert(textContent(landingHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "") === landing.title, `${landing.path}: title distinto del contrato`);
+assert(getTagAttribute(landingHtml, "name", "description", "content") === landing.description, `${landing.path}: description distinta del contrato`);
+assert(landing.indexable || Object.hasOwn(internalRoutes, landing.path), `${landing.path}: una portada no indexable debe figurar en internalRouteSeo.json`);
+assert(!landing.indexable || !Object.hasOwn(internalRoutes, landing.path), `${landing.path}: una portada indexable no puede figurar en internalRouteSeo.json`);
+// Route styles and chunk linked in the head, and the manifest kept out of the published site.
+const manifest = await readFile(path.join(projectRoot, ".prerender-manifest.json"), "utf8").then(JSON.parse, () => undefined);
+assert(Boolean(manifest), "falta .prerender-manifest.json: compila con npm run build");
+assert(await access(path.join(projectRoot, "dist", ".vite")).then(() => false, () => true), "dist/.vite no debe publicarse");
+if (manifest) {
+  let assets = { styles: [], scripts: [] };
+  try {
+    assets = routeAssets(manifest, landing.entry);
+  } catch (error) {
+    assert(false, `${landing.path}: ${error.message}`);
+  }
+  assert(assets.styles.length > 0, `${landing.path}: la ruta no declara hoja de estilos propia`);
+  for (const failure of checkLandingHead(landingHtml, assets)) assert(false, `${landing.path}: ${failure}`);
+  for (const file of [...assets.styles, ...assets.scripts]) {
+    assert(await access(path.join(projectRoot, "dist", file)).then(() => true, () => false), `${landing.path}: el recurso enlazado no existe en dist: /${file}`);
   }
 }
 for (const source of ["/webinar", "/webinar/"]) {

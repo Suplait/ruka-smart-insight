@@ -48,6 +48,10 @@ await get("/sitemap.xml", 200, { "content-type": "application/xml; charset=utf-8
 await get("/robots.txt", 200, { "content-type": "text/plain; charset=utf-8" });
 await get("/llms-full.txt", 200, { "x-robots-tag": "noindex, follow" });
 await get("/one/contacto/", 200, { "x-robots-tag": "noindex, follow" });
+// Phase A of the new landing: served complete, never indexed. Phase B turns these into 301s to "/".
+for (const route of ["/v3", "/v3/"]) {
+  assert.match(await get(route, 200, { "x-robots-tag": "noindex, nofollow, noarchive" }), /<h1\b/);
+}
 await get("/works", 301, { location: "/one" });
 await get("/works/contacto", 301, { location: "/one/contacto" });
 await get("/precios?utm_source=test", 301, { location: "/?utm_source=test#precios" });

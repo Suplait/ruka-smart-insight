@@ -22,6 +22,9 @@ async function mount() {
       return;
     }
   }
+  // Lets route styles skip entrances the visitor already saw in the server HTML. Set here, not before the
+  // await above: earlier it would cut a running CSS entrance halfway.
+  if (rootElement.hasChildNodes()) document.documentElement.setAttribute('data-prerendered', '');
   const root = ReactDOM.createRoot(rootElement);
   React.startTransition(() => root.render(app));
 }
