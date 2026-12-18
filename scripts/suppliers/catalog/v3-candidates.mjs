@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { rutValid } from "../validate-directory.mjs";
+import { runSql } from "./psql.mjs";
 
 const allowed = new Set(["rut", "legalName", "activity", "commune"]);
 const corporateRut = /^(?:[5-9][0-9]{7}|[1-9][0-9]{8})-[0-9K]$/;
@@ -28,10 +29,15 @@ export function prepareV3Candidates(bytes, sha256) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [, , file, sha256] = process.argv;
-  if (!file || !/^[0-9a-f]{64}$/.test(sha256 ?? "")) {
+  const [, , file, sha256, option] = process.argv;
+  if (!file || !/^[0-9a-f]{64}$/.test(sha256 ?? "") || (option && option !== "--exclude-published")) {
     throw new Error("Pass the private V3 candidate export and its SHA-256");
   }
   const rows = prepareV3Candidates(await readFile(file), sha256);
-  process.stdout.write(`rut\n${rows.map(row => row.rut).join("\n")}\n`);
+  const published = option ? new Set(runSql(
+    `SELECT rut FROM directory.suppliers WHERE rut IN (${rows.map(({ rut }) => `'${rut}'`).join(", ")})`,
+  ).trim().split("\n")) : new Set();
+  const candidates = rows.filter(({ rut }) => !published.has(rut));
+  process.stdout.write(["rut", ...candidates.map(({ rut }) => rut), ""].join("\n"));
+  if (option) console.error(JSON.stringify({ candidates: candidates.length, existing: rows.length - candidates.length }));
 }

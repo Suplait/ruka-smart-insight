@@ -72,6 +72,19 @@ test -s "$cluster/rendered/proveedores/qa-expansion/index.html"
 test -s "$cluster/rendered/supplier-data/qa-expansion.json"
 stage approved
 stage approved
+node --input-type=module - "$cluster" <<'JS'
+import { readFileSync, writeFileSync } from "node:fs";
+const cluster = process.argv[2];
+const [published] = JSON.parse(readFileSync("config/supplier-profiles.json", "utf8"));
+writeFileSync(`${cluster}/v3.json`, JSON.stringify([
+  { rut: published.rut.replaceAll(".", ""), legalName: published.legalName },
+  { rut: "50000000-7", legalName: "Proveedor de prueba SpA" },
+]));
+JS
+v3_digest="$(sha256sum "$cluster/v3.json" | cut -d' ' -f1)"
+PGUSER=test_catalog_importer node scripts/suppliers/catalog/v3-candidates.mjs \
+  "$cluster/v3.json" "$v3_digest" --exclude-published > "$cluster/v3.csv"
+test "$(cat "$cluster/v3.csv")" = "$(printf 'rut\n50000000-7')"
 if stage altered > "$cluster/altered.log" 2>&1; then exit 1; fi
 rg -q 'Previously staged expansion differs' "$cluster/altered.log"
 if stage conflict > "$cluster/conflict.log" 2>&1; then exit 1; fi
@@ -94,8 +107,13 @@ const { supplierSitemapFiles } = await import(pathToFileURL(`${process.cwd()}/sc
 const profiles = JSON.parse(await readFile("config/supplier-profiles.json", "utf8"));
 const { entries } = JSON.parse(await readFile(`${process.env.EXPANSION_TEST_OUTPUT}/inventory.json`, "utf8"));
 const sitemap = supplierSitemapFiles([...profiles.map(row => ({ slug: row.slug, lastmod: row.reviewedAt })), ...entries]);
-globalThis.fetch = async (url) => {
+globalThis.fetch = async (url, options) => {
   const { origin, pathname } = new URL(url);
+  if (origin === "https://hooks.slack.com") {
+    const { appendFile } = await import("node:fs/promises");
+    await appendFile(`${process.env.EXPANSION_TEST_OUTPUT}/slack.log`, options.body + "\n");
+    return new Response("ok");
+  }
   if (origin !== "https://www.ruka.ai") throw new Error("Unexpected live request in fixture");
   if (pathname === "/robots.txt") {
     return new Response("Sitemap: https://www.ruka.ai/sitemap-proveedores.xml\n", { headers: { "Content-Type": "text/plain" } });
@@ -115,13 +133,24 @@ globalThis.fetch = async (url) => {
 JS
 activate_fixture() {
   EXPANSION_TEST_OUTPUT="$cluster/rendered" PGUSER=test_catalog_importer \
-    node --import "$cluster/fixture-fetch.mjs" scripts/suppliers/catalog/activate-expansion.mjs "$cluster/approved.json" "$render_digest"
+    SLACK_LANDING_FICHAS_WEBHOOK_URL=https://hooks.slack.com/services/T123/B123/synthetic \
+    NODE_OPTIONS="--import=$cluster/fixture-fetch.mjs" \
+    node scripts/suppliers/catalog/process-approved-expansion.mjs "$cluster/approved.json" "$render_digest"
 }
 if EXPANSION_TEST_MISSING_JSON=1 activate_fixture > "$cluster/web-failed.log" 2>&1; then exit 1; fi
 psql -XAt -v ON_ERROR_STOP=1 -c "SELECT NOT EXISTS (SELECT FROM directory.expansion_publications)" | rg '^t$'
-activate_fixture
-activate_fixture
+activate_fixture | rg '"activated":1'
+activate_fixture | rg '"activated":0'
+test "$(wc -l < "$cluster/rendered/slack.log")" -eq 2
+rg -q 'error en verificación pública y activación' "$cluster/rendered/slack.log"
+rg -q '1 fichas activadas tras verificar HTML, JSON y sitemap' "$cluster/rendered/slack.log"
 PGUSER=test_catalog_reader psql -XAt -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM directory.searchable_suppliers) = 1001 AND EXISTS (SELECT FROM directory.public_suppliers WHERE slug = 'qa-expansion')" | rg '^t$'
+psql -Xq -v ON_ERROR_STOP=1 -c "UPDATE directory.expansion_publications SET published_at = (date_trunc('week', now() AT TIME ZONE 'America/Santiago') - interval '3 days') AT TIME ZONE 'America/Santiago'"
+EXPANSION_TEST_OUTPUT="$cluster/rendered" PGUSER=test_catalog_importer \
+  SLACK_LANDING_FICHAS_WEBHOOK_URL=https://hooks.slack.com/services/T123/B123/synthetic \
+  NODE_OPTIONS="--import=$cluster/fixture-fetch.mjs" \
+  node scripts/suppliers/catalog/process-approved-expansion.mjs --weekly-summary
+rg -q '1 altas activas publicadas la semana anterior y 0 lotes en staging' "$cluster/rendered/slack.log"
 PGUSER=test_catalog_importer node scripts/suppliers/catalog/withdraw-expansion.mjs "$cluster/approved.json" "$render_digest"
 PGUSER=test_catalog_importer node scripts/suppliers/catalog/withdraw-expansion.mjs "$cluster/approved.json" "$render_digest"
 PGUSER=test_catalog_reader psql -XAt -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM directory.searchable_suppliers) = 1000 AND NOT EXISTS (SELECT FROM directory.public_suppliers WHERE slug = 'qa-expansion')" | rg '^t$'
