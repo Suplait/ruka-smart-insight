@@ -173,6 +173,22 @@ por lote la cobertura de URLs activas, estados HTTP, errores de rastreo e
 indexación en Search Console, latencia y fallas del buscador, CPU y
 créditos en Azure. Ante regresión, detener y conservar la evidencia.
 
+## Validar candidatos de Ruka V3
+
+La entrada de V3 es un arreglo JSON de hasta 500 candidatos. Cada fila
+contiene el RUT canónico y la razón social, con giro y comuna opcionales.
+El adaptador verifica la huella del archivo, el dígito verificador, el
+umbral de 50 millones, la unicidad del RUT y los campos permitidos.
+Para iniciar el cruce con el registro oficial, genere un CSV privado:
+
+```sh
+umask 077
+node scripts/suppliers/catalog/v3-candidates.mjs /ruta/privada/export.json "$SOURCE_SHA256" > /ruta/privada/candidatos-ruka.csv
+```
+
+Use el CSV en el flujo SII siguiente para obtener comuna, región y
+actividades verificadas antes de preparar el borrador editorial.
+
 ## Corte SII de noviembre de 2026
 
 Con un CSV privado de una columna `rut` y un directorio con los tres ZIP
