@@ -15,6 +15,10 @@ function lazyPage<Props extends object>(load: () => Promise<{ default: React.Com
   const preload = () => pending ??= load().then((module) => {
     Component = module.default;
     return module;
+  }, (error: unknown) => {
+    // Let a later attempt fetch again instead of keeping a failed early preload.
+    pending = undefined;
+    throw error;
   });
   const Lazy = React.lazy(preload);
 
@@ -200,6 +204,26 @@ function preloadPage(pathname: string) {
     : undefined;
 }
 
+/** Starts loading a page's code when the visitor points at, focuses or touches a link to it. */
+function PreloadOnIntent() {
+  useEffect(() => {
+    const onIntent = (event: Event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+      if (link.pathname === window.location.pathname) return;
+      preloadPage(link.pathname)?.catch(() => {
+        // A failed preload is retried by the navigation itself.
+      });
+    };
+    const options = { capture: true, passive: true };
+    for (const type of ['pointerover', 'focusin', 'touchstart'] as const) document.addEventListener(type, onIntent, options);
+    return () => {
+      for (const type of ['pointerover', 'focusin', 'touchstart'] as const) document.removeEventListener(type, onIntent, options);
+    };
+  }, []);
+  return null;
+}
+
 function PageRoutes() {
   const page = useRoutes(routes);
   const { pathname } = useLocation();
@@ -228,7 +252,10 @@ function App() {
 
   return (
     <ThemeProvider defaultTheme="light" storageKey="ruka-theme">
-      <BrowserRouter>
+      {/* Navigations run as transitions: the current page stays on screen until the next one has loaded,
+          so the loading fallback never replaces a page the visitor is looking at. */}
+      <BrowserRouter future={{ v7_startTransition: true }}>
+        <PreloadOnIntent />
         <ScrollToTopOnRouteChange />
         <LeadAttributionObserver />
         <InternalRouteSeo />

@@ -8,11 +8,14 @@ import { V3Clients } from "@/components/v3/sections/V3Clients";
 import { V3Close } from "@/components/v3/sections/V3Close";
 import { V3Faq } from "@/components/v3/sections/V3Faq";
 import { V3Hero } from "@/components/v3/sections/V3Hero";
+import { V3Integrations } from "@/components/v3/sections/V3Integrations";
 import { V3Plans } from "@/components/v3/sections/V3Plans";
+import { V3Platform } from "@/components/v3/sections/V3Platform";
 import { V3Security } from "@/components/v3/sections/V3Security";
 import { V3Steps } from "@/components/v3/sections/V3Steps";
 import { V3Tasks } from "@/components/v3/sections/V3Tasks";
 import { V3Backdrop } from "@/components/v3/ui/V3Backdrop";
+import { V3IndustryProvider } from "@/components/v3/ui/V3Industry";
 import { V3JourneyProvider } from "@/components/v3/ui/V3Journey";
 import { V3LogoSprite } from "@/components/v3/ui/V3Logo";
 import { useV3Reveal } from "@/components/v3/ui/v3Motion";
@@ -72,10 +75,13 @@ export default function V3() {
       <V3LogoSprite />
       <V3Backdrop />
       <V3JourneyProvider>
+        <V3IndustryProvider>
         <V3Header />
         <main id="v3-main" tabIndex={-1} className="v3-main">
           <V3Hero />
           <V3Tasks />
+          <V3Platform />
+          <V3Integrations />
           <V3Clients />
           <V3Plans />
           <V3Security />
@@ -85,6 +91,7 @@ export default function V3() {
         </main>
         <V3Footer />
         <V3StickyAction />
+        </V3IndustryProvider>
       </V3JourneyProvider>
     </div>
   );

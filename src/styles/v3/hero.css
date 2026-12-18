@@ -201,8 +201,12 @@
   font-weight: 500;
 }
 
+.v3h-industry {
+  margin-top: 16px;
+}
+
 .v3h-proof {
-  margin: 52px 0 0;
+  margin: 44px 0 0;
   color: #7c869e;
   font-size: 14px;
   font-weight: 500;
@@ -1867,6 +1871,13 @@
 
   .v3h-sheen,
   .v3h-scan {
+    display: none;
+  }
+}
+
+/* On phones the invoice sits right under the copy: the industry switch lives at the head of the tasks instead. */
+@media (max-width: 860px) {
+  .v3h-industry {
     display: none;
   }
 }

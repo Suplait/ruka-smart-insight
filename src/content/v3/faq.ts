@@ -11,7 +11,7 @@ export const V3_FAQ: readonly V3FaqItem[] = [
   },
   {
     q: "¿Tengo que cambiar mi facturador?",
-    a: "No. Sigues emitiendo donde ya lo haces.",
+    a: "No. Sigues emitiendo donde ya lo haces. Y si lo prefieres, Ruka también es facturador de mercado: puedes emitir tus documentos en Ruka.",
   },
   {
     q: "¿Necesito mi clave del SII para probar?",

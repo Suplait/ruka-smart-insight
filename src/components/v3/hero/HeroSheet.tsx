@@ -4,11 +4,9 @@ import {
   V3_HERO_PRICE_LINE,
   V3_HERO_RECEPTION_LINE,
   v3Hero,
-  v3HeroInvoice as invoice,
-  v3HeroLines as lines,
-  v3HeroPayroll as payroll,
   v3HeroStatus,
 } from "@/content/v3/hero";
+import { useV3Industry } from "@/components/v3/ui/V3Industry";
 import { cn } from "@/lib/utils";
 
 /** Typed `--i`: places rows and staggers their animations. */
@@ -41,6 +39,8 @@ const stepsOf = (byStep: readonly number[], chip: number) =>
  * decorative for assistive technology and excluded from snippets; the message lives in the copy beside it.
  */
 export function V3HeroSheet() {
+  const { hero } = useV3Industry();
+  const { invoice, lines, payroll } = hero;
   return (
     <div className="v3h-stage" aria-hidden="true" data-nosnippet="">
       <div className="v3h-cam">

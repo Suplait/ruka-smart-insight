@@ -2,17 +2,25 @@ import { useEffect, useState } from "react";
 import { getStoredUTMParams } from "@/utils/utmTracker";
 
 /**
- * Self-onboarding of Ruka V3. The portal only shows "Continuar con Google" on this host,
- * so every action on the landing points here (override with VITE_SELFONBOARDING_URL).
+ * Self-onboarding of Ruka V3: every «Empezar gratis» of the landing points here
+ * (override with VITE_SELFONBOARDING_URL).
  */
-const PORTAL_URL: string = import.meta.env.VITE_SELFONBOARDING_URL ?? "https://app.rukafactura.cl/selfonboarding";
+export const V3_PORTAL_URL: string = import.meta.env.VITE_SELFONBOARDING_URL ?? "https://onboarding.ruka.ai";
+
+/**
+ * Sign-in of people who already have an account («Entrar a Ruka»). It must be live before this landing
+ * replaces the root (override with VITE_LOGIN_URL).
+ */
+export const V3_LOGIN_URL: string = import.meta.env.VITE_LOGIN_URL ?? "https://ingresa.ruka.ai";
+
+const PORTAL_URL = V3_PORTAL_URL;
 
 export type V3Objective = "payments" | "reception" | "prices" | "supplies" | "recipes" | "purchases";
 
 type PortalTarget = {
   /** Opens the task page with its interactive example. */
   objective?: V3Objective;
-  /** "resume" for returning users, "talk" for the sales calendar. */
+  /** "resume" for people with an account (the sign-in), "talk" for the sales calendar. */
   door?: "resume" | "talk";
 };
 
@@ -22,7 +30,7 @@ const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "msclkid"] as cons
 const SAFE_VALUE = /^[A-Za-z0-9_.~-]{1,100}$/;
 
 function basePortalUrl({ objective, door }: PortalTarget) {
-  if (door === "resume") return `${PORTAL_URL}/resume`;
+  if (door === "resume") return new URL(V3_LOGIN_URL).toString();
   const url = new URL(PORTAL_URL);
   if (door === "talk") {
     url.searchParams.set("stage", "welcome");
@@ -36,7 +44,7 @@ function basePortalUrl({ objective, door }: PortalTarget) {
 
 /**
  * Carries campaign attribution into the portal: the URL of this visit first, stored UTMs second.
- * Returning users ("resume") get a clean link.
+ * People who sign in ("resume") get a clean link.
  */
 export function buildPortalUrl(target: PortalTarget, search = "", stored: Record<string, string | null | undefined> = {}) {
   const base = basePortalUrl(target);
@@ -66,7 +74,7 @@ export function usePortalHref(target: PortalTarget = {}) {
 }
 
 /** Version of the landing that sent the event; bump it when the page changes enough to compare funnels. */
-export const V3_LANDING_VERSION = "v3.3";
+export const V3_LANDING_VERSION = "v3.4";
 
 /** Every event of /v3 with the detail it carries. */
 export type V3EventDetail = {
@@ -76,6 +84,12 @@ export type V3EventDetail = {
   v3_hero_generate: Record<string, never>;
   /** Sent only when the task changes. */
   v3_task_select: { objective: V3Objective };
+  /** The visitor switched the example business. */
+  v3_industry_select: { industry: string };
+  /** The visitor opened one module of the platform section. */
+  v3_module_select: { module: string };
+  /** The visitor pointed at one system of the integrations map. */
+  v3_integration_focus: { system: string };
   /** Sent once per demo. */
   v3_demo_interact: { demo: string };
   v3_step_view: { step: string };

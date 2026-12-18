@@ -1,3 +1,6 @@
+import { clp } from "@/components/v3/ui/v3Format";
+import { V3_HERO_PRICE_LINE, V3_HERO_RECEPTION_LINE, buildV3Hero } from "@/content/v3/hero";
+import { V3_DEFAULT_INDUSTRY, V3_INDUSTRIES, type V3Industry } from "@/content/v3/industries";
 import type { V3Objective } from "@/utils/v3Onboarding";
 
 /**
@@ -13,33 +16,6 @@ export const v3Tasks = {
   start: "Empezar por esta tarea",
 } as const;
 
-/**
- * What Ruka does beyond purchases, said after the six tasks. Only what the product ships today:
- * sales documents from the SII, point-of-sale sales connected by Ruka's team (brands are not named: the landing rules forbid it),
- * purchases against sales on the home screen, reports and custom panels, and the in-app assistant.
- */
-export const v3TasksBeyond = {
-  title: "Y tus compras se cruzan con el resto del negocio.",
-  items: [
-    {
-      label: "Ventas",
-      text: "Tus facturas y boletas emitidas llegan desde el SII. Si usas un punto de venta compatible, el equipo de Ruka lo conecta.",
-    },
-    {
-      label: "Compra versus venta",
-      text: "El inicio muestra cuánto compras frente a cuánto vendes, y qué insumos vienen al alza.",
-    },
-    {
-      label: "Reportes y paneles",
-      text: "Descarga tus compras, pagos y variaciones de precio, o arma paneles a tu medida y recíbelos por correo.",
-    },
-    {
-      label: "Asistente",
-      text: "Pregúntale por tus datos dentro de Ruka. Prepara los cambios y tú los apruebas.",
-    },
-  ],
-} as const;
-
 /** The order in which an invoice lives: it arrives, is sorted, checked, received, costed and paid. */
 export const V3_TASK_ORDER: readonly V3Objective[] = ["purchases", "supplies", "prices", "reception", "recipes", "payments"];
 
@@ -53,71 +29,107 @@ export const V3_TASK_LINKS: Record<V3Objective, { label: string; href: string }>
   payments: { label: "Cuentas por pagar", href: "/productos/cuentas-por-pagar" },
 };
 
+const VAT_RATE = 0.19;
+const pct = (value: number) => `${value.toFixed(1).replace(".", ",")}%`;
+
 /**
- * Example business of the scenes («Los Aromos SpA»), the same one the hero shows.
- * Every figure adds up: 448.300 + 19 % = 533.477 · 224.910 + 221.102 + 181.475 = 627.487 ·
- * 16.875 × 1,12 = 18.900 · (18.900 − 16.875) × 8 = 16.200 · 4.900 / 1,19 − 1.015 = 3.103.
+ * The example data the six scenes draw, for one industry. Every figure is computed from the seed, so it adds up:
+ * the invoice is the hero's, the price case is its first line, the short delivery its fourth, and the margin
+ * of the cost card is the price without VAT minus the cost.
  */
-export const v3TaskScenes = {
-  invoice: {
-    folio: "48213",
-    issuer: "Distribuidora Andina Ltda.",
-    issuerRut: "77215340-6",
-    receiver: "Los Aromos SpA",
-    receiverRut: "76482915-8",
-    issued: "15-12-2026",
-    due: "14-01-2027",
-    total: "$533.477",
-  },
-  /** «Facturas de compra»: Documento · Proveedor / empresa · Vence · Total · Pago. */
-  purchases: [
-    { folio: "48213", vendor: "Distribuidora Andina Ltda.", due: "14-01-2027", total: "$533.477" },
-    { folio: "90117", vendor: "Lácteos del Sur S.A.", due: "14-12-2026", total: "$221.102" },
-    { folio: "15820", vendor: "Verduras La Vega SpA", due: "16-12-2026", total: "$181.475" },
-    { folio: "3398", vendor: "Tostadores del Maule SpA", due: "27-12-2026", total: "$531.930" },
-  ],
-  /** Two purchases of the same thing under different names, and the master supply that gathers them. */
-  supplies: {
-    lines: [
-      { name: "Harina panadera sin polvos 25 kg", source: "Factura Nº 48213 · Distribuidora Andina Ltda.", qty: "8,00", price: "$18.900", total: "$151.200" },
-      { name: "Harina s/polvos saco 25 kg", source: "Factura Nº 7731 · Molinera del Maipo SpA", qty: "4,00", price: "$18.500", total: "$74.000" },
+export function buildV3TaskScenes(industry: V3Industry) {
+  const seed = V3_INDUSTRIES[industry];
+  const hero = buildV3Hero(industry);
+  const [vendorA, vendorB, vendorC] = seed.vendors;
+  const priceLine = seed.hero.lines[V3_HERO_PRICE_LINE];
+  const receptionLine = seed.hero.lines[V3_HERO_RECEPTION_LINE];
+
+  const aliases = seed.supplies.aliases.map((alias) => ({
+    ...alias,
+    priceLabel: clp(alias.price),
+    unitPrice: Math.round(alias.price / alias.unitsPerPack),
+    unitPriceLabel: clp(Math.round(alias.price / alias.unitsPerPack)),
+  }));
+  const cheapest = aliases.reduce((best, alias) => (alias.unitPrice < best.unitPrice ? alias : best));
+  const dearest = aliases.reduce((worst, alias) => (alias.unitPrice > worst.unitPrice ? alias : worst));
+
+  const net = seed.costs.price / (1 + VAT_RATE);
+  const margin = net - seed.costs.cost;
+
+  return {
+    seed,
+    invoice: {
+      folio: hero.invoice.folio,
+      issuer: hero.invoice.issuer,
+      issuerRut: hero.invoice.issuerRut,
+      receiver: hero.invoice.receiver,
+      receiverRut: hero.invoice.receiverRut,
+      issued: hero.invoice.issued,
+      due: hero.invoice.due,
+      total: hero.invoice.total,
+    },
+    /** «Facturas de compra»: Documento · Proveedor / empresa · Vence · Total · Pago. */
+    purchases: [
+      { folio: hero.invoice.folio, vendor: hero.invoice.issuer, due: "14-01-2027", total: hero.invoice.total },
+      { folio: "90117", vendor: vendorA, due: "14-12-2026", total: "$221.102" },
+      { folio: "15820", vendor: vendorB, due: "16-12-2026", total: "$181.475" },
+      { folio: "3398", vendor: vendorC, due: "27-12-2026", total: "$531.930" },
     ],
-    supply: { name: "Harina sin polvos", unit: "Kilogramo", items: "2", vendors: "2", lastPrice: "$756" },
-  },
-  prices: {
-    product: "Harina panadera sin polvos 25 kg",
-    incident: "Incidencia #12",
-    agreed: "$16.875",
-    invoiced: "$18.900",
-    difference: "$16.200",
-    tag: "+12% sobre tu acuerdo",
-  },
-  reception: {
-    product: "Aceite vegetal 5 L",
-    expected: "10 UN",
-    received: "8",
-    receivedLabel: "8 UN",
-    missing: "Faltan 2 UN",
-    by: "Camila Rojas · 17-12-2026",
-  },
-  recipes: {
-    name: "Kuchen de manzana",
-    cost: "$1.015",
-    price: "$4.900",
-    margin: "$3.103",
-    marginNote: "75,4% sobre venta neta",
-    foodCost: "24,6%",
-    target: "Meta margen: 65,0%",
-  },
-  payments: {
-    rows: [
-      { folio: "48090", vendor: "Distribuidora Andina Ltda.", due: "09-12-2026", balance: "$224.910", checked: true, overdue: true },
-      { folio: "90117", vendor: "Lácteos del Sur S.A.", due: "14-12-2026", balance: "$221.102", checked: true, overdue: true },
-      { folio: "15820", vendor: "Verduras La Vega SpA", due: "16-12-2026", balance: "$181.475", checked: true, overdue: true },
-      { folio: "15944", vendor: "Verduras La Vega SpA", due: "17-12-2026", balance: "$63.546", checked: false, overdue: false },
-    ],
-    count: "3",
-    total: "$627.487",
-    summary: "3 facturas · 3 proveedores",
-  },
-} as const;
+    /** Three suppliers, three names for one product, and the master product that gathers them. */
+    supplies: {
+      word: seed.supplyWord,
+      wordPlural: seed.supplyWordPlural,
+      master: seed.supplies.master,
+      unit: seed.supplies.unit,
+      aliases,
+      cheapestVendor: cheapest.vendor,
+      cheapestUnitPrice: cheapest.unitPriceLabel,
+      spread: `${Math.round((dearest.unitPrice / cheapest.unitPrice - 1) * 100)}%`,
+    },
+    prices: {
+      product: priceLine.name,
+      incident: "Incidencia #12",
+      agreed: hero.invoice.price.agreed,
+      invoiced: hero.invoice.price.billed,
+      difference: clp((priceLine.price - seed.hero.agreedPrice) * priceLine.qty),
+      tag: hero.invoice.price.tag,
+    },
+    reception: {
+      product: receptionLine.name,
+      expected: `${receptionLine.qty} UN`,
+      received: String(seed.hero.receivedUnits),
+      receivedLabel: `${seed.hero.receivedUnits} UN`,
+      missing: hero.invoice.reception.tag,
+      by: "Camila Rojas · 17-12-2026",
+    },
+    costs: {
+      name: seed.costs.name,
+      kind: seed.costs.kind,
+      cost: clp(seed.costs.cost),
+      price: clp(seed.costs.price),
+      margin: clp(Math.round(margin)),
+      marginNote: `${pct((margin / net) * 100)} sobre venta neta`,
+      costShare: pct((seed.costs.cost / net) * 100),
+      costShareLabel: seed.costs.costShareLabel,
+      target: `Meta margen: ${pct(seed.costs.targetMargin)}`,
+      basis: seed.costs.basis,
+      axis: seed.costs.axis.map(clp),
+    },
+    payments: {
+      rows: [
+        { folio: "48090", vendor: hero.invoice.issuer, due: "09-12-2026", balance: "$224.910", checked: true, overdue: true },
+        { folio: "90117", vendor: vendorA, due: "14-12-2026", balance: "$221.102", checked: true, overdue: true },
+        { folio: "15820", vendor: vendorB, due: "16-12-2026", balance: "$181.475", checked: true, overdue: true },
+        { folio: "15944", vendor: vendorB, due: "17-12-2026", balance: "$63.546", checked: false, overdue: false },
+      ],
+      count: "3",
+      total: "$627.487",
+      summary: "3 facturas · 3 proveedores",
+    },
+  };
+}
+
+export type V3TaskScenesData = ReturnType<typeof buildV3TaskScenes>;
+
+/** The scenes the server renders. */
+export const v3TaskScenes = buildV3TaskScenes(V3_DEFAULT_INDUSTRY);

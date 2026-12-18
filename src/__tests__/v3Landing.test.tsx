@@ -17,7 +17,8 @@ afterEach(() => {
 
 const renderV3 = () => render(<MemoryRouter initialEntries={["/v3"]}><V3 /></MemoryRouter>);
 
-const PORTAL = "https://app.rukafactura.cl/selfonboarding";
+const PORTAL = "https://onboarding.ruka.ai/";
+const LOGIN = "https://ingresa.ruka.ai/";
 
 describe("self-onboarding links of /v3", () => {
   it("opens the first step of the portal by default", () => {
@@ -43,7 +44,7 @@ describe("self-onboarding links of /v3", () => {
   });
 
   it("sends returning users and sales conversations to their own doors", () => {
-    expect(buildPortalUrl({ door: "resume" }, "?utm_source=google")).toBe(`${PORTAL}/resume`);
+    expect(buildPortalUrl({ door: "resume" }, "?utm_source=google")).toBe(LOGIN);
     expect(buildPortalUrl({ door: "talk" })).toBe(`${PORTAL}?stage=welcome#conversemos`);
   });
 });

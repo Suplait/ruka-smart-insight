@@ -1,9 +1,9 @@
 import { V3Cta, V3Offer, V3TalkLink } from "@/components/v3/ui/V3Button";
 import { V3Heading, V3Section } from "@/components/v3/ui/V3Section";
+import { useV3Industry } from "@/components/v3/ui/V3Industry";
 import { V3_DECORATIVE } from "@/components/v3/ui/V3Window";
-import { clp } from "@/components/v3/ui/v3Format";
-import { v3Close, v3CloseInvoice } from "@/content/v3/close";
-import { V3_EXAMPLE_LABELS, V3_VAT_RATE } from "@/content/v3/portal";
+import { v3Close } from "@/content/v3/close";
+import { V3_EXAMPLE_LABELS } from "@/content/v3/portal";
 import "@/styles/v3/close.css";
 
 /**
@@ -11,8 +11,9 @@ import "@/styles/v3/close.css";
  * ends on one action. The sheet is a light CSS echo of the opening scene, never a second copy of it.
  */
 export function V3Close() {
-  const net = v3CloseInvoice.lines.reduce((sum, line) => sum + line.total, 0);
-  const total = net + Math.round(net * V3_VAT_RATE);
+  // The invoice of the hero, back under the light: same document and figures, only what a glance needs.
+  const { hero } = useV3Industry();
+  const invoice = hero.invoice;
 
   return (
     <V3Section id={v3Close.id} labelledBy="empezar-title" contained={false} className="v3-close">
@@ -23,27 +24,27 @@ export function V3Close() {
           <div className="v3-close__sheet">
             <div className="v3-close__sheet-top">
               <p className="v3-close__issuer">
-                <strong>{v3CloseInvoice.issuer}</strong>
-                <span>RUT {v3CloseInvoice.issuerRut}</span>
-                <span>{v3CloseInvoice.receiver}</span>
+                <strong>{invoice.issuer}</strong>
+                <span>RUT {invoice.issuerRut}</span>
+                <span>{invoice.receiver}</span>
               </p>
               <p className="v3-close__sii">
-                <span>R.U.T. {v3CloseInvoice.issuerRut}</span>
+                <span>R.U.T. {invoice.issuerRut}</span>
                 <strong>Factura electrónica</strong>
-                <b>Nº {v3CloseInvoice.folio}</b>
+                <b>Nº {invoice.folio}</b>
               </p>
             </div>
             <ul className="v3-close__lines">
-              {v3CloseInvoice.lines.map((line) => (
+              {hero.lines.map((line) => (
                 <li key={line.name}>
                   <span>{line.name}</span>
-                  <span>{clp(line.total)}</span>
+                  <span>{line.total}</span>
                 </li>
               ))}
             </ul>
             <p className="v3-close__total">
               <span>Total documento</span>
-              <strong>{clp(total)}</strong>
+              <strong>{invoice.total}</strong>
             </p>
             <p className="v3-close__example">{V3_EXAMPLE_LABELS.business}</p>
           </div>

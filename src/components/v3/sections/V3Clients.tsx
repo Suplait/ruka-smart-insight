@@ -14,10 +14,10 @@ const stagger = (index: number) => ({ "--v3-i": index }) as CSSProperties;
 
 /**
  * The clients room: published proof only. Two figures under one light, the real logos in a slow strip, the quote
- * as the typographic piece, and the two facts that close the room (who it connects with, who backs it).
+ * as the typographic piece, and the fact that closes the room (who backs it).
  */
 export function V3Clients() {
-  const { figures, billers, supporters, cases } = v3Clients;
+  const { figures, supporters, cases } = v3Clients;
   return (
     <V3Section id={v3Clients.id} labelledBy="clientes-title" contained={false} className="v3-clientes">
       <div aria-hidden="true" className="v3-clientes__light" />
@@ -68,20 +68,6 @@ export function V3Clients() {
         </figure>
 
         <div className="v3-clientes__base">
-          <div data-v3-reveal="" className="v3-clientes__fact">
-            <h3 className="v3-clientes__h3">{billers.title}</h3>
-            <div className="v3-clientes__list">
-              <ul className="v3-clientes__names">
-                {billers.names.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-              <Link to={billers.link.to} className="v3-clientes__more">
-                {billers.link.label}
-                <ArrowRight aria-hidden="true" strokeWidth={2} />
-              </Link>
-            </div>
-          </div>
           <div data-v3-reveal="" className="v3-clientes__fact">
             <h3 className="v3-clientes__h3">{supporters.title}</h3>
             <ul className="v3-clientes__backers">

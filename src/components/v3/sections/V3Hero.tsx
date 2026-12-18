@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { V3HeroSheet } from "@/components/v3/hero/HeroSheet";
 import { useHeroScene } from "@/components/v3/hero/useHeroScene";
 import { V3Cta, V3Offer } from "@/components/v3/ui/V3Button";
+import { V3IndustrySwitch } from "@/components/v3/ui/V3IndustrySwitch";
 import { v3Hero, v3HeroStages } from "@/content/v3/hero";
 import "@/styles/v3/hero.css";
 
@@ -56,6 +57,7 @@ export function V3Hero() {
             <V3Offer className="v3h-offer" />
           </div>
           <p className="v3h-proof">{v3Hero.proof}</p>
+          <V3IndustrySwitch className="v3h-industry" />
         </div>
 
         <ol className="v3h-agents">

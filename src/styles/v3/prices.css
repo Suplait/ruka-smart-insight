@@ -1,0 +1,491 @@
+/*
+ * Ruka V3 landing · scene «Controlar mis precios de compra» (PricesScene.tsx) · «La línea que no se cruza».
+ * One sheet, one chart: the price of one product over its last purchases, a calm dashed line at the agreed
+ * price, and the new invoice jumping over it in red. The lock lands where the line is crossed; a small notice
+ * to the supplier floats under the sheet.
+ * Inside the chart, places are in % of the chart (--px, --py, --line, --hx, --hy come from the component);
+ * the sheet itself is placed in units of the scene canvas (1em).
+ * Entrance: the same two states as the other scenes (data-seen on phones, data-state on the pinned stage):
+ * the line draws, the purchases appear left to right, the last one rises past the line, the lock drops.
+ */
+
+.v3-tasks-scene--prices {
+  --v3-tasks-t-in: 760ms;
+  --v3-pri-ease: var(--v3-ease-out);
+  --v3-pri-drop: cubic-bezier(0.34, 1.5, 0.55, 1);
+}
+
+/* ------------------------------------------------------------------ Geometry (phones) */
+
+/* More specific than the height tasks.css gives item 5, which loads after this file. */
+.v3-tasks .v3-tasks__item > .v3-tasks__scene:has(> .v3-tasks-scene--prices) {
+  --v3-tasks-ch: 25;
+}
+
+.v3-tasks-sheet--prices-chart { --x: 0; --y: 0.6; --w: 31; --z: 0; }
+
+.v3-pri {
+  --chh: 14.5em;
+  padding: 1.4em 1.5em 1.7em;
+}
+
+.v3-pri__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2em 1em;
+}
+
+.v3-pri__head > b {
+  color: var(--app-strong);
+  font-size: 1.2em;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.v3-pri__head > span {
+  color: var(--app-faint);
+  font-size: 1em;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ The chart */
+
+.v3-pri-chart {
+  position: relative;
+  height: var(--chh);
+  margin-top: 1.3em;
+}
+
+/* Over the line is where a price should never go: a faint wash, strongest by the new invoice. */
+.v3-pri-zone {
+  position: absolute;
+  top: -1.5em;
+  right: -1.5em;
+  bottom: calc((100 - var(--line)) * 1%);
+  left: 0;
+  background: radial-gradient(48% 115% at 84% 100%, rgb(203 21 117 / 0.13), rgb(203 21 117 / 0.04) 60%, transparent);
+  transition: opacity 520ms var(--v3-pri-ease) 980ms;
+}
+
+/* The agreement: a calm dashed line across the chart. */
+.v3-pri-rule {
+  position: absolute;
+  top: calc(var(--line) * 1%);
+  right: 0;
+  left: 0;
+  height: 0.17em;
+  margin-top: -0.085em;
+  background: repeating-linear-gradient(90deg, var(--app-ok) 0 0.75em, transparent 0.75em 1.25em);
+  transform-origin: left center;
+  transition: transform 560ms var(--v3-pri-ease) 280ms;
+}
+
+.v3-pri-rule__label {
+  position: absolute;
+  top: calc(var(--line) * 1% - 2.1em);
+  left: 0;
+  color: var(--app-ok-fg);
+  font-size: 1em;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    opacity 360ms var(--v3-pri-ease) 420ms,
+    transform 520ms var(--v3-pri-ease) 420ms;
+}
+
+.v3-tasks-scene .v3-pri-rule__label > b {
+  margin-left: 0.2em;
+  color: inherit;
+  font-weight: 700;
+}
+
+/* The earlier purchases: a thin trail that reveals left to right, under its dots. */
+.v3-tasks-scene svg.v3-pri-trail,
+.v3-tasks-scene .v3-pri-rise > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v3-pri-trail {
+  clip-path: inset(-1em 0 -1em 0);
+  transition: clip-path 520ms linear 380ms;
+}
+
+.v3-pri-trail > polyline {
+  stroke: rgb(78 104 235 / 0.42);
+  stroke-width: 0.16em;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The last stretch, drawn from the line: it rises with the dot, scaled from the height of the agreement. */
+.v3-pri-rise {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 calc(var(--line) * 1%);
+  transition:
+    transform 520ms var(--v3-pri-ease) 860ms,
+    opacity 120ms linear 860ms;
+}
+
+.v3-pri-rise line {
+  stroke: var(--app-danger);
+  stroke-width: 0.22em;
+  stroke-linecap: round;
+}
+
+.v3-pri-dot {
+  position: absolute;
+  top: calc(var(--py) * 1%);
+  left: calc(var(--px) * 1%);
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  background: var(--app-primary);
+  box-shadow: 0 0 0 0.2em #fff;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 320ms var(--v3-pri-drop) calc(380ms + var(--r, 0) * 80ms),
+    opacity 160ms linear calc(380ms + var(--r, 0) * 80ms);
+}
+
+/* The new invoice: red, bigger, a slow ring around it once it has landed. */
+.v3-pri-dot--hit {
+  width: 1.35em;
+  height: 1.35em;
+  background: var(--app-danger);
+  box-shadow:
+    0 0 0 0.22em #fff,
+    0 0.3em 1em rgb(203 21 117 / 0.4);
+  transition:
+    transform 520ms var(--v3-pri-ease) 860ms,
+    opacity 120ms linear 840ms;
+}
+
+.v3-pri-dot--hit::after {
+  content: "";
+  position: absolute;
+  inset: -0.55em;
+  border: 0.14em solid rgb(203 21 117 / 0.5);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* «$4.990 · +12%», to the left of the dot. */
+.v3-pri-hit {
+  position: absolute;
+  top: calc(var(--hy) * 1%);
+  right: calc((100 - var(--hx)) * 1% + 2.1em);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: -1.5em;
+  white-space: nowrap;
+  transition:
+    opacity 360ms var(--v3-pri-ease) 1060ms,
+    transform 520ms var(--v3-pri-ease) 1060ms;
+}
+
+.v3-tasks-scene .v3-pri-hit > b {
+  color: var(--app-danger-fg);
+  font-size: 2.5em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.v3-pri-hit > span {
+  padding: 0.18em 0.6em;
+  border-radius: 99em;
+  background: var(--app-danger);
+  color: #fff;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+/* The lock: a rubber stamp that lands under the price that crossed the line. */
+.v3-pri-stamp {
+  position: absolute;
+  top: calc(var(--hy) * 1% + 2.5em);
+  right: calc((100 - var(--hx)) * 1% + 2.1em);
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.38em 0.75em 0.38em 0.6em;
+  border: 0.16em solid var(--app-danger);
+  border-radius: 0.5em;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 0.5em 1.2em -0.4em rgb(163 15 93 / 0.35);
+  color: var(--app-danger-fg);
+  font-size: 1.02em;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  transition:
+    transform 380ms var(--v3-pri-drop) 1180ms,
+    opacity 140ms linear 1180ms;
+}
+
+.v3-tasks-scene .v3-pri-stamp > svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ------------------------------------------------------------------ The notice to the supplier */
+
+.v3-pri-mail {
+  position: absolute;
+  top: 20.1em;
+  right: 0.9em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.45em 0.95em 0.45em 0.45em;
+  border-radius: 99em;
+  background: linear-gradient(172deg, #ffffff, #f1f4fc);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 1em 2.4em rgb(3 5 12 / 0.5),
+    0 0 3em rgb(110 138 255 / 0.22);
+  color: var(--app-strong);
+  font-family: var(--app-font);
+  font-size: 1em;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateZ(2.4em);
+  transition:
+    transform 560ms var(--v3-pri-ease) 1380ms,
+    opacity 320ms var(--v3-pri-ease) 1380ms;
+}
+
+.v3-pri-mail__icon {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary);
+}
+
+.v3-tasks-scene .v3-pri-mail__icon > svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.v3-tasks-scene .v3-pri-mail__check {
+  width: 1em;
+  height: 1em;
+  color: var(--app-ok);
+}
+
+/* ------------------------------------------------------------------ Entrance: the states before it */
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-zone,
+.v3-tasks__scene[data-seen="false"] .v3-pri-rise,
+.v3-tasks__scene[data-seen="false"] .v3-pri-dot,
+.v3-tasks__scene[data-seen="false"] .v3-pri-hit,
+.v3-tasks__scene[data-seen="false"] .v3-pri-stamp,
+.v3-tasks__scene[data-seen="false"] .v3-pri-mail,
+.v3-tasks__scene[data-seen="false"] .v3-pri-rule__label {
+  opacity: 0;
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-rule {
+  transform: scaleX(0);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-rule__label {
+  transform: translateY(0.5em);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-trail {
+  clip-path: inset(-1em 100% -1em 0);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-dot {
+  transform: translate(-50%, -50%) scale(0.2);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-rise {
+  transform: scaleY(0);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-dot--hit {
+  transform: translate(-50%, -50%) translateY(calc((var(--line) - var(--hy)) * var(--chh) / 100));
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-hit {
+  transform: translateY(0.8em);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-stamp {
+  transform: translateY(-0.9em) rotate(-13deg) scale(1.5);
+}
+
+.v3-tasks__scene[data-seen="false"] .v3-pri-mail {
+  transform: translate3d(0, 1.4em, -3em);
+}
+
+/* ------------------------------------------------------------------ Wide screens: the chart fills the stage */
+
+@media (min-width: 1024px) {
+  .v3-tasks-sheet--prices-chart { --x: 1; --y: 8.6; --w: 48; --z: 0; }
+
+  .v3-pri {
+    --chh: 20em;
+    padding: 2em 2.4em 2.3em;
+  }
+
+  .v3-pri__head > b {
+    font-size: 1.4em;
+  }
+
+  .v3-pri-chart {
+    margin-top: 1.8em;
+  }
+
+  .v3-pri-zone {
+    top: -2em;
+    right: -2.4em;
+  }
+
+  .v3-pri-rule__label {
+    top: calc(var(--line) * 1% - 2.3em);
+    font-size: 1.1em;
+  }
+
+  .v3-tasks-scene .v3-pri-hit > b {
+    font-size: 3.2em;
+  }
+
+  .v3-pri-hit {
+    right: calc((100 - var(--hx)) * 1% + 2.4em);
+    margin-top: -1.8em;
+    gap: 0.6em;
+  }
+
+  .v3-pri-hit > span {
+    font-size: 1.2em;
+  }
+
+  .v3-pri-stamp {
+    top: calc(var(--hy) * 1% + 2.9em);
+    right: calc((100 - var(--hx)) * 1% + 2em);
+    font-size: 1.2em;
+  }
+
+  .v3-pri-dot {
+    width: 1.05em;
+    height: 1.05em;
+  }
+
+  .v3-pri-dot--hit {
+    width: 1.5em;
+    height: 1.5em;
+  }
+
+  .v3-pri-mail {
+    top: 33.6em;
+    right: 1.4em;
+    font-size: 1.1em;
+  }
+
+  /* A task that is not on stage waits in the state before its entrance, with no motion. */
+  .v3-tasks__item[data-state="inactive"] :is(.v3-pri-zone, .v3-pri-rise, .v3-pri-dot, .v3-pri-hit, .v3-pri-stamp, .v3-pri-mail, .v3-pri-rule__label, .v3-pri-rule, .v3-pri-trail) {
+    transition: none;
+  }
+
+  .v3-tasks__item[data-state="inactive"] :is(.v3-pri-zone, .v3-pri-rise, .v3-pri-dot, .v3-pri-hit, .v3-pri-stamp, .v3-pri-mail, .v3-pri-rule__label) {
+    opacity: 0;
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-rule {
+    transform: scaleX(0);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-rule__label {
+    transform: translateY(0.5em);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-trail {
+    clip-path: inset(-1em 100% -1em 0);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-dot {
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-rise {
+    transform: scaleY(0);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-dot--hit {
+    transform: translate(-50%, -50%) translateY(calc((var(--line) - var(--hy)) * var(--chh) / 100));
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-hit {
+    transform: translateY(0.8em);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-stamp {
+    transform: translateY(-0.9em) rotate(-13deg) scale(1.5);
+  }
+
+  .v3-tasks__item[data-state="inactive"] .v3-pri-mail {
+    transform: translate3d(0, 1.4em, -3em);
+  }
+}
+
+/* ------------------------------------------------------------------ Idle: the new invoice keeps calling */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-pri-dot--hit::after {
+    animation: v3-pri-ping 2.8s var(--v3-pri-ease) 1.9s infinite;
+  }
+
+  .v3-tasks__scene[data-seen="false"] .v3-pri-dot--hit::after {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .v3-tasks__item[data-state="inactive"] .v3-pri-dot--hit::after {
+    animation: none;
+  }
+}
+
+@keyframes v3-pri-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-pri-zone,
+  .v3-pri-rule,
+  .v3-pri-rule__label,
+  .v3-pri-trail,
+  .v3-pri-rise,
+  .v3-pri-dot,
+  .v3-pri-hit,
+  .v3-pri-stamp,
+  .v3-pri-mail {
+    transition: none;
+  }
+}

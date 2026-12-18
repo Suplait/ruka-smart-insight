@@ -1,4 +1,5 @@
 import { clp } from "@/components/v3/ui/v3Format";
+import { V3_DEFAULT_INDUSTRY, V3_INDUSTRIES, type V3Industry } from "@/content/v3/industries";
 
 /**
  * Hero of /v3 «La factura bajo la luz»: the copy and the example invoice the agents work on.
@@ -11,108 +12,100 @@ export const v3Hero = {
   titleAccent: "tus compras.",
   lead: "Ruka trae tus facturas de compra desde el SII, revisa precios y recepciones, calcula tus costos y arma la nómina para tu banco. Tú decides.",
   /** «+300 empresas» is the figure this site already publishes. */
-  proof: "Más de 300 empresas operan con Ruka",
+  proof: "Más de 300 empresas operan con Ruka: retail, restaurantes, hoteles y más.",
   example: "Negocio de ejemplo",
 } as const;
 
-type LineSeed = {
-  name: string;
-  /** Master supply the line is linked to. */
-  supply: string;
-  qty: number;
-  price: number;
-};
-
-const LINE_SEEDS: readonly LineSeed[] = [
-  { name: "Harina panadera sin polvos 25 kg", supply: "Harina sin polvos", qty: 8, price: 18_900 },
-  { name: "Azúcar granulada 25 kg", supply: "Azúcar granulada", qty: 4, price: 21_500 },
-  { name: "Mantequilla sin sal 10 kg", supply: "Mantequilla sin sal", qty: 4, price: 28_900 },
-  { name: "Aceite vegetal 5 L", supply: "Aceite vegetal", qty: 10, price: 9_550 },
-];
-
 const VAT_RATE = 0.19;
-const NET = LINE_SEEDS.reduce((sum, line) => sum + line.qty * line.price, 0);
-const VAT = Math.round(NET * VAT_RATE);
-const TOTAL = NET + VAT;
-
-export type V3HeroLine = { name: string; supply: string; qty: string; price: string; total: string };
-
-export const v3HeroLines: readonly V3HeroLine[] = LINE_SEEDS.map((line) => ({
-  name: line.name,
-  supply: line.supply,
-  qty: `${line.qty},00`,
-  price: clp(line.price),
-  total: clp(line.qty * line.price),
-}));
 
 /** The line billed above the agreed price, and the line that arrived short. */
 export const V3_HERO_PRICE_LINE = 0;
 export const V3_HERO_RECEPTION_LINE = 3;
 
-const AGREED_PRICE = 16_875;
-const BILLED_PRICE = LINE_SEEDS[V3_HERO_PRICE_LINE].price;
-const BILLED_UNITS = LINE_SEEDS[V3_HERO_RECEPTION_LINE].qty;
-const RECEIVED_UNITS = 8;
-
-export const v3HeroInvoice = {
-  issuer: "Distribuidora Andina Ltda.",
-  issuerRut: "77215340-6",
-  receiver: "Los Aromos SpA",
-  receiverRut: "76482915-8",
-  folio: "48213",
-  issued: "15-12-2026",
-  due: "14-01-2027",
-  net: clp(NET),
-  vat: clp(VAT),
-  total: clp(TOTAL),
-  price: {
-    tag: `+${Math.round((BILLED_PRICE / AGREED_PRICE - 1) * 100)}% sobre tu acuerdo`,
-    agreed: clp(AGREED_PRICE),
-    billed: clp(BILLED_PRICE),
-  },
-  reception: {
-    tag: `Faltan ${BILLED_UNITS - RECEIVED_UNITS} UN`,
-    billed: `${BILLED_UNITS} UN`,
-    received: `${RECEIVED_UNITS} UN`,
-  },
-  /** The cost the invoice leaves on the supply of its first line: the billed unit price against the previous one. */
-  cost: {
-    label: "Insumo",
-    supply: LINE_SEEDS[V3_HERO_PRICE_LINE].supply,
-    unitLabel: "Costo / UN",
-    value: clp(BILLED_PRICE),
-    previousLabel: "Anterior",
-    previous: clp(AGREED_PRICE),
-    change: `+${Math.round((BILLED_PRICE / AGREED_PRICE - 1) * 100)}%`,
-  },
-} as const;
+export type V3HeroLine = { name: string; supply: string; qty: string; price: string; total: string };
 
 /**
- * The payroll gathers invoices that are free to pay. The invoice of the scene is not among them: its price
- * difference holds its payment until you resolve it.
+ * The invoice of one industry's example business, with every figure computed from its seed:
+ * lines → net → VAT 19% → total, the price finding, the short delivery, the cost card and the bank payroll.
+ * The payroll gathers invoices that are free to pay: the invoice of the scene is held by its price difference.
  */
-const PAYROLL_SEEDS = [
-  { supplier: "Tostadores del Maule SpA", folio: "3304", amount: 531_930 },
-  { supplier: "Lácteos del Sur S.A.", folio: "90117", amount: 221_102 },
-  { supplier: "Verduras La Vega SpA", folio: "15820", amount: 181_475 },
-];
+export function buildV3Hero(industry: V3Industry) {
+  const seed = V3_INDUSTRIES[industry];
+  const { hero } = seed;
+  const net = hero.lines.reduce((sum, line) => sum + line.qty * line.price, 0);
+  const vat = Math.round(net * VAT_RATE);
+  const billedPrice = hero.lines[V3_HERO_PRICE_LINE].price;
+  const billedUnits = hero.lines[V3_HERO_RECEPTION_LINE].qty;
+  const rise = `+${Math.round((billedPrice / hero.agreedPrice - 1) * 100)}%`;
 
-export const v3HeroPayroll = {
-  title: "Nómina",
-  bank: "Banco de Chile",
-  rows: PAYROLL_SEEDS.map((row) => ({ supplier: row.supplier, folio: row.folio, amount: clp(row.amount) })),
-  totalLabel: "Total a transferir",
-  total: clp(PAYROLL_SEEDS.reduce((sum, row) => sum + row.amount, 0)),
-  file: "Archivo para el banco",
-  note: "Pagas tú, en tu banco.",
-} as const;
+  const lines: readonly V3HeroLine[] = hero.lines.map((line) => ({
+    name: line.name,
+    supply: line.supply,
+    qty: `${line.qty},00`,
+    price: clp(line.price),
+    total: clp(line.qty * line.price),
+  }));
+
+  const invoice = {
+    issuer: hero.issuer,
+    issuerRut: hero.issuerRut,
+    receiver: seed.company,
+    receiverRut: seed.companyRut,
+    folio: hero.folio,
+    issued: "15-12-2026",
+    due: "14-01-2027",
+    net: clp(net),
+    vat: clp(vat),
+    total: clp(net + vat),
+    price: {
+      tag: `${rise} sobre tu acuerdo`,
+      agreed: clp(hero.agreedPrice),
+      billed: clp(billedPrice),
+    },
+    reception: {
+      tag: `Faltan ${billedUnits - hero.receivedUnits} UN`,
+      billed: `${billedUnits} UN`,
+      received: `${hero.receivedUnits} UN`,
+    },
+    /** The cost the invoice leaves on the master product of its first line: billed unit price against the agreed one. */
+    cost: {
+      label: seed.supplyWord,
+      supply: hero.lines[V3_HERO_PRICE_LINE].supply,
+      unitLabel: "Costo / UN",
+      value: clp(billedPrice),
+      previousLabel: "Acordado",
+      previous: clp(hero.agreedPrice),
+      change: rise,
+    },
+  };
+
+  const payroll = {
+    title: "Nómina",
+    bank: "Banco de Chile",
+    rows: hero.payroll.map((row) => ({ supplier: row.supplier, folio: row.folio, amount: clp(row.amount) })),
+    totalLabel: "Total a transferir",
+    total: clp(hero.payroll.reduce((sum, row) => sum + row.amount, 0)),
+    file: "Archivo para el banco",
+    note: "Pagas tú, en tu banco.",
+  };
+
+  return { lines, invoice, payroll };
+}
+
+export type V3HeroData = ReturnType<typeof buildV3Hero>;
+
+const DEFAULT_HERO = buildV3Hero(V3_DEFAULT_INDUSTRY);
+/** The example the server renders. */
+export const v3HeroLines = DEFAULT_HERO.lines;
+export const v3HeroInvoice = DEFAULT_HERO.invoice;
+export const v3HeroPayroll = DEFAULT_HERO.payroll;
 
 export type V3HeroStage = { agent: string; label: string };
 
 /** The scroll scene: who works the invoice, in order, and what is left done. */
 export const v3HeroStages: readonly V3HeroStage[] = [
   { agent: "Agente de facturas", label: "Llega del SII" },
-  { agent: "Agente de insumos", label: "Insumo reconocido" },
+  { agent: "Agente de insumos", label: "Producto agrupado" },
   { agent: "Agente de precios", label: "Precio revisado" },
   { agent: "Agente de recepción", label: "Recepción registrada" },
   { agent: "Agente de costos", label: "Costo calculado" },

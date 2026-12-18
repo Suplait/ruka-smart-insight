@@ -1,7 +1,7 @@
 /**
  * Copy of the clients room. Only what this site already publishes: the quote and both figures are textual from
- * src/pages/LandingV2.tsx; the billers are the «Documentos» family of src/pages/Integraciones.tsx:14-19; the
- * supporters are the four of LandingV2's «Con el apoyo de».
+ * src/pages/LandingV2.tsx; the supporters are the four of LandingV2's «Con el apoyo de». The billers now live in
+ * the integrations map (src/content/v3/integrations.ts).
  */
 export const v3Clients = {
   id: "clientes",
@@ -13,11 +13,6 @@ export const v3Clients = {
   quote: "Información inmediata de volúmenes de compra, evolución de precios y control de pagos. Ahorro de HH en planillas.",
   author: { name: "Hernan Sugg", role: "Socio, Barbazul" },
   cases: { label: "Ver casos de éxito", to: "/casos-de-exito" },
-  billers: {
-    title: "Funciona con el SII y con tu facturador.",
-    names: ["SII", "Ingefactura", "eBill", "iDTECloud", "DTEiGlobal", "Facturacion.cl"],
-    link: { label: "Ver integraciones", to: "/integraciones" },
-  },
   supporters: {
     title: "Con el apoyo de",
     items: [

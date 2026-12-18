@@ -22,13 +22,12 @@ export const v3StepScreens = {
   platform: {
     title: "Tu negocio",
     label: "Nombre de tu negocio",
-    business: "Café Los Aromos",
     addressLead: "Tú y tu equipo entrarán a Ruka en",
-    address: "cafe-los-aromos.rukafactura.cl",
+    /** The platform address the portal proposes: `<slug>.ruka.ai`, slug from the example business. */
+    domain: ".ruka.ai",
     action: "Continuar a conexión SII",
   },
   data: {
-    company: "Los Aromos SpA",
     verified: (company: string) => `Acceso verificado a ${company}`,
     /** Example volume of the verified company; the plan is computed from it with `planForVolume`. */
     documents: 164,
@@ -47,11 +46,6 @@ export const v3Steps = {
   arrival: {
     title: "Tus facturas empiezan a llegar",
     text: "La verificación del SII tarda unos segundos y la primera carga, unos minutos. Trae las compras de este mes y de los dos anteriores, y sigue sola aunque cierres la página.",
-    /** The invoices of the hero's example business, arriving. Same documents and totals as the opening scene. */
-    invoices: [
-      { vendor: "Distribuidora Andina Ltda.", folio: "48213", total: 533_477 },
-      { vendor: "Lácteos del Sur S.A.", folio: "90117", total: 221_102 },
-      { vendor: "Verduras La Vega SpA", folio: "15820", total: 181_475 },
-    ],
+    /** The hero's invoice and two more of the example business arrive: built from the industry in the component. */
   },
 } as const;

@@ -39,7 +39,7 @@ describe("server render of the new landing", () => {
     expect(dom.querySelectorAll("main")).toHaveLength(1);
   });
 
-  it("keeps the eight sections with their agreed H2", () => {
+  it("keeps every section with its agreed H2", () => {
     expect(about(/<section id=|H2|<h2>|salto de nivel/)).toEqual([]);
   });
 

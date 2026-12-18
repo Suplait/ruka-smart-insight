@@ -70,8 +70,10 @@ export function checkLanding(html, contract) {
   check(hero ? visibleText(hero.outerHTML).includes(contract.offer) : false, `#hero: falta «${contract.offer}»`);
   check(hero ? hrefs(hero).every((href) => !href.startsWith("/")) : true, "#hero: no lleva enlaces internos");
   for (const required of contract.requiredText) check(visible.includes(required), `falta el texto visible «${required}»`);
-  const clientsText = clients ? visibleText(clients.outerHTML) : "";
-  for (const biller of contract.billers) check(clientsText.includes(biller), `#clientes: falta el facturador «${biller}» como texto`);
+  // The billers are named in the integrations map, as text.
+  const integrations = document.getElementById("integraciones");
+  const integrationsText = integrations ? visibleText(integrations.outerHTML) : "";
+  for (const biller of contract.billers) check(integrationsText.includes(biller), `#integraciones: falta el facturador «${biller}» como texto`);
   for (const biller of contract.unnamedBillers) check(!new RegExp(`\\b${biller}\\b`).test(visible), `no se nombra «${biller}» en la portada`);
   check((visible.match(/Ruka/g) ?? []).length >= 6, "«Ruka» debe aparecer en H1, subtítulo, al menos 3 H2 o leads y el pie");
 

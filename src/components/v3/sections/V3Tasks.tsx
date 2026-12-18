@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { Link } from "react-router-dom";
 import { TaskScene } from "@/components/v3/tasks/TaskScene";
 import { useTasksStage } from "@/components/v3/tasks/useTasksStage";
+import { V3IndustrySwitch } from "@/components/v3/ui/V3IndustrySwitch";
 import { useV3Journey } from "@/components/v3/ui/V3Journey";
 import { V3_DECORATIVE } from "@/components/v3/ui/V3Window";
 import { useV3Tabs } from "@/components/v3/ui/v3Tabs";
 import { V3_ACTORS, V3_OBJECTIVES } from "@/content/v3/portal";
-import { V3_TASK_LINKS, V3_TASK_ORDER, v3Tasks, v3TasksBeyond } from "@/content/v3/tasks";
+import { V3_TASK_LINKS, V3_TASK_ORDER, v3Tasks } from "@/content/v3/tasks";
 import { trackV3, usePortalHref, type V3Objective } from "@/utils/v3Onboarding";
 import "@/styles/v3/tasks.css";
 
@@ -125,6 +126,9 @@ export function V3Tasks() {
           <p data-v3-reveal="" style={{ "--v3-i": 1 } as CSSProperties} className="v3-lead v3-tasks__lead">
             {v3Tasks.lead}
           </p>
+          <div data-v3-reveal="" style={{ "--v3-i": 2 } as CSSProperties}>
+            <V3IndustrySwitch />
+          </div>
         </header>
       </div>
       <div ref={trackRef} className="v3-tasks__track">
@@ -146,19 +150,6 @@ export function V3Tasks() {
             </div>
           </div>
         </div>
-      </div>
-      <div className="v3-container v3-tasks__beyond">
-        <h3 data-v3-reveal="" className="v3-tasks__beyond-title">
-          {v3TasksBeyond.title}
-        </h3>
-        <dl className="v3-tasks__beyond-list">
-          {v3TasksBeyond.items.map((item, index) => (
-            <div key={item.label} data-v3-reveal="" style={{ "--v3-i": index + 1 } as CSSProperties}>
-              <dt>{item.label}</dt>
-              <dd>{item.text}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

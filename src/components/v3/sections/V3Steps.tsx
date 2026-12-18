@@ -2,6 +2,7 @@ import { ArrowRight, BadgeCheck, Check, Globe, Lock } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { V3_OBJECTIVE_ICONS } from "@/components/v3/ui/V3AgentMark";
+import { useV3Industry } from "@/components/v3/ui/V3Industry";
 import { V3Heading, V3Section } from "@/components/v3/ui/V3Section";
 import { V3_DECORATIVE } from "@/components/v3/ui/V3Window";
 import { clp, plural } from "@/components/v3/ui/v3Format";
@@ -122,18 +123,23 @@ function AccountSheet() {
 /** Step 4 · so/stages/_platform.html.erb. */
 function PlatformSheet() {
   const screen = v3StepScreens.platform;
+  const { seed } = useV3Industry();
   return (
     <>
       <p className="v3-so-step">{stepCount(4)}</p>
       <p className="v3-so-title v3-steps-sheet__title">{screen.title}</p>
       <div className="v3-app-field">
         <span className="v3-app-field__label">{screen.label}</span>
-        <span className="v3-app-field__box">{screen.business}</span>
+        <span className="v3-app-field__box">{seed.business}</span>
       </div>
       <p className="v3-steps-sheet__address">
         <Globe strokeWidth={1.75} />
         <span>
-          {screen.addressLead} <strong>{screen.address}</strong>
+          {screen.addressLead}{" "}
+          <strong>
+            {seed.slug}
+            {screen.domain}
+          </strong>
         </span>
       </p>
       <p className="v3-steps-sheet__actions">
@@ -149,6 +155,7 @@ function PlatformSheet() {
 /** Step 5 · so/stages/_connection.html.erb, state «verified»: the result, never the form that asks for the key. */
 function ConnectionSheet() {
   const screen = v3StepScreens.data;
+  const { seed } = useV3Industry();
   const plan = planForVolume(screen.documents);
   return (
     <>
@@ -157,7 +164,7 @@ function ConnectionSheet() {
         <span className="v3-steps-sheet__badge">
           <BadgeCheck strokeWidth={1.75} />
         </span>
-        <strong>{screen.verified(screen.company)}</strong>
+        <strong>{screen.verified(seed.company)}</strong>
       </p>
       <div className="v3-steps-sheet__plan">
         <span className="v3-so-step">{V3_PLAN_COPY.recoTitle}</span>
@@ -259,6 +266,12 @@ function usePathLight(ref: RefObject<HTMLDivElement>) {
 export function V3Steps() {
   const pathRef = useRef<HTMLDivElement>(null);
   usePathLight(pathRef);
+  const { hero, scenes } = useV3Industry();
+  const arrivals = [
+    { folio: hero.invoice.folio, vendor: hero.invoice.issuer, total: hero.invoice.total },
+    { folio: scenes.purchases[1].folio, vendor: scenes.purchases[1].vendor, total: scenes.purchases[1].total },
+    { folio: scenes.purchases[2].folio, vendor: scenes.purchases[2].vendor, total: scenes.purchases[2].total },
+  ];
 
   return (
     <V3Section id={v3Steps.id} labelledBy="como-empiezas-title" className="v3-steps">
@@ -317,14 +330,14 @@ export function V3Steps() {
         <div {...V3_DECORATIVE} data-nosnippet="" className="v3-steps__visual">
           <span className="v3-steps__halo" />
           <ul className="v3-window v3-steps-slips">
-            {v3Steps.arrival.invoices.map((invoice, index) => (
+            {arrivals.map((invoice, index) => (
               <li key={invoice.folio} className="v3-steps-slip" style={{ "--v3-i": index } as CSSProperties}>
                 <span className="v3-steps-slip__sii">
                   <span>Factura electrónica</span>
                   <b>Nº {invoice.folio}</b>
                 </span>
                 <span className="v3-steps-slip__vendor">{invoice.vendor}</span>
-                <span className="v3-steps-slip__total">{clp(invoice.total)}</span>
+                <span className="v3-steps-slip__total">{invoice.total}</span>
               </li>
             ))}
           </ul>

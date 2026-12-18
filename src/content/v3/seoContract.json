@@ -18,6 +18,14 @@
       "h2": "Un agente de IA en cada tarea de tus compras."
     },
     {
+      "id": "plataforma",
+      "h2": "Compras, ventas y finanzas en un mismo lugar."
+    },
+    {
+      "id": "integraciones",
+      "h2": "Se conecta con lo que ya usas."
+    },
+    {
       "id": "clientes",
       "h2": "Empresas que operan con Ruka."
     },
@@ -51,7 +59,6 @@
     "Reunir mis facturas de compra"
   ],
   "clientHeadings": [
-    "Funciona con el SII y con tu facturador.",
     "Con el apoyo de"
   ],
   "billers": [
@@ -64,7 +71,6 @@
   ],
   "unnamedBillers": [
     "Bsale",
-    "Toteat",
     "Nubox",
     "Defontana"
   ],
@@ -124,7 +130,7 @@
       "href": "/productos/registro-de-compras"
     },
     {
-      "section": "clientes",
+      "section": "integraciones",
       "label": "Ver integraciones",
       "href": "/integraciones"
     },
@@ -174,7 +180,7 @@
     },
     {
       "question": "¿Tengo que cambiar mi facturador?",
-      "answer": "No. Sigues emitiendo donde ya lo haces."
+      "answer": "No. Sigues emitiendo donde ya lo haces. Y si lo prefieres, Ruka también es facturador de mercado: puedes emitir tus documentos en Ruka."
     },
     {
       "question": "¿Necesito mi clave del SII para probar?",

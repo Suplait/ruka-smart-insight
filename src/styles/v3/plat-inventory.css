@@ -1,0 +1,722 @@
+/*
+ * Ruka V3 landing · «plataforma», module «Inventario teórico» (InventoryModuleScene.tsx).
+ * «El nivel que debería haber»: one glass jar for one supply. The month starts at its initial level, the
+ * purchases pour in from the top, the sales drain from the tap, and the jar stops at the dashed line of what
+ * there should be. The count sits lower; the hatched band between them is the difference.
+ *
+ * Geometry is in units of the scene canvas (1em); the two streams in the component follow these numbers.
+ * Levels come from the component as shares of the jar: --l0 initial, --l1 peak, --l2 expected, --l3 counted.
+ * Entrance: CSS animations once the scene is seen (data-seen), replayed each time the tab becomes active.
+ */
+
+/* ------------------------------------------------------------------ Canvas (phones: 31 x 44) */
+
+.v3-plat-scene--inventory {
+  padding-top: 0.6em;
+}
+
+.v3-pin {
+  --pin-h: 44;
+  /* The jar, in canvas units. */
+  --jx: 10.5;
+  --jy: 7.6;
+  --jw: 10;
+  --jh: 32.4;
+  /* From the right edge of the jar's inside to the end of the readouts, and the readouts' column. */
+  --reach: 11;
+  --col: 8.8;
+  --pink: #ff5fa2;
+  --gold: #ffd76a;
+  position: relative;
+  height: calc(var(--pin-h) * 1em);
+  font-family: var(--v3-font);
+  transform-style: preserve-3d;
+}
+
+.v3-pin p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------------ The supply's tag */
+
+.v3-pin-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  transform: translateZ(2em);
+  transform-style: preserve-3d;
+}
+
+.v3-plat-sheet--pin-tag {
+  --w: auto;
+  width: max-content;
+}
+
+.v3-plat-sheet--pin-tag .v3-plat-sheet__paper {
+  border-radius: 0.7em;
+}
+
+.v3-pin-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.75em 0.8em 0.75em 1.1em;
+  font-family: var(--app-font);
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pin-tag > b {
+  color: var(--app-strong);
+  font-size: 1.32em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.v3-pin-boost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.22em 0.62em;
+  border-radius: 99em;
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+  font-size: 0.95em;
+  font-weight: 600;
+}
+
+.v3-plat-scene .v3-pin-boost > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* ------------------------------------------------------------------ The jar */
+
+.v3-pin-floor {
+  position: absolute;
+  top: calc((var(--jy) + var(--jh)) * 1em - 2.2em);
+  left: calc((var(--jx) + var(--jw) / 2) * 1em - 11em);
+  width: 22em;
+  height: 4.4em;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(3 5 12 / 0.7), rgb(3 5 12 / 0.25) 45%, transparent 75%),
+    radial-gradient(closest-side, rgb(130 154 255 / 0.4), transparent);
+}
+
+.v3-pin-jar {
+  position: absolute;
+  top: calc(var(--jy) * 1em);
+  left: calc(var(--jx) * 1em);
+  width: calc(var(--jw) * 1em);
+  height: calc(var(--jh) * 1em);
+  transform: translateZ(1em);
+}
+
+.v3-pin-jar > * {
+  position: absolute;
+}
+
+/* The glass body: open at the top, rounded at the bottom, lit from above and the left. */
+.v3-pin-glass {
+  inset: 1em 0 0;
+  border: 1px solid rgb(226 232 255 / 0.42);
+  border-top: 0;
+  border-radius: 0 0 2.6em 2.6em / 0 0 1.5em 1.5em;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.05) 26%, rgb(255 255 255 / 0.02) 62%, rgb(255 255 255 / 0.13));
+  box-shadow:
+    inset 0 -1.2em 2.4em rgb(160 180 255 / 0.12),
+    0 0 5em rgb(110 138 255 / 0.2);
+}
+
+.v3-pin-rim {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2em;
+  border: 1.5px solid rgb(240 244 255 / 0.78);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02));
+  box-shadow: 0 0 1.2em rgb(200 212 255 / 0.25);
+}
+
+.v3-pin-tube,
+.v3-pin-scale {
+  top: 1em;
+  right: 0.55em;
+  bottom: 0.55em;
+  left: 0.55em;
+}
+
+.v3-pin-tube {
+  overflow: hidden;
+  border-radius: 0 0 2.2em 2.2em / 0 0 1.25em 1.25em;
+}
+
+.v3-pin-liquid,
+.v3-pin-gap {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+.v3-pin-liquid {
+  bottom: 0;
+  height: calc(var(--l3) * 1%);
+  background: linear-gradient(90deg, #3b53d2, #6e85ff 30%, #5d75f4 58%, #2c42b6);
+  box-shadow: inset 0 0 2em rgb(170 186 255 / 0.25);
+}
+
+/* The surface, seen from a little above. */
+.v3-pin-liquid::before {
+  content: "";
+  position: absolute;
+  top: -0.7em;
+  right: 0;
+  left: 0;
+  height: 1.4em;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #8b9eff, #c3cdff 40%, #a5b4ff);
+  box-shadow: 0 0 1.2em rgb(169 184 255 / 0.6);
+}
+
+/* What should be there and is not: hatched, between the count and the dashed line. */
+.v3-pin-gap {
+  bottom: calc(var(--l3) * 1%);
+  height: calc((var(--l2) - var(--l3)) * 1%);
+  background:
+    repeating-linear-gradient(-45deg, rgb(255 95 162 / 0.85) 0 0.13em, transparent 0.13em 0.5em),
+    rgb(255 95 162 / 0.16);
+}
+
+/* Graduations on the glass. */
+.v3-pin-ticks {
+  top: 3.4em;
+  right: 1em;
+  bottom: 2.4em;
+  width: 1em;
+  background: repeating-linear-gradient(to top, rgb(255 255 255 / 0.5) 0 1px, transparent 1px 2.2em);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
+  mask-image: linear-gradient(to right, transparent, #000 40%);
+  opacity: 0.55;
+}
+
+/* The highlight of the light on the glass, in front of the liquid. */
+.v3-pin-gloss {
+  top: 2em;
+  bottom: 1.8em;
+  left: 1.1em;
+  width: 0.9em;
+  border-radius: 1em;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1) 45%, rgb(255 255 255 / 0.28));
+  filter: blur(0.12em);
+  opacity: 0.75;
+}
+
+/* The tap the sales drain through: white, like the paper of the other scenes. */
+.v3-pin-tap {
+  right: -1.5em;
+  bottom: 2.3em;
+  width: 2em;
+  height: 0.9em;
+  border-radius: 0.2em 0.45em 0.45em 0.2em;
+  background: linear-gradient(180deg, #ffffff, #c9d2f2);
+  box-shadow: 0 0.3em 0.8em rgb(3 5 12 / 0.5);
+}
+
+.v3-pin-tap::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0.15em;
+  width: 0.6em;
+  height: 0.55em;
+  border-radius: 0 0 0.2em 0.2em;
+  background: linear-gradient(90deg, #dfe5fb, #a9b5de);
+}
+
+/* ------------------------------------------------------------------ Levels and their readouts */
+
+.v3-pin-scale {
+  transform-style: preserve-3d;
+}
+
+.v3-pin-mark,
+.v3-pin-start {
+  position: absolute;
+  height: 0;
+}
+
+.v3-pin-mark::before,
+.v3-pin-start::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+.v3-pin-read {
+  position: absolute;
+  display: grid;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pin-read > small {
+  color: var(--v3-fg-soft);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.v3-plat-scene .v3-pin-read > b {
+  color: var(--v3-fg);
+  font-size: 2.8em;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.v3-plat-scene .v3-pin-read > b > small {
+  color: inherit;
+  font-size: 0.4em;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+.v3-pin-mark {
+  right: calc(var(--reach) * -1em);
+  left: -0.9em;
+}
+
+.v3-pin-mark > .v3-pin-read {
+  left: calc(100% - var(--col) * 1em);
+}
+
+/* What there should be: a dashed line that glows, the result of the month. */
+.v3-pin-mark--should {
+  bottom: calc(var(--l2) * 1%);
+}
+
+.v3-pin-mark--should::before {
+  top: -0.09em;
+  height: 0.18em;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 0.75em, transparent 0.75em 1.15em);
+  filter: drop-shadow(0 0 0.3em rgb(255 215 106 / 0.9));
+  transform-origin: left center;
+}
+
+.v3-pin-mark--should > .v3-pin-read {
+  bottom: 0.45em;
+  gap: 0.12em;
+}
+
+.v3-plat-scene .v3-pin-mark--should .v3-pin-read > small {
+  color: var(--gold);
+}
+
+.v3-plat-scene .v3-pin-mark--should .v3-pin-read > b {
+  color: #fff3cf;
+  text-shadow: 0 0 0.5em rgb(255 215 106 / 0.45);
+}
+
+/* What was counted: a plain line at the liquid's surface. */
+.v3-pin-mark--count {
+  bottom: calc(var(--l3) * 1%);
+}
+
+.v3-pin-mark--count::before {
+  top: -0.06em;
+  height: 0.12em;
+  background: rgb(242 244 251 / 0.85);
+  transform-origin: left center;
+}
+
+.v3-pin-mark--count > .v3-pin-read {
+  top: 0.5em;
+  gap: 0.18em;
+}
+
+/* Where the month started. */
+.v3-pin-start {
+  right: 0;
+  bottom: calc(var(--l0) * 1%);
+  left: -1.3em;
+}
+
+.v3-pin-start::before {
+  top: 0;
+  border-top: 1px dashed rgb(242 244 251 / 0.5);
+}
+
+.v3-pin-start > .v3-pin-read {
+  right: calc(100% + 0.45em);
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  transform: translateY(-50%);
+}
+
+.v3-plat-scene .v3-pin-start .v3-pin-read > small {
+  color: var(--v3-fg-muted);
+}
+
+.v3-plat-scene .v3-pin-start .v3-pin-read > b {
+  color: var(--v3-fg-soft);
+  font-size: 1.7em;
+}
+
+/* The difference: a bracket over the gap and its figure, on the left of the jar. */
+.v3-pin-diff {
+  position: absolute;
+  right: calc(100% + 1.25em);
+  bottom: calc(var(--l3) * 1%);
+  display: flex;
+  align-items: center;
+  height: calc((var(--l2) - var(--l3)) * 1%);
+  border-right: 0.16em solid var(--pink);
+}
+
+.v3-pin-diff::before,
+.v3-pin-diff::after {
+  content: "";
+  position: absolute;
+  right: -0.16em;
+  width: 0.6em;
+  height: 0.16em;
+  background: var(--pink);
+}
+
+.v3-pin-diff::before {
+  top: 0;
+}
+
+.v3-pin-diff::after {
+  bottom: 0;
+}
+
+.v3-plat-scene .v3-pin-diff > b {
+  margin-right: 0.55em;
+  padding: 0.12em 0.42em 0.16em;
+  border-radius: 0.32em;
+  background: linear-gradient(180deg, #ff6aab, #e23887);
+  box-shadow: 0 0 1.2em rgb(255 95 162 / 0.55), 0 0.3em 0.8em rgb(3 5 12 / 0.45);
+  color: #ffffff;
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pin-diff > b > small {
+  color: inherit;
+  font-size: 0.48em;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------ The two streams */
+
+.v3-pin-flows,
+.v3-pin-flows > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.v3-pin-flows {
+  transform: translateZ(1.6em);
+}
+
+.v3-plat-scene .v3-pin-flows > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.v3-plat-scene .v3-pin-flows__wide {
+  display: none;
+}
+
+.v3-pin-stream {
+  stroke: #b8c5ff;
+  stroke-width: 0.34;
+  stroke-linecap: round;
+  stroke-dasharray: 0 0.06;
+  filter: drop-shadow(0 0 0.25px rgb(169 184 255 / 0.9));
+}
+
+.v3-pin-flow {
+  position: absolute;
+  display: grid;
+  gap: 0.1em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateZ(1.6em);
+}
+
+.v3-plat-scene .v3-pin-flow > b {
+  color: var(--v3-fg);
+  font-size: 2.1em;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.v3-plat-scene .v3-pin-flow > small {
+  color: var(--v3-brand-soft);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.v3-pin-flow--in {
+  top: 3.5em;
+  left: 0.6em;
+}
+
+.v3-pin-flow--out {
+  top: 39.4em;
+  left: 23.5em;
+}
+
+/* ------------------------------------------------------------------ Wide screens: 56 x 42 */
+
+@media (min-width: 860px) {
+  .v3-plat__scene .v3-plat-scene--inventory {
+    padding-top: 1.5em;
+  }
+
+  .v3-pin {
+    --pin-h: 42;
+    --jx: 21;
+    --jy: 6.6;
+    --jw: 13;
+    --jh: 34;
+    --reach: 16;
+    --col: 12;
+  }
+
+  .v3-plat-scene .v3-pin-tag > b {
+    font-size: 1.5em;
+  }
+
+  .v3-pin-glass {
+    border-radius: 0 0 3.2em 3.2em / 0 0 1.8em 1.8em;
+  }
+
+  .v3-pin-tube {
+    border-radius: 0 0 2.8em 2.8em / 0 0 1.5em 1.5em;
+  }
+
+  .v3-pin-tap {
+    right: -1.7em;
+    bottom: 2.4em;
+    width: 2.3em;
+    height: 1em;
+  }
+
+  .v3-plat-scene .v3-pin-read > small {
+    font-size: 1.15em;
+  }
+
+  .v3-plat-scene .v3-pin-read > b {
+    font-size: 3.6em;
+  }
+
+  .v3-plat-scene .v3-pin-diff > b {
+    font-size: 2.5em;
+  }
+
+  .v3-plat-scene .v3-pin-flow > b {
+    font-size: 2.6em;
+  }
+
+  .v3-plat-scene .v3-pin-flow > small {
+    font-size: 1.15em;
+  }
+
+  .v3-pin-flow--in {
+    top: 2.4em;
+    left: 6.4em;
+  }
+
+  .v3-pin-flow--out {
+    top: 36.3em;
+    left: 41.2em;
+  }
+
+  .v3-plat-scene .v3-pin-flows__wide {
+    display: block;
+  }
+
+  .v3-plat-scene .v3-pin-flows__narrow {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Entrance: the month, in 1.6 s */
+
+/*
+ * 0-0.4 s the jar arrives at its initial level; 0.3-0.7 the purchases pour in to the peak; 0.72-1.08 the
+ * sales drain it to the dashed line, which lights up; 1.18-1.45 the liquid sinks to the count and the gap
+ * is hatched. Only once JS marks the scene seen, so the server HTML and reduced motion show the end.
+ */
+.v3-plat__scene[data-seen="false"] :is(.v3-pin-jar, .v3-pin-floor, .v3-pin-flow, .v3-pin-stream) {
+  opacity: 0;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pin-liquid {
+  height: calc(var(--l0) * 1%);
+}
+
+.v3-plat__scene[data-seen="false"] :is(.v3-pin-gap, .v3-pin-diff, .v3-pin-mark) {
+  opacity: 0;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-jar,
+.v3-plat__scene[data-seen="true"] .v3-pin-floor {
+  animation: v3-pin-arrive 420ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-liquid {
+  animation: v3-pin-month 1150ms 300ms both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-flow--in {
+  animation: v3-pin-fade 320ms 220ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-stream--in {
+  animation:
+    v3-pin-fade 200ms 240ms both,
+    v3-pin-pour 480ms 240ms linear both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-flow--out {
+  animation: v3-pin-fade 320ms 660ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-stream--out {
+  animation:
+    v3-pin-fade 200ms 680ms both,
+    v3-pin-pour 420ms 680ms linear both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-mark--should::before {
+  animation: v3-pin-draw 300ms 1000ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-mark--should > .v3-pin-read {
+  animation: v3-pin-fade 340ms 1080ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-mark--count::before {
+  animation: v3-pin-draw 300ms 1300ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-mark--count > .v3-pin-read {
+  animation: v3-pin-fade 340ms 1340ms var(--v3-ease-out) both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-gap {
+  animation: v3-pin-show 260ms 1300ms linear both;
+}
+
+.v3-plat__scene[data-seen="true"] .v3-pin-diff {
+  animation: v3-pin-pop 380ms 1420ms var(--v3-ease-out) both;
+}
+
+/* On the tabbed stage the month replays each time its tab is opened; the module that leaves fades out. */
+@media (min-width: 860px) {
+  .v3-plat__panel[data-state="inactive"] .v3-pin {
+    opacity: 0;
+    transition: opacity var(--v3-plat-t-out) linear;
+  }
+
+  .v3-plat__panel[data-state="inactive"] :is(.v3-pin-jar, .v3-pin-floor, .v3-pin-liquid, .v3-pin-flow, .v3-pin-stream, .v3-pin-read, .v3-pin-gap, .v3-pin-diff) {
+    animation: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pin-mark--should::before,
+  .v3-plat__panel[data-state="inactive"] .v3-pin-mark--count::before {
+    animation: none;
+  }
+}
+
+@keyframes v3-pin-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.4em, 1em);
+  }
+}
+
+@keyframes v3-pin-month {
+  0% {
+    height: calc(var(--l0) * 1%);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  35% {
+    height: calc(var(--l1) * 1%);
+  }
+  37% {
+    height: calc(var(--l1) * 1%);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  68% {
+    height: calc(var(--l2) * 1%);
+  }
+  77% {
+    height: calc(var(--l2) * 1%);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  100% {
+    height: calc(var(--l3) * 1%);
+  }
+}
+
+@keyframes v3-pin-fade {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+@keyframes v3-pin-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes v3-pin-pour {
+  from {
+    stroke-dashoffset: 0.24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes v3-pin-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes v3-pin-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-pin,
+  .v3-pin *,
+  .v3-pin *::before,
+  .v3-pin *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

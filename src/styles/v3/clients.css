@@ -3,7 +3,7 @@
  * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
  *
  * A room of the night with one light: a wide glow that falls from above on the two figures. Everything else is
- * type and air: the logos in one ink, the quote set large, and two quiet facts on a hairline.
+ * type and air: the logos in one ink, the quote set large, and one quiet fact on a hairline (who backs it).
  */
 
 .v3-clientes {
@@ -233,7 +233,7 @@
   color: var(--v3-fg-muted);
 }
 
-/* Text link with an arrow: the two body links of this room. */
+/* Text link with an arrow: the body link of this room. */
 .v3-clientes__more {
   display: inline-flex;
   align-items: center;
@@ -270,7 +270,7 @@
   }
 }
 
-/* ------------------------------------------------------------------ Two quiet facts, each on its hairline */
+/* ------------------------------------------------------------------ One quiet fact on its hairline */
 
 .v3-clientes__base {
   display: grid;
@@ -300,36 +300,6 @@
   line-height: 1.2;
   letter-spacing: -0.018em;
   text-wrap: balance;
-}
-
-.v3-clientes__list {
-  display: grid;
-  justify-items: start;
-  gap: var(--v3-s-4);
-  min-width: 0;
-}
-
-.v3-clientes__names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--v3-s-2) 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--v3-fg-soft);
-  font-size: var(--v3-fs-lead);
-  line-height: 1.4;
-  letter-spacing: -0.008em;
-}
-
-.v3-clientes__names > li {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.v3-clientes__names > li:not(:last-child) {
-  margin-right: var(--v3-s-5);
 }
 
 .v3-clientes__backers {
@@ -374,23 +344,6 @@
     align-items: start;
     gap: var(--v3-gap);
     padding-block: var(--v3-s-8);
-  }
-
-  .v3-clientes__names {
-    font-size: 19px;
-  }
-
-  /* One line here, so the names can be ruled apart. */
-  .v3-clientes__names > li:not(:last-child) {
-    margin-right: 0;
-  }
-
-  .v3-clientes__names > li:not(:last-child)::after {
-    content: "";
-    width: 1px;
-    height: 0.85em;
-    margin-inline: var(--v3-s-4);
-    background: var(--v3-line-strong);
   }
 
   .v3-clientes__backers {

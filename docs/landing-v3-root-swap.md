@@ -61,6 +61,10 @@ mismas afirmaciones pasan a proteger la portada.
       consulta. Un export de la propiedad de dominio no sirve: mezcla
       subdominios de clientes y sus consultas no traen página. Se guarda fuera
       del repositorio.
+- [ ] `https://onboarding.ruka.ai` (destino de «Empezar gratis», con
+      `?stage=` y `?objective=`) e `https://ingresa.ruka.ai` (destino de
+      «Entrar a Ruka») responden en producción. Si alguno cambia, se ajusta con
+      `VITE_SELFONBOARDING_URL` o `VITE_LOGIN_URL` en el build.
 - [ ] Copia del HTML y de las cabeceras actuales de `/`.
 - [ ] Release activo anotado: `readlink /var/www/ruka-smart-insight/current`.
 - [ ] Línea base de Lighthouse de la raíz actual (móvil y escritorio, mediana
