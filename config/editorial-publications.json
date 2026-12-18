@@ -36,6 +36,24 @@
       "status": "approved"
     },
     {
+      "path": "/casos-de-exito/chile-nativo-travel",
+      "kind": "product",
+      "intent": "Entender cómo Chile Nativo Travel usa Ruka para registrar compras y recepciones en temporada",
+      "sources": [
+        "https://chilenativo.travel",
+        "https://www.ruka.ai/productos/registro-de-compras"
+      ],
+      "reviewer": "Lorenzo (Ruka) confirmó la aprobación editorial y el permiso del cliente para publicar su nombre, cifras de uso y cita",
+      "capabilities": [
+        "purchase-intake"
+      ],
+      "owner": "Ruka · Editorial",
+      "author": "Ruka · Editorial",
+      "reviewedAt": "2026-12-18",
+      "reviewWithinDays": 180,
+      "status": "approved"
+    },
+    {
       "path": "/novedades",
       "kind": "navigation",
       "intent": "Encontrar mejoras y recursos publicados sin confundirlos con habilitaciones de producto",
