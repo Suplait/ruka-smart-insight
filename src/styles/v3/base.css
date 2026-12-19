@@ -3461,3 +3461,10 @@ label.v3-so-row__main::after {
     transform: none;
   }
 }
+
+/* Below the fold, a section is styled and laid out only when it nears the viewport. The first paint then
+   pays for the hero alone; `auto` remembers each section's real height once seen, so scroll and anchors hold. */
+.v3-main > section.v3-section:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
