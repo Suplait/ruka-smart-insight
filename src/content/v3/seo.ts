@@ -31,7 +31,7 @@ export const V3_SEO = {
   imageType: "image/png",
   imageWidth: 1200,
   imageHeight: 630,
-  imageAlt: "Ruka: agentes de IA que ordenan tus compras, costos y pagos desde tus facturas del SII",
+  imageAlt: "Ruka: agentes de IA para operar tu negocio, sobre una factura de compra del SII",
   twitterCard: "summary_large_image",
   // The handle of the X profile listed in organization.json.
   twitterSite: `@${organization.sameAs.find((url) => url.startsWith("https://x.com/"))?.split("/").at(-1) ?? "ruka__ai"}`,
@@ -62,6 +62,9 @@ const FEATURES = [
   "Recepción de mercadería antes de pagar",
   "Insumos agrupados con IA",
   "Costos y márgenes por producto",
+  "Ventas del SII y de tu punto de venta",
+  "Facturación electrónica",
+  "Inventario teórico",
 ];
 
 /** One Offer per priced plan; the contact plan has no price and is never published as an Offer of 0. */

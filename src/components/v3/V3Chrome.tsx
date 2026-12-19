@@ -28,12 +28,14 @@ import "@/styles/v3/chrome.css";
 const SubdomainModal = lazy(() => import("@/components/SubdomainModal"));
 
 /** «En esta página»: the anchors the «Producto» panel and the phone menu offer, in the order of the site's spec. */
-const PAGE_LINKS = [
+export type V3PageLink = { id: string; label: string };
+
+const PAGE_LINKS: readonly V3PageLink[] = [
   { id: "tareas", label: "Qué resuelve" },
   { id: "como-empiezas", label: "Cómo empiezas" },
   { id: "seguridad", label: "Seguridad" },
   { id: "preguntas", label: "Preguntas" },
-] as const;
+];
 
 /** Sections whose presence on screen the chrome follows, in the order of the page. */
 const TRACKED_SECTIONS = ["tareas", "precios", "seguridad", "como-empiezas", "preguntas"] as const;
@@ -165,7 +167,8 @@ function SiteNavLink({ link, className, current, ariaLabel, onNavigate, children
 
 type PanelName = "" | "product" | "industries";
 
-export function V3Header() {
+/** The site header. `pageLinks` are the anchors of «En esta página»; each page of the site passes its own. */
+export function V3Header({ pageLinks = PAGE_LINKS }: { pageLinks?: readonly V3PageLink[] } = {}) {
   const uid = useId();
   const ids = { product: `${uid}-product`, industries: `${uid}-industries`, menu: `${uid}-menu` };
   const [scrolled, setScrolled] = useState(false);
@@ -354,7 +357,7 @@ export function V3Header() {
                     <div className="v3-panel__zone v3-panel__zone--page">
                       <p className="v3-panel__label">En esta página</p>
                       <ul className="v3-panel__anchors">
-                        {PAGE_LINKS.map((item) => (
+                        {pageLinks.map((item) => (
                           <li key={item.id}>
                             <a href={`#${item.id}`} className="v3-panel__anchor" aria-current={current === item.id ? "location" : undefined} onClick={closePanel}>
                               {item.label}
@@ -473,7 +476,7 @@ export function V3Header() {
                 <div className="v3-menu__group">
                   <p className="v3-menu__label">En esta página</p>
                   <ul className="v3-menu__pairs">
-                    {PAGE_LINKS.map((item) => (
+                    {pageLinks.map((item) => (
                       <li key={item.id}>
                         <a href={`#${item.id}`} className="v3-menu__link" onClick={closeAll}>
                           {item.label}

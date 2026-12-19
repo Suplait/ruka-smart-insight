@@ -118,15 +118,6 @@
       ]
     },
     {
-      "source": "/v3",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
       "source": "/webinar",
       "headers": [
         {
@@ -194,6 +185,11 @@
     },
     {
       "source": "/v2/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/v3/:path*",
       "destination": "/",
       "permanent": true
     },
@@ -765,14 +761,6 @@
     {
       "source": "/whatsapp/",
       "destination": "/whatsapp/index.html"
-    },
-    {
-      "source": "/v3",
-      "destination": "/v3/index.html"
-    },
-    {
-      "source": "/v3/",
-      "destination": "/v3/index.html"
     },
     {
       "source": "/webinar",

@@ -2,10 +2,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { renderToString } from "react-dom/server";
 import { Helmet } from "react-helmet";
-import { StaticRouter } from "react-router-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bodyText } from "../../scripts/seo-body-text.mjs";
-import { InternalRouteSeo } from "@/components/seo/InternalRouteSeo";
 import { V3Seo } from "@/components/seo/V3Seo";
 import internalRoutes from "@/content/internalRouteSeo.json";
 import organization from "@/content/organization.json";
@@ -46,25 +44,19 @@ describe("metadata of the new landing", () => {
     expect(V3_SEO.imageUrl).toBe("https://www.ruka.ai/ruka-compras-costos-pagos-og.png");
   });
 
-  it("while under review, /v3 shows the same title, description and heading, and is not indexed", () => {
-    const review = internalRoutes["/v3"];
-    expect(review).toEqual({ title: V3_SEO.title, description: V3_SEO.description, heading: V3_SEO.heading });
-    renderToString(<StaticRouter location="/v3"><InternalRouteSeo /></StaticRouter>);
-    const head = Helmet.renderStatic();
-    expect(head.meta.toString()).toContain('name="robots" content="noindex, nofollow, noarchive"');
-    expect(head.link.toString()).toContain('rel="canonical" href="https://www.ruka.ai/v3"');
-    expect(head.script.toString()).toBe("");
-  });
-
-  it("publishes no structured data and no indexable robots from the page itself while it is noindex", () => {
+  it("is the root: /v3 left the review routes and the page mounts its own indexable head", () => {
+    expect(contract.path).toBe("/");
+    expect(contract.indexable).toBe(true);
+    expect("/v3" in internalRoutes).toBe(false);
     const { head } = renderV3OnServer();
-    if (contract.indexable) return;
-    expect(head).not.toContain("application/ld+json");
-    expect(head).not.toContain("max-image-preview");
+    expect(head).toContain("application/ld+json");
+    expect(head).toContain('rel="canonical" href="https://www.ruka.ai/"');
+    expect(head).toContain("max-image-preview:large");
+    expect(head).not.toContain("noindex");
   });
 });
 
-describe("head of the root, ready but not mounted", () => {
+describe("head of the root", () => {
   const render = () => {
     renderToString(<V3Seo />);
     const head = Helmet.renderStatic();

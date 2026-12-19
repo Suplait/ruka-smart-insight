@@ -5,7 +5,7 @@ import V3 from "@/pages/V3";
 import { clp } from "@/components/v3/ui/v3Format";
 import { v3HeroInvoice, v3HeroLines, v3HeroStages } from "@/content/v3/hero";
 import { V3_CTA, V3_EXAMPLE, V3_TRIAL_DAYS, recipeMetrics, trialLastFreeDay } from "@/content/v3/portal";
-import { buildPortalUrl } from "@/utils/v3Onboarding";
+import { buildPortalUrl, storedPortalAttribution } from "@/utils/v3Onboarding";
 
 // No polyfills on purpose: jsdom has neither matchMedia nor IntersectionObserver, and the page must render
 // complete without them. The one test that needs an observer installs its own and removes it.
@@ -17,7 +17,7 @@ afterEach(() => {
 
 const renderV3 = () => render(<MemoryRouter initialEntries={["/v3"]}><V3 /></MemoryRouter>);
 
-const PORTAL = "https://onboarding.ruka.ai/";
+const PORTAL = "https://onboarding.ruka.ai/selfonboarding";
 const LOGIN = "https://ingresa.ruka.ai/";
 
 describe("self-onboarding links of /v3", () => {
@@ -41,6 +41,29 @@ describe("self-onboarding links of /v3", () => {
     const url = new URL(buildPortalUrl({}, "?utm_campaign=con%20espacios", { utm_source: "newsletter", utm_campaign: "marzo" }));
     expect(url.searchParams.get("utm_source")).toBe("newsletter");
     expect(url.searchParams.has("utm_campaign")).toBe(false);
+  });
+
+  it("keeps the campaign of the lead record after the visitor moved to another page", () => {
+    const touch = { utm_source: "google", utm_medium: "cpc", utm_term: "ruka", gclid: "abc123" };
+    localStorage.setItem("ruka_lead_attribution_v1", JSON.stringify({ expires_at: Date.now() + 60_000, first_touch: {}, last_non_direct_touch: touch }));
+    try {
+      expect(storedPortalAttribution()).toMatchObject(touch);
+      const url = new URL(buildPortalUrl({ objective: "prices" }, "?gclid=abc123", storedPortalAttribution()));
+      expect(url.pathname).toBe("/selfonboarding");
+      expect(url.searchParams.get("utm_term")).toBe("ruka");
+      expect(url.searchParams.get("gclid")).toBe("abc123");
+    } finally {
+      localStorage.removeItem("ruka_lead_attribution_v1");
+    }
+  });
+
+  it("ignores an expired lead record", () => {
+    localStorage.setItem("ruka_lead_attribution_v1", JSON.stringify({ expires_at: Date.now() - 1, last_non_direct_touch: { utm_source: "old" } }));
+    try {
+      expect(storedPortalAttribution().utm_source).not.toBe("old");
+    } finally {
+      localStorage.removeItem("ruka_lead_attribution_v1");
+    }
   });
 
   it("sends returning users and sales conversations to their own doors", () => {

@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { V3_CTA, V3_OFFER, V3_OFFER_AFTER } from "@/content/v3/portal";
 import { cn } from "@/lib/utils";
-import { trackV3, usePortalHref, type V3Objective } from "@/utils/v3Onboarding";
+import { trackV3, trackV3Exit, usePortalHref, type V3Objective } from "@/utils/v3Onboarding";
 import { useV3Journey } from "./V3Journey";
 
 /** A fixed task, or "active" to follow the task the visitor is looking at (V3Journey). */
@@ -40,7 +40,7 @@ export function V3Cta({ location, size = "md", objective, variant = "solid", blo
       href={href}
       data-v3-cta={inline ? "" : undefined}
       className={cn("v3-btn", size !== "md" && `v3-btn--${size}`, variant === "ghost" && "v3-btn--ghost", block && "v3-btn--block", className)}
-      onClick={() => trackV3("v3_cta_click", { cta_location: location, cta_target: "selfonboarding", ...(target ? { objective: target } : {}) })}
+      onClick={(click) => trackV3Exit(click, "v3_cta_click", { cta_location: location, cta_target: "selfonboarding", ...(target ? { objective: target } : {}) })}
     >
       {V3_CTA}
       <ArrowRight aria-hidden="true" className="v3-btn__icon" strokeWidth={2.25} />
@@ -65,7 +65,7 @@ export function V3TalkLink({ location, children, variant = "link", className }: 
     <a
       href={href}
       className={cn(DOOR_CLASS[variant], className)}
-      onClick={() => trackV3("v3_cta_click", { cta_location: location, cta_target: "conversemos" })}
+      onClick={(click) => trackV3Exit(click, "v3_cta_click", { cta_location: location, cta_target: "conversemos" })}
     >
       {children}
     </a>
@@ -79,7 +79,7 @@ export function V3ResumeLink({ location, children, variant = "link", className }
     <a
       href={href}
       className={cn(DOOR_CLASS[variant], className)}
-      onClick={() => trackV3("v3_cta_click", { cta_location: location, cta_target: "resume" })}
+      onClick={(click) => trackV3Exit(click, "v3_cta_click", { cta_location: location, cta_target: "resume" })}
     >
       {children}
     </a>

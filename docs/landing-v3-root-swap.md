@@ -2,11 +2,31 @@
 
 El landing nuevo (`src/pages/V3.tsx`) se publica en dos fases.
 
-- **Fase A (vigente).** Vive en `/v3`, prerenderizado completo, con
+- **Fase A (cerrada).** Vivió en `/v3`, prerenderizado completo, con
   `noindex, nofollow, noarchive` en la meta y en la cabecera `X-Robots-Tag`,
   sin JSON-LD y fuera del sitemap.
-- **Fase B (este documento).** Reemplaza a la portada en `https://www.ruka.ai/`,
-  indexable y con datos estructurados. `/v3` pasa a redirigir a `/`.
+- **Fase B (aplicada en el código, diciembre de 2026).** Reemplaza a la portada
+  en `https://www.ruka.ai/`, indexable y con datos estructurados. `/v3` redirige
+  a `/` conservando la query. La tabla «Cambios del PR» está hecha, con dos
+  diferencias: el H1 es «Agentes de IA para operar tu negocio.» (sin la marca;
+  la marca queda en el title) y `LandingV2` ya se borró junto con
+  `landingV2Seo.json`, `LandingV2Seo.tsx` y `src/components/landing-v2/`.
+  Siguen pendientes las tareas manuales de «Antes de empezar», «Publicación» y
+  «Verificación».
+
+## Tracking hacia el self-onboarding
+
+- Los botones apuntan a `https://onboarding.ruka.ai/selfonboarding`, no a la
+  raíz del host: su redirección (`routes.rb` de ruka_v3) descarta la query y con
+  ella `stage`, `objective`, UTMs y click ids.
+- Cada enlace lleva las UTMs y un click id (`gclid`, `gbraid`, `wbraid`,
+  `fbclid` o `msclkid`) de la URL actual o, si el visitante ya cambió de
+  página, del registro de atribución (`ruka_lead_attribution_v1`) o del store
+  de UTMs. `buildPortalUrl` en `src/utils/v3Onboarding.ts`.
+- `trackV3Exit` espera a que GTM procese `v3_cta_click` (`eventCallback`, como
+  máximo 1 s) antes de salir: el contenedor se carga con la primera interacción
+  y sin esa espera un clic inmediato se perdería.
+- En ruka_v3, el GTM del portal depende de `GTM_CONTAINER_ID` en el entorno.
 
 La portada actual solo posiciona por marca. El cambio no debe perder nada de
 eso: URL y canonical, la marca en el title y en el H1, los `@id` del grafo,

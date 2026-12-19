@@ -154,20 +154,20 @@
   margin: 0;
   color: #fff;
   font-family: var(--v3-font);
-  font-size: clamp(46px, 6.2vw, 104px);
+  /* Sized to the copy column: «operar tu negocio.» must fit its line beside the invoice. */
+  font-size: clamp(42px, 4.5vw, 66px);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.02;
   letter-spacing: -0.042em;
   text-wrap: balance;
 }
 
 .v3h-h1 span {
   color: #a9b8ff;
-  white-space: nowrap;
 }
 
 .v3h-sub {
-  max-width: 29em;
+  max-width: min(27em, 100%);
   margin: 30px 0 0;
   color: #a9b1c6;
   font-size: clamp(17px, 1.3vw, 20px);

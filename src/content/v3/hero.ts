@@ -7,10 +7,10 @@ import { V3_DEFAULT_INDUSTRY, V3_INDUSTRIES, type V3Industry } from "@/content/v
  * lines → net → VAT 19% → total → the bank payroll.
  */
 export const v3Hero = {
-  /** One text node in the DOM: «Ruka: agentes de IA para tus compras.» */
-  titleLead: "Ruka: agentes de IA para ",
-  titleAccent: "tus compras.",
-  lead: "Ruka trae tus facturas de compra desde el SII, revisa precios y recepciones, calcula tus costos y arma la nómina para tu banco. Tú decides.",
+  /** One text node in the DOM: «Agentes de IA para operar tu negocio.» */
+  titleLead: "Agentes de IA para ",
+  titleAccent: "operar tu negocio.",
+  lead: "Ruka se conecta a tus sistemas actuales y convierte tus datos en acciones. Controla precios y recepciones, actualiza costos e inventario, prepara tus pagos y mucho más.",
   /** «+300 empresas» is the figure this site already publishes. */
   proof: "Más de 300 empresas operan con Ruka: retail, restaurantes, hoteles y más.",
   example: "Negocio de ejemplo",

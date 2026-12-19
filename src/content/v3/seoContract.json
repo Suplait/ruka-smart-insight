@@ -1,11 +1,11 @@
 {
-  "path": "/v3",
-  "indexable": false,
+  "path": "/",
+  "indexable": true,
   "entry": "src/pages/V3.tsx",
-  "title": "Agentes de IA para compras, costos y pagos | Ruka.ai",
-  "description": "Ruka trae tus facturas de compra desde el SII, controla precios y recepciones, costea y arma la nómina de pagos para tu banco. 7 días gratis. Sin tarjeta.",
-  "h1": "Ruka: agentes de IA para tus compras.",
-  "subtitle": "Ruka trae tus facturas de compra desde el SII, revisa precios y recepciones, calcula tus costos y arma la nómina para tu banco. Tú decides.",
+  "title": "Agentes de IA para operar tu negocio | Ruka.ai",
+  "description": "Ruka conecta tus sistemas y convierte tus datos en acciones: controla precios y recepciones, actualiza costos e inventario y prepara pagos. 7 días gratis. Sin tarjeta.",
+  "h1": "Agentes de IA para operar tu negocio.",
+  "subtitle": "Ruka se conecta a tus sistemas actuales y convierte tus datos en acciones. Controla precios y recepciones, actualiza costos e inventario, prepara tus pagos y mucho más.",
   "offer": "7 días gratis. Sin tarjeta.",
   "minVisibleWords": 1000,
   "sections": [

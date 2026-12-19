@@ -3,16 +3,15 @@ import { describe, expect, it } from "vitest";
 import { bodyText } from "../../scripts/seo-body-text.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router-dom/server";
-import LandingV2 from "@/pages/LandingV2";
+import V3 from "@/pages/V3";
 import { AcquisitionFAQ } from "@/components/acquisition/AcquisitionFAQ";
-import homeSeo from "@/content/landingV2Seo.json";
+import { v3FaqItems } from "@/content/v3/seo";
 import acquisitionFaq from "@/content/acquisitionFaq.json";
 
 describe("FAQ server content validation", () => {
   it("includes all home answers in real server markup without structured data", () => {
-    const html = renderToStaticMarkup(<StaticRouter location="/"><LandingV2 /></StaticRouter>);
-    for (const faq of homeSeo.faq) expect(bodyText(html)).toContain(faq.answer);
-    expect(html).toContain('data-state="closed"');
+    const html = renderToStaticMarkup(<StaticRouter location="/"><V3 /></StaticRouter>);
+    for (const faq of v3FaqItems()) expect(bodyText(html)).toContain(faq.answer);
   });
   it("includes all acquisition answers in real server markup", () => {
     const html = renderToStaticMarkup(<AcquisitionFAQ />);

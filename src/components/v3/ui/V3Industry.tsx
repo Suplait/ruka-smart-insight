@@ -26,13 +26,15 @@ const V3IndustryContext = createContext<V3IndustryValue>(build(V3_DEFAULT_INDUST
  * The example business of the whole page. The server renders the default industry; `?rubro=restaurantes`
  * (campaigns, the industry pages of the site) opens on another one once the browser is known.
  */
-export function V3IndustryProvider({ children }: { children: ReactNode }) {
-  const [industry, setState] = useState<V3Industry>(V3_DEFAULT_INDUSTRY);
+export function V3IndustryProvider({ children, industry: fixed }: { children: ReactNode; industry?: V3Industry }) {
+  const [industry, setState] = useState<V3Industry>(fixed ?? V3_DEFAULT_INDUSTRY);
 
+  // An industry page fixes its business on the server; elsewhere `?rubro=` can pick one once the browser is known.
   useEffect(() => {
+    if (fixed) return;
     const requested = new URLSearchParams(window.location.search).get("rubro");
     if (isV3Industry(requested)) setState(requested);
-  }, []);
+  }, [fixed]);
 
   const value = useMemo(() => {
     const setIndustry = (next: V3Industry) => {

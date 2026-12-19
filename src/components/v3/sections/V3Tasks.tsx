@@ -9,7 +9,7 @@ import { V3_DECORATIVE } from "@/components/v3/ui/V3Window";
 import { useV3Tabs } from "@/components/v3/ui/v3Tabs";
 import { V3_ACTORS, V3_OBJECTIVES } from "@/content/v3/portal";
 import { V3_TASK_LINKS, V3_TASK_ORDER, v3Tasks } from "@/content/v3/tasks";
-import { trackV3, usePortalHref, type V3Objective } from "@/utils/v3Onboarding";
+import { trackV3, trackV3Exit, usePortalHref, type V3Objective } from "@/utils/v3Onboarding";
 import "@/styles/v3/tasks.css";
 
 const COUNT = V3_TASK_ORDER.length;
@@ -66,7 +66,7 @@ function TaskPanel({ objective, index, active, id }: TaskPanelProps) {
             href={href}
             data-v3-cta=""
             className="v3-tasks__start"
-            onClick={() => trackV3("v3_cta_click", { cta_location: "tasks", cta_target: "selfonboarding", objective })}
+            onClick={(click) => trackV3Exit(click, "v3_cta_click", { cta_location: "tasks", cta_target: "selfonboarding", objective })}
           >
             {v3Tasks.start}
             <ArrowRight aria-hidden="true" strokeWidth={2.25} />

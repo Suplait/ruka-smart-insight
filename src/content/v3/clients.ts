@@ -1,6 +1,6 @@
 /**
- * Copy of the clients room. Only what this site already publishes: the quote and both figures are textual from
- * src/pages/LandingV2.tsx; the supporters are the four of LandingV2's «Con el apoyo de». The billers now live in
+ * Copy of the clients room. Only what this site already publishes: the quote, both figures and the four supporters
+ * come from the previous home page (retired in December 2026). The billers now live in
  * the integrations map (src/content/v3/integrations.ts).
  */
 export const v3Clients = {

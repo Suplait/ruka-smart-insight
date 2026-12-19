@@ -3,6 +3,7 @@ import figtreeLatin from "@fontsource-variable/figtree/files/figtree-latin-wght-
 import { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet";
 import { useLocation } from "react-router-dom";
+import { V3Seo } from "@/components/seo/V3Seo";
 import { V3Footer, V3Header, V3StickyAction } from "@/components/v3/V3Chrome";
 import { V3Clients } from "@/components/v3/sections/V3Clients";
 import { V3Close } from "@/components/v3/sections/V3Close";
@@ -24,7 +25,7 @@ import { trackV3 } from "@/utils/v3Onboarding";
 /**
  * Landing of the Ruka V3 platform: an ink page where the product is the only lit surface, and every
  * action leads to the self-onboarding. base.css is imported first so section styles can build on it.
- * Title, description and noindex come from internalRouteSeo.json while it is under review.
+ * It is the root of the site: V3Seo carries its indexable head and JSON-LD.
  */
 export default function V3() {
   const location = useLocation();
@@ -73,6 +74,7 @@ export default function V3() {
         Saltar al contenido
       </a>
       <V3LogoSprite />
+      <V3Seo />
       <V3Backdrop />
       <V3JourneyProvider>
         <V3IndustryProvider>
