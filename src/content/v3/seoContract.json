@@ -1,0 +1,218 @@
+{
+  "path": "/",
+  "indexable": true,
+  "entry": "src/pages/V3.tsx",
+  "title": "Agentes de IA para operar tu negocio | Ruka.ai",
+  "description": "Ruka conecta tus sistemas y convierte tus datos en acciones: controla precios y recepciones, actualiza costos e inventario y prepara pagos. 7 días gratis. Sin tarjeta.",
+  "h1": "Agentes de IA para operar tu negocio.",
+  "subtitle": "Ruka se conecta a tus sistemas actuales y convierte tus datos en acciones. Controla precios y recepciones, actualiza costos e inventario, prepara tus pagos y mucho más.",
+  "offer": "7 días gratis. Sin tarjeta.",
+  "minVisibleWords": 1000,
+  "sections": [
+    {
+      "id": "hero",
+      "h2": null
+    },
+    {
+      "id": "tareas",
+      "h2": "Un agente de IA en cada tarea de tus compras."
+    },
+    {
+      "id": "plataforma",
+      "h2": "Compras, ventas y finanzas en un mismo lugar."
+    },
+    {
+      "id": "integraciones",
+      "h2": "Se conecta con lo que ya usas."
+    },
+    {
+      "id": "clientes",
+      "h2": "Empresas que operan con Ruka."
+    },
+    {
+      "id": "precios",
+      "h2": "Planes desde $99.990 + IVA al mes, según tus documentos de compra."
+    },
+    {
+      "id": "seguridad",
+      "h2": "Tu clave del SII sigue siendo tuya."
+    },
+    {
+      "id": "como-empiezas",
+      "h2": "Cinco pasos. Ninguno pide tarjeta."
+    },
+    {
+      "id": "preguntas",
+      "h2": "Preguntas antes de empezar con Ruka."
+    },
+    {
+      "id": "empezar",
+      "h2": "Tus facturas ya están en el SII. Ponlas a trabajar."
+    }
+  ],
+  "taskHeadings": [
+    "Pagar a mis proveedores",
+    "Revisar lo que recibo",
+    "Controlar mis precios de compra",
+    "Ordenar mis productos",
+    "Conocer mis costos y márgenes",
+    "Reunir mis facturas de compra"
+  ],
+  "clientHeadings": [
+    "Con el apoyo de"
+  ],
+  "billers": [
+    "SII",
+    "Ingefactura",
+    "eBill",
+    "iDTECloud",
+    "DTEiGlobal",
+    "Facturacion.cl"
+  ],
+  "unnamedBillers": [
+    "Bsale",
+    "Nubox",
+    "Defontana"
+  ],
+  "requiredText": [
+    "+300 empresas",
+    "+5M registros operativos procesados",
+    "Con Ruka One partimos desde un proceso propio de tu empresa y trabajamos contigo para llevarlo a operar sobre tus sistemas y reglas.",
+    "Ver Ruka One",
+    "Chile"
+  ],
+  "internalHrefs": [
+    "/about",
+    "/ayuda",
+    "/blog",
+    "/casos-de-exito",
+    "/contadores",
+    "/desarrolladores",
+    "/hoteles",
+    "/integraciones",
+    "/one",
+    "/one/contacto",
+    "/partners",
+    "/privacy",
+    "/productos/conciliacion-automatica",
+    "/productos/cuentas-por-pagar",
+    "/productos/panel-control",
+    "/productos/registro-de-compras",
+    "/productos/stock",
+    "/recursos",
+    "/register",
+    "/restaurantes",
+    "/retail",
+    "/seguridad",
+    "/terms",
+    "/productos/facturacion-electronica",
+    "/#precios"
+  ],
+  "bodyLinks": [
+    {
+      "section": "tareas",
+      "label": "Cuentas por pagar",
+      "href": "/productos/cuentas-por-pagar"
+    },
+    {
+      "section": "tareas",
+      "label": "Conciliación automática",
+      "href": "/productos/conciliacion-automatica"
+    },
+    {
+      "section": "tareas",
+      "label": "Costos y margen",
+      "href": "/productos/panel-control"
+    },
+    {
+      "section": "tareas",
+      "label": "Registro de compras",
+      "href": "/productos/registro-de-compras"
+    },
+    {
+      "section": "integraciones",
+      "label": "Ver integraciones",
+      "href": "/integraciones"
+    },
+    {
+      "section": "clientes",
+      "label": "Ver casos de éxito",
+      "href": "/casos-de-exito"
+    },
+    {
+      "section": "precios",
+      "label": "Ver Ruka One",
+      "href": "/one"
+    },
+    {
+      "section": "seguridad",
+      "label": "Cómo trata Ruka tus datos",
+      "href": "/seguridad"
+    },
+    {
+      "section": "como-empiezas",
+      "label": "Ver integraciones del SII",
+      "href": "/integraciones"
+    },
+    {
+      "section": "preguntas",
+      "label": "Ver Ruka One",
+      "href": "/one"
+    },
+    {
+      "section": "preguntas",
+      "label": "Centro de ayuda",
+      "href": "/ayuda"
+    }
+  ],
+  "forbidden": [
+    "ERP",
+    "cada noche",
+    "reclamar",
+    "No eliges plan",
+    "retiene la diferencia",
+    "una por RUT"
+  ],
+  "faq": [
+    {
+      "question": "¿Qué es Ruka.ai?",
+      "answer": "Ruka.ai es una plataforma con agentes de IA para las compras y los pagos a proveedores de empresas en Chile. Conectas el SII y los agentes traen tus facturas de compra, te avisan si un proveedor sube el precio, calculan tus costos y arman la nómina de pagos para tu banco. Tú decides en cada paso: Ruka no transfiere dinero."
+    },
+    {
+      "question": "¿Tengo que cambiar mi facturador?",
+      "answer": "No. Sigues emitiendo donde ya lo haces. Y si lo prefieres, Ruka también es facturador de mercado: puedes emitir tus documentos en Ruka."
+    },
+    {
+      "question": "¿Necesito mi clave del SII para probar?",
+      "answer": "No para probar. Eliges una tarea y usas un ejemplo interactivo sin crear cuenta. La clave tributaria de la empresa, un certificado digital o la ayuda de tu contador hacen falta recién en el último paso, cuando quieres ver tus propias facturas."
+    },
+    {
+      "question": "¿Cuánto cuesta Ruka?",
+      "answer": "Los planes parten en $99.990 + IVA al mes y dependen de cuántos documentos de compra recibe tu empresa: Start hasta 200, Core hasta 500 por $249.990 + IVA y Scale hasta 1.200 por $449.990 + IVA. 7 días gratis. Sin tarjeta."
+    },
+    {
+      "question": "¿Qué pasa cuando terminan los 7 días?",
+      "answer": "Activas tu plan con tarjeta, enlace de pago mensual o transferencia. Si no lo activas, puedes seguir viendo tus datos, pero no cambiarlos. No te cobramos nada sin que lo confirmes."
+    },
+    {
+      "question": "¿Qué necesito para ver el detalle por producto?",
+      "answer": "Controlar precios, revisar recepciones, ordenar insumos y costear productos necesitan el detalle de cada factura. Para traerlo, Ruka usa la clave del representante legal o su certificado digital. Pagar proveedores y reunir tus facturas funcionan con la clave de la empresa."
+    },
+    {
+      "question": "¿Ruka paga a mis proveedores?",
+      "answer": "No. Ruka arma la nómina en el formato de tu banco con las facturas que tú eliges. Descargarla no transfiere dinero: pagas tú, en tu banco."
+    },
+    {
+      "question": "¿Cuánto demora en traer mis facturas?",
+      "answer": "La verificación del SII tarda unos segundos y la primera carga, unos minutos. Trae las compras de este mes y de los dos anteriores, y sigue sola aunque cierres la página."
+    },
+    {
+      "question": "¿Y si busco inventario, ventas de mi caja o gastos por cuenta?",
+      "answer": "Esos módulos los armamos contigo. Agendas 30 minutos, te mostramos Ruka con tus datos y definimos el plan. Mientras tanto puedes crear tu plataforma y empezar por tus compras."
+    },
+    {
+      "question": "¿Ruka también automatiza procesos propios de mi empresa?",
+      "answer": "Sí, con Ruka One. Con Ruka One partimos desde un proceso propio de tu empresa y trabajamos contigo para llevarlo a operar sobre tus sistemas y reglas."
+    }
+  ]
+}

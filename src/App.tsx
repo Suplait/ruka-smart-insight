@@ -6,7 +6,6 @@ import { MarketingWhatsAppButton } from '@/components/MarketingWhatsAppButton';
 import { extractUTMParams, saveUTMParams } from '@/utils/utmTracker';
 import { LeadAttributionObserver } from "@/components/LeadAttributionObserver";
 import { InternalRouteSeo } from './components/seo/InternalRouteSeo';
-import { LandingLoading } from './components/landing-v2/LandingLoading';
 import { ResourceLoading } from './components/resources/ResourceLoading';
 
 function lazyPage<Props extends object>(load: () => Promise<{ default: React.ComponentType<Props> }>) {
@@ -15,6 +14,10 @@ function lazyPage<Props extends object>(load: () => Promise<{ default: React.Com
   const preload = () => pending ??= load().then((module) => {
     Component = module.default;
     return module;
+  }, (error: unknown) => {
+    // Let a later attempt fetch again instead of keeping a failed early preload.
+    pending = undefined;
+    throw error;
   });
   const Lazy = React.lazy(preload);
 
@@ -26,7 +29,6 @@ function lazyPage<Props extends object>(load: () => Promise<{ default: React.Com
 }
 
 const Index = lazyPage(() => import('./pages/Index'));
-const LandingV2 = lazyPage(() => import('./pages/LandingV2'));
 const Restaurantes = lazyPage(() => import('./pages/Restaurantes'));
 const Hoteles = lazyPage(() => import('./pages/Hoteles'));
 const Retail = lazyPage(() => import('./pages/Retail'));
@@ -47,6 +49,7 @@ const WhatsappRedirect = lazyPage(() => import('./pages/WhatsappRedirect'));
 const CalendlySuccess = lazyPage(() => import('./pages/CalendlySuccess'));
 const WebinarExpired = lazyPage(() => import('./pages/WebinarExpired'));
 const One = lazyPage(() => import('./pages/One'));
+const V3 = lazyPage(() => import('./pages/V3'));
 const OneContact = lazyPage(() => import('./pages/OneContact'));
 const BlogIndex = lazyPage(() => import('./pages/BlogIndex'));
 const BlogArticle = lazyPage(() => import('./pages/BlogArticle'));
@@ -115,6 +118,12 @@ function ScrollToTopOnRouteChange() {
   return null;
 }
 
+/** The landing moved from /v3 to the root: keep the visitor's query (UTMs) and hash. */
+function LegacyV3Redirect() {
+  const location = useLocation();
+  return <Navigate replace to={{ pathname: '/', search: location.search, hash: location.hash }} />;
+}
+
 function LegacyOneRedirect() {
   const location = useLocation();
   const rawSuffix = location.pathname.slice('/works'.length);
@@ -134,7 +143,7 @@ function LegacyOneRedirect() {
 
 const routes = createRoutesFromElements(
   <>
-    <Route path="/" element={<LandingV2 />} />
+    <Route path="/" element={<V3 />} />
     <Route path="/proveedores" element={<SuppliersIndex />} />
     <Route path="/proveedores/pagina/:page" element={<SuppliersIndex />} />
     <Route path="/proveedores-poc/:slug" element={<SupplierProfile />} />
@@ -180,6 +189,7 @@ const routes = createRoutesFromElements(
     <Route path="/calendly-success" element={<CalendlySuccess />} />
     <Route path="/whatsapp" element={<WhatsappRedirect />} />
     <Route path="/webinar" element={<WebinarExpired />} />
+    <Route path="/v3/*" element={<LegacyV3Redirect />} />
     <Route path="/one" element={<One />} />
     <Route path="/one/contacto" element={<OneContact />} />
     <Route path="/blog" element={<BlogIndex />} />
@@ -198,11 +208,31 @@ function preloadPage(pathname: string) {
     : undefined;
 }
 
+/** Starts loading a page's code when the visitor points at, focuses or touches a link to it. */
+function PreloadOnIntent() {
+  useEffect(() => {
+    const onIntent = (event: Event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+      if (link.pathname === window.location.pathname) return;
+      preloadPage(link.pathname)?.catch(() => {
+        // A failed preload is retried by the navigation itself.
+      });
+    };
+    const options = { capture: true, passive: true };
+    for (const type of ['pointerover', 'focusin', 'touchstart'] as const) document.addEventListener(type, onIntent, options);
+    return () => {
+      for (const type of ['pointerover', 'focusin', 'touchstart'] as const) document.removeEventListener(type, onIntent, options);
+    };
+  }, []);
+  return null;
+}
+
 function PageRoutes() {
   const page = useRoutes(routes);
   const { pathname } = useLocation();
   return (
-    <React.Suspense fallback={pathname === '/' ? <LandingLoading /> : <ResourceLoading />}>
+    <React.Suspense fallback={pathname === '/' ? null : <ResourceLoading />}>
       {page}
       <MarketingWhatsAppButton />
     </React.Suspense>
@@ -226,7 +256,10 @@ function App() {
 
   return (
     <ThemeProvider defaultTheme="light" storageKey="ruka-theme">
-      <BrowserRouter>
+      {/* Navigations run as transitions: the current page stays on screen until the next one has loaded,
+          so the loading fallback never replaces a page the visitor is looking at. */}
+      <BrowserRouter future={{ v7_startTransition: true }}>
+        <PreloadOnIntent />
         <ScrollToTopOnRouteChange />
         <LeadAttributionObserver />
         <InternalRouteSeo />

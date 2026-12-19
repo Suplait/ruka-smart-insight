@@ -7,7 +7,7 @@ const pages = vi.hoisted(() => ({
   blogLoaded: vi.fn(),
 }));
 
-vi.mock("@/pages/LandingV2", () => {
+vi.mock("@/pages/V3", () => {
   pages.homeLoaded();
   return { default: () => <h1>Inicio de Ruka</h1> };
 });
@@ -25,14 +25,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("shows an accessible home skeleton and loads only the matched page", async () => {
+it("never paints a loading screen over the dark home and loads only the matched page", async () => {
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   expect(pages.homeLoaded).not.toHaveBeenCalled();
   expect(pages.blogLoaded).not.toHaveBeenCalled();
   render(<App />);
 
-  expect(screen.getByRole("main").getAttribute("aria-busy")).toBe("true");
-  expect(screen.getByRole("status").textContent).toBe("Cargando inicio…");
+  expect(screen.queryByRole("status")).toBeNull();
   await screen.findByRole("heading", { name: "Inicio de Ruka" });
   expect(screen.queryByRole("status")).toBeNull();
   expect(pages.blogLoaded).not.toHaveBeenCalled();

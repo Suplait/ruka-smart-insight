@@ -5,7 +5,10 @@ import { StaticRouter } from "react-router-dom/server";
 import { JSDOM } from "jsdom";
 import Security from "@/pages/Security";
 import Accountants from "@/pages/Accountants";
-import { IndustryWorkflow } from "@/components/acquisition/IndustryWorkflow";
+import Restaurantes from "@/pages/Restaurantes";
+import Hoteles from "@/pages/Hoteles";
+import Retail from "@/pages/Retail";
+import { industryPages } from "@/content/v3/industryPages";
 import { securitySections } from "@/content/securityContent";
 
 describe("trust and industry journeys", () => {
@@ -27,12 +30,22 @@ describe("trust and industry journeys", () => {
     expect(document.querySelectorAll("form")).toHaveLength(0);
     expect(document.querySelector("main")?.textContent).not.toMatch(/99\.990|249\.990|449\.990|comisión|exclusividad/);
   });
-  for (const industry of ["restaurantes", "hoteles", "retail"] as const) it(`${industry}: specific educational example without conversion side effects`, () => {
-    const document = new JSDOM(renderToStaticMarkup(<StaticRouter location="/"><IndustryWorkflow industry={industry} /></StaticRouter>)).window.document;
-    expect(document.querySelectorAll("h2")).toHaveLength(1);
-    expect(document.querySelectorAll("li")).toHaveLength(3);
-    expect(document.body.textContent).toContain("Ejemplo");
-    expect(document.querySelectorAll("form,button,input")).toHaveLength(0);
-    expect(document.querySelector('a[href^="/"]')).not.toBeNull();
+  const industryViews = { restaurantes: Restaurantes, hoteles: Hoteles, retail: Retail } as const;
+  for (const industry of ["restaurantes", "hoteles", "retail"] as const) it(`${industry}: its own process and tasks, and the self-onboarding instead of a form`, () => {
+    const Page = industryViews[industry];
+    const content = industryPages[industry];
+    const document = new JSDOM(renderToStaticMarkup(<StaticRouter location={content.path}><Page /></StaticRouter>)).window.document;
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    expect(document.querySelector("h1")?.textContent).toBe(content.h1);
+    const process = document.getElementById("un-proceso");
+    expect(process?.querySelectorAll("ol > li")).toHaveLength(3);
+    expect(process?.textContent).toContain("Ejemplo ilustrativo");
+    expect(process?.querySelector(`a[href="${content.process.link.to}"]`)).not.toBeNull();
+    expect(document.querySelectorAll("#tareas article")).toHaveLength(6);
+    expect(document.querySelectorAll("form,input")).toHaveLength(0);
+    expect(document.querySelector('main a[href="/register"]')).toBeNull();
+    expect(document.querySelector('main a[href^="https://onboarding.ruka.ai/selfonboarding"]')).not.toBeNull();
+    expect(document.querySelectorAll("#preguntas details")).toHaveLength(content.faqs.length);
+    expect(document.querySelector("main")?.textContent).not.toMatch(/\bERP\b|Bsale|Nubox|Defontana/);
   });
 });

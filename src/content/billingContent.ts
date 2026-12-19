@@ -1,14 +1,14 @@
-import type { ProductPageContent } from "@/components/seo/ProductLandingPage";
+import type { V3ProductPageContent } from "@/components/v3/marketing/V3ProductPage";
 
 export const billingPath = "/productos/facturacion-electronica";
-export const billingAccess = "https://plataforma.rukafactura.cl/";
-export const billingContent: ProductPageContent = {
+export const billingContent: V3ProductPageContent = {
   path: billingPath,
   name: "Facturación electrónica",
   title: "Facturación electrónica y gestión contable en Chile | Ruka",
   description:
-    "Prepara y emite facturas con RukaFactura. Revisa importes, consulta documentos y reúne compras y ventas para contabilidad, según la habilitación de tu empresa.",
+    "Emite facturas, boletas, notas y guías en Ruka con tu catálogo y tus precios. Revisa importes, consulta cada documento y reúne compras y ventas del período.",
   h1: "Facturación electrónica. Todo a mano.",
+  h1Accent: "Todo a mano.",
   lead: "Emite con tu catálogo, consulta tus documentos y reúne compras y ventas para el trabajo contable.",
   promise:
     "Facturar es una parte. Tener la información a mano también importa.",
@@ -29,6 +29,10 @@ export const billingContent: ProductPageContent = {
         "Busca por receptor o folio y distingue un envío pendiente de un documento aceptado o rechazado.",
     },
   ],
+  needs: ["Certificado digital vigente", "Habilitación ante el SII como emisor", "Folios autorizados para cada documento"],
+  limit: "Enviar un documento no es que el SII lo acepte: revisas el estado de cada uno antes de darlo por emitido.",
+  scene: { module: "billing" },
+  category: "Facturación electrónica y gestión contable",
   flowTitle: "Parte con tu empresa. Sigue con una factura.",
   flowLead:
     "La habilitación se revisa por empresa y tipo de documento. No basta con tener una cuenta para emitir cualquier DTE.",
@@ -77,7 +81,7 @@ export const billingContent: ProductPageContent = {
     {
       question: "¿Es lo mismo que el registro de compras de Ruka?",
       answer:
-        "No. RukaFactura prepara y emite documentos de tu empresa. El registro de compras organiza documentos recibidos de proveedores. Son trabajos distintos: revisamos cuál necesitas y cómo conectarlo con tu operación.",
+        "No. La facturación prepara y emite documentos de tu empresa. El registro de compras organiza documentos recibidos de proveedores. Son trabajos distintos: revisamos cuál necesitas y cómo conectarlo con tu operación.",
     },
     {
       question: "¿Puedo emitir apenas creo una cuenta?",
@@ -102,7 +106,7 @@ export const billingContent: ProductPageContent = {
     {
       question: "¿Las cartolas y honorarios también se pueden revisar?",
       answer:
-        "RukaFactura contempla conciliación a partir de cartolas importadas y gestión de honorarios recibidos y sus pagos. Importar una cartola no es una conexión bancaria universal; registrar un pago no mueve dinero. Honorarios recibidos no significa emitir boletas de honorarios.",
+        "El módulo contable contempla conciliación a partir de cartolas importadas y gestión de honorarios recibidos y sus pagos. Importar una cartola no es una conexión bancaria universal; registrar un pago no mueve dinero. Honorarios recibidos no significa emitir boletas de honorarios.",
     },
     {
       question: "¿Está incluido en mi plan actual de Ruka?",
@@ -112,7 +116,7 @@ export const billingContent: ProductPageContent = {
     {
       question: "¿Dónde entro si ya tengo acceso?",
       answer:
-        "El acceso a RukaFactura está en plataforma.rukafactura.cl. Entra con tu cuenta y selecciona la empresa correspondiente antes de preparar o consultar documentos.",
+        "Desde «Entrar a Ruka», en el menú del sitio. Entra con tu cuenta y selecciona la empresa correspondiente antes de preparar o consultar documentos.",
     },
     {
       question: "¿Puedo recuperar el XML y el PDF de una factura?",

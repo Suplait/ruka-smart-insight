@@ -9,17 +9,14 @@ const WHATSAPP_MESSAGE = "Hola! Quisiera saber más de Ruka.ai y cómo podría a
 const ONE_WHATSAPP_MESSAGE = "Hola! Llegué desde Ruka One y quería hacerles una consulta.";
 
 const exactMarketingRoutes = new Set([
-  "/",
   "/about",
   "/register",
-  "/restaurantes",
-  "/hoteles",
-  "/retail",
   "/webinar",
   "/one",
 ]);
 
-const acquisitionRoutes = new Set(["/register", "/restaurantes", "/hoteles", "/retail"]);
+// The product and industry pages speak the landing's language: their «Conversemos» lives in the page itself.
+const acquisitionRoutes = new Set(["/register"]);
 
 function normalizePathname(pathname: string) {
   if (pathname === "/") return pathname;
@@ -30,7 +27,7 @@ export function MarketingWhatsAppButton() {
   const location = useLocation();
   const pathname = normalizePathname(location.pathname);
   const isOneLanding = pathname === "/one";
-  const isMarketingRoute = exactMarketingRoutes.has(pathname) || pathname.startsWith("/productos/");
+  const isMarketingRoute = exactMarketingRoutes.has(pathname);
   const isAcquisitionRoute = acquisitionRoutes.has(pathname);
   const isDebug = isOnboardingDebugEnabledFromSearch(location.search) || isOneDebugEnabled(location.search);
   const [oneButtonVisible, setOneButtonVisible] = useState(false);

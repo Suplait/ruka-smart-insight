@@ -1,0 +1,185 @@
+import { useEffect, useState, type MouseEvent } from "react";
+import { getStoredUTMParams } from "@/utils/utmTracker";
+
+/**
+ * Self-onboarding of Ruka V3: every «Empezar gratis» of the landing points here
+ * (override with VITE_SELFONBOARDING_URL). It is the portal page itself, not the host root: the root answers
+ * with a redirect that drops the query string, and with it stage, objective and the campaign attribution.
+ */
+export const V3_PORTAL_URL: string = import.meta.env.VITE_SELFONBOARDING_URL ?? "https://onboarding.ruka.ai/selfonboarding";
+
+/**
+ * Sign-in of people who already have an account («Entrar a Ruka»). It must be live before this landing
+ * replaces the root (override with VITE_LOGIN_URL).
+ */
+export const V3_LOGIN_URL: string = import.meta.env.VITE_LOGIN_URL ?? "https://ingresa.ruka.ai";
+
+const PORTAL_URL = V3_PORTAL_URL;
+
+export type V3Objective = "payments" | "reception" | "prices" | "supplies" | "recipes" | "purchases";
+
+type PortalTarget = {
+  /** Opens the task page with its interactive example. */
+  objective?: V3Objective;
+  /** "resume" for people with an account (the sign-in), "talk" for the sales calendar. */
+  door?: "resume" | "talk";
+};
+
+const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "msclkid"] as const;
+/** The portal drops attribution values outside this alphabet. */
+const SAFE_VALUE = /^[A-Za-z0-9_.~-]{1,100}$/;
+
+function basePortalUrl({ objective, door }: PortalTarget) {
+  if (door === "resume") return new URL(V3_LOGIN_URL).toString();
+  const url = new URL(PORTAL_URL);
+  if (door === "talk") {
+    url.searchParams.set("stage", "welcome");
+    url.hash = "conversemos";
+  } else if (objective) {
+    url.searchParams.set("stage", "explore");
+    url.searchParams.set("objective", objective);
+  }
+  return url.toString();
+}
+
+/**
+ * Carries campaign attribution into the portal: the URL of this visit first, stored UTMs second.
+ * People who sign in ("resume") get a clean link.
+ */
+export function buildPortalUrl(target: PortalTarget, search = "", stored: Record<string, string | null | undefined> = {}) {
+  const base = basePortalUrl(target);
+  if (target.door === "resume") return base;
+  const url = new URL(base);
+  const current = new URLSearchParams(search);
+
+  for (const key of UTM_KEYS) {
+    const value = current.get(key) ?? stored[key];
+    if (value && SAFE_VALUE.test(value)) url.searchParams.set(key, value);
+  }
+  // The portal keeps only the first click id it finds.
+  const clickId = CLICK_ID_KEYS.find((key) => current.get(key));
+  const clickValue = clickId ? current.get(clickId) : null;
+  if (clickId && clickValue && SAFE_VALUE.test(clickValue)) url.searchParams.set(clickId, clickValue);
+  return url.toString();
+}
+
+type StoredTouch = Partial<Record<(typeof UTM_KEYS)[number] | (typeof CLICK_ID_KEYS)[number], string | null>>;
+
+/**
+ * The campaign of this visitor as the site stored it: the last campaign touch of the lead record
+ * (utils/leadAttribution.ts, with utm_term and click ids), then the site-wide UTM store. The URL of the
+ * current page still wins in buildPortalUrl; this keeps the campaign after the visitor moved to another page.
+ */
+export function storedPortalAttribution(): Record<string, string | null | undefined> {
+  const legacy = getStoredUTMParams() as Record<string, string | null | undefined>;
+  try {
+    const record = JSON.parse(window.localStorage.getItem("ruka_lead_attribution_v1") || "null") as
+      | { expires_at?: number; last_non_direct_touch?: StoredTouch | null; first_touch?: StoredTouch }
+      | null;
+    if (!record || typeof record.expires_at !== "number" || record.expires_at <= Date.now()) return legacy;
+    const touch = [record.last_non_direct_touch, record.first_touch].find(
+      (candidate) => candidate && [...UTM_KEYS, ...CLICK_ID_KEYS].some((key) => candidate[key]),
+    );
+    return touch ? { ...touch } : legacy;
+  } catch {
+    return legacy;
+  }
+}
+
+/** Stored attribution of the visitor, with the click id kept as a fallback the URL of the page did not carry. */
+function attributedPortalUrl(target: PortalTarget) {
+  const stored = storedPortalAttribution();
+  const search = new URLSearchParams(window.location.search);
+  if (!CLICK_ID_KEYS.some((key) => search.get(key))) {
+    const clickId = CLICK_ID_KEYS.find((key) => stored[key]);
+    if (clickId) search.set(clickId, String(stored[clickId]));
+  }
+  return buildPortalUrl(target, search.toString(), stored);
+}
+
+/** Stable on the server and first paint; attribution is added once the browser is known. */
+export function usePortalHref(target: PortalTarget = {}) {
+  const { objective, door } = target;
+  const [href, setHref] = useState(() => basePortalUrl({ objective, door }));
+  useEffect(() => {
+    setHref(attributedPortalUrl({ objective, door }));
+  }, [objective, door]);
+  return href;
+}
+
+/** Version of the landing that sent the event; bump it when the page changes enough to compare funnels. */
+export const V3_LANDING_VERSION = "v3.4";
+
+/** Every event of /v3 with the detail it carries. */
+export type V3EventDetail = {
+  v3_page_view: Record<string, never>;
+  v3_section_view: { section: string };
+  v3_hero_select: Record<string, never>;
+  v3_hero_generate: Record<string, never>;
+  /** Sent only when the task changes. */
+  v3_task_select: { objective: V3Objective };
+  /** The visitor switched the example business. */
+  v3_industry_select: { industry: string };
+  /** The visitor opened one module of the platform section. */
+  v3_module_select: { module: string };
+  /** The visitor pointed at one system of the integrations map. */
+  v3_integration_focus: { system: string };
+  /** Sent once per demo. */
+  v3_demo_interact: { demo: string };
+  v3_step_view: { step: string };
+  v3_faq_open: { question: string };
+  v3_cta_click: { cta_location: string; cta_target: "selfonboarding" | "conversemos" | "resume"; objective?: V3Objective };
+};
+
+export type V3Event = keyof V3EventDetail;
+
+type V3TrackArgs<E extends V3Event> = V3EventDetail[E] extends Record<string, never> ? [detail?: V3EventDetail[E]] : [detail: V3EventDetail[E]];
+
+/** Pushes straight to the dataLayer, in the shape of the site's other events (utils/dataLayer.ts) and without logging. */
+export function trackV3<E extends V3Event>(event: E, ...[detail]: V3TrackArgs<E>) {
+  pushV3(event, detail);
+}
+
+function pushV3(event: V3Event, detail: object | undefined, delivery: { eventCallback?: () => void; eventTimeout?: number } = {}) {
+  if (typeof window === "undefined") return;
+  window.dataLayer = window.dataLayer ?? [];
+  window.dataLayer.push({
+    event,
+    funnel: "ruka_v3_selfonboarding",
+    landing_version: V3_LANDING_VERSION,
+    page_path: window.location.pathname,
+    ...(detail ?? {}),
+    timestamp: new Date().toISOString(),
+    ...delivery,
+  });
+}
+
+/** Longest wait for Google Tag Manager before a tracked link leaves the page anyway. */
+const TRACKED_LINK_TIMEOUT_MS = 1000;
+
+/**
+ * Tracks a click on a link that leaves the site and follows it once Google Tag Manager has handled the event.
+ * The container loads on the first interaction (index.html), so without this wait a visitor who clicks at once
+ * would leave before any tag fires. New tabs, modified clicks and other buttons go on untouched.
+ */
+export function trackV3Exit<E extends V3Event>(click: MouseEvent<HTMLAnchorElement>, event: E, ...detail: V3TrackArgs<E>) {
+  const link = click.currentTarget;
+  const plain = click.button === 0 && !click.metaKey && !click.ctrlKey && !click.shiftKey && !click.altKey;
+  const sameTab = !link.target || link.target === "_self";
+  if (click.defaultPrevented || !plain || !sameTab || typeof window === "undefined") {
+    trackV3(event, ...detail);
+    return;
+  }
+  click.preventDefault();
+  const href = link.href;
+  let left = false;
+  const leave = () => {
+    if (left) return;
+    left = true;
+    window.location.assign(href);
+  };
+  window.setTimeout(leave, TRACKED_LINK_TIMEOUT_MS);
+  // GTM calls eventCallback once the tags of this event ran; eventTimeout bounds it inside the container.
+  pushV3(event, detail[0], { eventCallback: leave, eventTimeout: TRACKED_LINK_TIMEOUT_MS - 200 });
+}

@@ -1,14 +1,16 @@
-import { ProductImage, ProductLandingPage } from "@/components/seo/ProductLandingPage";
+import { V3PaperBand, V3ProductPage } from "@/components/v3/marketing/V3ProductPage";
 import { PurchaseRegistrationTour } from "@/components/seo/PurchaseRegistrationTour";
 import { productPages } from "@/content/productPages";
 
 export default function RegistroDeCompras() {
-  const content = productPages.registro;
   return (
-    <ProductLandingPage
-      content={content}
-      visual={<ProductImage src="/assets/registro-compras/facturas-en-bandeja.png" alt={content.imageAlt ?? ""} position="top" aspect="standard" label="Compras / Documentos" />}
-      demo={<PurchaseRegistrationTour />}
+    <V3ProductPage
+      content={productPages.registro}
+      demo={
+        <V3PaperBand id="en-accion" label="Producto en acción">
+          <PurchaseRegistrationTour />
+        </V3PaperBand>
+      }
     />
   );
 }
