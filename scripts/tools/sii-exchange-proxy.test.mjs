@@ -86,3 +86,11 @@ test("forwards only recognized Biller diagnostics and a safe request reference",
     status: 503, body: { error: "sii_legal_name_failed", requestId: "trace-123" },
   });
 });
+
+test("returns a verified exchange email even when SII omits the legal name", async () => {
+  const unnamed = { ...record, name: null };
+  const lookup = createSiteLookup({ env, fetcher: async (url) =>
+    json(String(url) === env.BILLER_SII_EXCHANGE_URL ? unnamed : challenge)
+  });
+  assert.deepEqual(await lookup("client", rut, "token"), { status: 200, body: unnamed });
+});

@@ -75,7 +75,7 @@ export function createSiteLookup({ fetcher = fetch, env = process.env, now = Dat
         return result;
       }
       if (!data) return reply(503, "biller_invalid_response");
-      if (validRut(data.rut) !== rut || typeof data.name !== "string" || !data.name.trim() || data.name.length > 250 ||
+      if (validRut(data.rut) !== rut || (data.name !== null && (typeof data.name !== "string" || !data.name.trim() || data.name.length > 250)) ||
           ![true, false, null].includes(data.dteActive) || typeof data.checkedAt !== "string" || !Number.isFinite(Date.parse(data.checkedAt)) ||
           (data.email !== null && (data.dteActive !== true || typeof data.email !== "string" || data.email.length > 254 ||
             !/^[a-z0-9.!_'+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(data.email)))) return reply(503, "biller_invalid_response");
