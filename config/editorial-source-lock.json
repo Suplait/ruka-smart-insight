@@ -281,7 +281,7 @@
     },
     {
       "path": "src/components/resources/ToolQuestions.tsx",
-      "sha256": "85c204c94fc93bdf9530ca04cab208b4337f01dd75a8b65250dde60b12f7f81a"
+      "sha256": "198d3d557034b45dba57fc38cb81718bbdaf2007c1e629edd9e8110bc9d3a27d"
     },
     {
       "path": "src/components/resources/ToolNavigation.tsx",
@@ -325,7 +325,7 @@
     },
     {
       "path": "src/pages/SiiExchangeLookupTool.tsx",
-      "sha256": "f7911c538af1913ffec5aace770e25c7c0088dc83d9d980c6c1ed3bd1e8f17df"
+      "sha256": "cc00d17b08c71fd5634877e787b20441cb8d6fd47d0908aaff4f027984004ce8"
     }
   ]
 }

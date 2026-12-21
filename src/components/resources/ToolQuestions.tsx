@@ -27,7 +27,7 @@ export function ToolQuestions({
         >
           {title}
         </h2>
-        <p className="mt-4 max-w-sm text-base leading-7 text-[#505b70] [main[data-sii-exchange]_&]:hidden">
+        <p className="mt-4 max-w-sm text-base leading-7 text-[#505b70] [[data-sii-exchange]_&]:hidden">
           Ejemplos, criterios y límites para interpretar bien el resultado.
         </p>
         <a

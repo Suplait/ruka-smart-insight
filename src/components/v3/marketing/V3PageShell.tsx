@@ -22,6 +22,8 @@ type V3PageShellProps = {
   industry?: V3Industry;
   /** The task the close and the fixed bar open in the self-onboarding. */
   objective?: V3Objective;
+  /** Show the fixed conversion action on mobile. */
+  stickyAction?: boolean;
   children: ReactNode;
 };
 
@@ -30,7 +32,7 @@ type V3PageShellProps = {
  * landing, the fixed action of phones and the same funnel events. Text stays in the server HTML; motion and
  * tracking start in the browser.
  */
-export function V3PageShell({ seo, pageLinks, industry, objective, children }: V3PageShellProps) {
+export function V3PageShell({ seo, pageLinks, industry, objective, stickyAction = true, children }: V3PageShellProps) {
   const location = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
   const tracked = useRef("");
@@ -85,7 +87,7 @@ export function V3PageShell({ seo, pageLinks, industry, objective, children }: V
             {children}
           </main>
           <V3Footer />
-          <V3StickyAction />
+          {stickyAction && <V3StickyAction />}
         </V3IndustryProvider>
       </V3JourneyProvider>
     </div>

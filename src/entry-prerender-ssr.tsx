@@ -173,7 +173,10 @@ for (const [routePath, metadata] of Object.entries(internalRoutes)) {
 }
 
 /** Prerendered routes whose lazy chunk and stylesheets are linked in the head: route → key of the Vite manifest. */
-export const routeEntries: Record<string, string> = { "/": "src/pages/V3.tsx" };
+export const routeEntries: Record<string, string> = {
+  "/": "src/pages/V3.tsx",
+  [siiExchangePath]: "src/pages/SiiExchangeLookupTool.tsx",
+};
 
 export const prerenderPaths = Object.keys(pages);
 export const blogSitemapEntries = [
