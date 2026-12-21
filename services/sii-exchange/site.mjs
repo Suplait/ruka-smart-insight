@@ -2,7 +2,6 @@ import { createHmac } from "node:crypto";
 import { validRut } from "./rut.mjs";
 
 export const action = "sii_exchange_lookup";
-const allowedRut = "77.525.124-7";
 const reply = (status, error) => ({ status, body: { error } });
 
 export function createSiteLookup({ fetcher = fetch, env = process.env, now = Date.now } = {}) {
@@ -21,7 +20,6 @@ export function createSiteLookup({ fetcher = fetch, env = process.env, now = Dat
 
     const rut = validRut(input);
     if (!rut) return reply(400, "invalid_rut");
-    if (rut !== allowedRut) return reply(403, "rut_not_allowed");
     if (typeof token !== "string" || !token || token.length > 2048) return reply(403, "turnstile_failed");
 
     const { TURNSTILE_SECRET_KEY, TURNSTILE_HOSTNAME, BILLER_SII_EXCHANGE_URL, BILLER_SII_EXCHANGE_TOKEN } = env;

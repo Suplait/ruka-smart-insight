@@ -43,7 +43,7 @@ test("rejects missing, expired, reused, and wrong-scope tokens before Biller", a
   let calls = 0;
   const lookup = createSiteLookup({ env, fetcher: async () => json(replies[calls++]) });
   assert.equal((await lookup("client", rut, "")).status, 403);
-  assert.equal((await lookup("client", "10.000.013-K", "token")).body.error, "rut_not_allowed");
+  assert.equal((await lookup("client", "10.000.013-1", "token")).body.error, "invalid_rut");
   for (const token of ["expired", "duplicate", "wrong-host", "wrong-action"]) {
     assert.equal((await lookup("client", rut, token)).body.error, "turnstile_failed");
   }
@@ -64,4 +64,14 @@ test("preserves the Biller rate limit response", async () => {
     String(url) === env.BILLER_SII_EXCHANGE_URL ? new Response(null, { status: 429 }) : json(challenge)
   ) });
   assert.deepEqual(await lookup("client", rut, "token"), { status: 429, body: { error: "rate_limit" } });
+});
+
+test("forwards a third-party RUT and returns the matching Biller record", async () => {
+  const other = { ...record, rut: "76.833.720-9", name: "Tercero SpA" };
+  const lookup = createSiteLookup({ env, fetcher: async (url, options) => {
+    if (String(url) !== env.BILLER_SII_EXCHANGE_URL) return json(challenge);
+    assert.deepEqual(JSON.parse(options.body), { rut: other.rut });
+    return json(other);
+  } });
+  assert.deepEqual(await lookup("visitor", "768337209", "token"), { status: 200, body: other });
 });

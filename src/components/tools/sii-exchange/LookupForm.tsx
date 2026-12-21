@@ -10,7 +10,6 @@ const errors = {
   invalid_rut: "Revisa el RUT y su dígito verificador.",
   rate_limit: "Alcanzaste el límite de consultas. Vuelve a intentar en un minuto.",
   turnstile_failed: "No pudimos verificar la consulta. Completa la verificación y vuelve a intentar.",
-  rut_not_allowed: "Por ahora, la consulta está habilitada solo para el RUT 77.525.124-7.",
   unavailable: "El directorio no respondió. Intenta nuevamente en unos minutos.",
 };
 const providers = [
