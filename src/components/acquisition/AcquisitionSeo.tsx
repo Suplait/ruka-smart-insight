@@ -15,7 +15,9 @@ type AcquisitionSeoProps = {
   description: string;
   canonicalUrl: string;
   pageName: string;
-  features: string[];
+  features: readonly string[];
+  /** The questions the page shows; defaults to the shared acquisition FAQ. */
+  faqs?: readonly { question: string; answer: string }[];
 };
 
 export function AcquisitionSeo({
@@ -24,6 +26,7 @@ export function AcquisitionSeo({
   canonicalUrl,
   pageName,
   features,
+  faqs = acquisitionFaq,
 }: AcquisitionSeoProps) {
   const preview = socialPreview(new URL(canonicalUrl).pathname);
   const imageUrl = preview ? `https://www.ruka.ai${preview.image}` : "https://www.ruka.ai/ruka-agentes-ia-og.png";
@@ -72,7 +75,7 @@ export function AcquisitionSeo({
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
         isPartOf: { "@id": webpageId },
-        mainEntity: acquisitionFaq.map((item) => ({
+        mainEntity: faqs.map((item) => ({
           "@type": "Question",
           name: item.question,
           acceptedAnswer: {

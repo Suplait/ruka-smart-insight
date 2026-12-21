@@ -7,7 +7,7 @@ import CuentasPorPagar from "@/pages/CuentasPorPagar";
 import ConciliacionAutomatica from "@/pages/ConciliacionAutomatica";
 import Hoteles from "@/pages/Hoteles";
 import Integraciones from "@/pages/Integraciones";
-import LandingV2 from "@/pages/LandingV2";
+import V3 from "@/pages/V3";
 import PanelControl from "@/pages/PanelControl";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import ProductoEjemplo from "@/pages/ProductoEjemplo";
@@ -35,6 +35,8 @@ import Updates from "@/pages/Updates";
 import { updatesPath, updatesTitle, updatesDescription } from "@/content/releaseNotes";
 import { SuppliersIndex, SupplierProfileView } from "@/pages/Suppliers";
 import { suppliersPath, suppliersTitle, suppliersDescription } from "@/components/suppliers/SuppliersIndex";
+import SiiExchangeLookupTool from "@/pages/SiiExchangeLookupTool";
+import { siiExchangePath, siiExchangeTitle, siiExchangeDescription } from "@/content/siiExchange";
 import suppliers from "../config/supplier-profiles.json";
 import { supplierListing } from "./utils/supplierListing.mjs";
 import FacturacionElectronica from "@/pages/FacturacionElectronica";
@@ -59,7 +61,7 @@ import internalRoutes from "@/content/internalRouteSeo.json";
 import { InternalRouteSeo } from "@/components/seo/InternalRouteSeo";
 
 const pages: Record<string, ComponentType> = {
-  "/": LandingV2,
+  "/": V3,
   "/about": AboutUs,
   "/register": Register,
   "/restaurantes": Restaurantes,
@@ -81,6 +83,7 @@ const pages: Record<string, ComponentType> = {
   "/recursos": Resources,
   [updatesPath]: Updates,
   [suppliersPath]: SuppliersIndex,
+  [siiExchangePath]: SiiExchangeLookupTool,
   [billingPath]: FacturacionElectronica,
   [marginPath]: MarginTool,
   [helpPath]: HelpIndex,
@@ -107,6 +110,7 @@ export const discoveryEntries = [
   { path: caseStudiesPath, title: caseStudiesTitle, description: caseStudiesDescription, lastmod: caseStudies[0]?.datePublished ?? "2026-12-16" },
   ...caseStudies.map(study => ({ path: caseStudyPath(study.slug), title: study.metaTitle, description: study.metaDescription, lastmod: study.datePublished })),
   { path: updatesPath, title: updatesTitle, description: updatesDescription, lastmod: "2026-10-26" },
+  { path: siiExchangePath, title: siiExchangeTitle, description: siiExchangeDescription, lastmod: "2026-12-15", priority: 0.9 },
   { path: suppliersPath, title: suppliersTitle, description: suppliersDescription, lastmod: "2026-10-26" },
   ...supplierListing(suppliers).pages.slice(1).map((_, index) => ({ path: `${suppliersPath}/pagina/${index + 2}`, title: `Proveedores · página ${index + 2}`, description: `Página ${index + 2} del directorio de empresas, RUT y actividades económicas.`, lastmod: "2026-10-26" })),
   ...suppliers.map(profile => ({ path: `${suppliersPath}/${profile.slug}`, title: `${profile.name}: RUT y razón social`, description: profile.summary, lastmod: profile.reviewedAt })),
@@ -167,6 +171,9 @@ for (const [routePath, metadata] of Object.entries(internalRoutes)) {
     </>
   );
 }
+
+/** Prerendered routes whose lazy chunk and stylesheets are linked in the head: route → key of the Vite manifest. */
+export const routeEntries: Record<string, string> = { "/": "src/pages/V3.tsx" };
 
 export const prerenderPaths = Object.keys(pages);
 export const blogSitemapEntries = [

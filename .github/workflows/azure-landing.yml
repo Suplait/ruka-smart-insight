@@ -39,6 +39,7 @@ jobs:
         env:
           AZURE_CORE_OUTPUT: none
           APPROVED_BLOB: ${{ inputs.activate_batch }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: |
           set -euo pipefail
           umask 077

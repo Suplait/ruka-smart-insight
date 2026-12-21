@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Layers3, ShieldCheck } from "lucide-react";
-import { Link } from "react-router-dom";
+import { V3TalkLink } from "@/components/v3/ui/V3Button";
 
 export function BillingTeamwork() {
   return (
@@ -125,13 +125,14 @@ export function BillingTeamwork() {
                 de la cuenta del asistente; no se activa solo por tener acceso
                 al facturador.
               </p>
-              <Link
-                to="/register"
+              <V3TalkLink
+                location="billing_mcp"
+                variant="plain"
                 className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#424ec0] px-6 font-semibold text-white transition-colors hover:bg-[#343fad] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#424ec0] focus-visible:ring-offset-4 motion-reduce:transition-none"
               >
                 Conversemos sobre MCP{" "}
                 <ArrowRight size={17} aria-hidden="true" />
-              </Link>
+              </V3TalkLink>
             </div>
             <div className="self-center border-l-2 border-[#bbc2f4] pl-5 sm:pl-8">
               <p className="text-sm font-semibold text-[#424ec0]">

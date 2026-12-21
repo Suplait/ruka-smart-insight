@@ -1,0 +1,455 @@
+/*
+ * Ruka V3 landing · scene «Conocer mis costos y márgenes» (RecipesScene.tsx) · «Dónde se va cada peso».
+ * One card under the light: the product and its price, and one column that is its net sale. The column is a
+ * relief raised off the paper: each component's cost stacked from the bottom, the margin on top. The keys on
+ * the right sit level with their block (RecipesScene.tsx passes --y, in units of the 30-unit column).
+ * Entrance: the blocks stack up, the margin fills the rest, then the dearer component grows into the margin
+ * and the figure drops to today's value, with a dashed line where the margin started before.
+ */
+
+.v3-tasks-scene--recipes {
+  --v3-tasks-t-in: 720ms;
+  --v3-tasks-stagger: 90ms;
+}
+
+/* Phones: the block is as tall as the card. */
+.v3-tasks__item:nth-child(n):has(.v3-cos) > .v3-tasks__scene {
+  --v3-tasks-ch: 44;
+}
+
+.v3-cos {
+  /* Geometry of the card, phones first (units of the canvas, 1em). */
+  --cos-paper-h: 41.6;
+  --cos-chart-top: 8.8;
+  --cos-col-x: 2;
+  --cos-col-w: 7.6;
+  --cos-depth: 1.5;
+  --cos-key-x: 11.8;
+  --cos-fig: 3.4em;
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.v3-tasks-sheet--cos-card { --x: 0.5; --y: 1; --w: 30; --z: 0; }
+
+.v3-cos-paper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+  height: calc(var(--cos-paper-h) * 1em);
+  padding: 1.7em 1.6em 0 2em;
+}
+
+.v3-cos-name {
+  max-width: 11em;
+  padding-top: 0.35em;
+}
+
+.v3-cos-price {
+  display: grid;
+  justify-items: end;
+  gap: 0.15em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.v3-tasks-scene .v3-cos-price > b {
+  color: var(--app-strong);
+  font-size: 2.3em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.v3-cos-price > span {
+  color: var(--app-faint);
+  font-size: 1em;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ The column: a relief off the paper */
+
+.v3-cos-chart {
+  position: absolute;
+  top: calc(var(--cos-chart-top) * 1em);
+  right: 0;
+  left: 0;
+  height: 30em;
+  transform-style: preserve-3d;
+}
+
+.v3-cos-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--cos-col-x) * 1em);
+  width: calc(var(--cos-col-w) * 1em);
+  transform: translateZ(calc(var(--cos-depth) * 1em));
+  transform-style: preserve-3d;
+}
+
+/* Lower edge of the relief, folded back to the paper. */
+.v3-cos-col::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0.3em;
+  left: 0.3em;
+  height: calc(var(--cos-depth) * 1em);
+  background: linear-gradient(90deg, #4d5674, #6f7898);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+}
+
+.v3-cos-face {
+  position: absolute;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+}
+
+.v3-cos-face--front {
+  inset: 0;
+  border-radius: 0.45em;
+  box-shadow: 0 0 0 1px rgb(20 28 60 / 0.06);
+}
+
+/* Right edge of the relief: the same blocks, in shade. */
+.v3-cos-face--side {
+  top: 0.3em;
+  bottom: 0.3em;
+  left: 100%;
+  width: calc(var(--cos-depth) * 1em);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.v3-cos-face--side > .v3-cos-blk {
+  filter: brightness(0.72) saturate(1.1);
+}
+
+.v3-cos-blk {
+  display: block;
+  flex: 0 0 calc(var(--s) * 1%);
+  min-height: 0;
+  box-shadow: inset 0 0.13em 0 rgb(255 255 255 / 0.92);
+}
+
+.v3-cos-blk--rest { background: #c6cde4; }
+.v3-cos-blk--c0 { background: linear-gradient(180deg, #5b74f0, #4e68eb); }
+.v3-cos-blk--c1 { background: linear-gradient(180deg, #8597f3, #7489f0); }
+.v3-cos-blk--c2 { background: linear-gradient(180deg, #adbaf7, #9dadf5); }
+.v3-cos-blk--up { background: linear-gradient(180deg, #ffd25a, #f4ab1d); }
+
+.v3-cos-blk--margin {
+  flex: 1 1 0;
+  background: linear-gradient(180deg, #1fbfac 0%, #0b9c8d 55%, #00867a 100%);
+  box-shadow: inset 0 0.25em 0.6em rgb(255 255 255 / 0.22);
+  transform-origin: center bottom;
+}
+
+/* Where the margin started before the purchase price rose. */
+.v3-cos-ghost {
+  position: absolute;
+  bottom: calc(var(--c0) * 1%);
+  left: -0.8em;
+  right: -0.8em;
+  height: 0;
+  border-top: 0.17em dashed rgb(24 30 48 / 0.78);
+  transform: translateZ(0.06em);
+}
+
+/* The rise of its purchase price, stuck on the block that got dearer. */
+.v3-cos-tag {
+  position: absolute;
+  bottom: calc(var(--b) * 1%);
+  left: 0.6em;
+  padding: 0.12em 0.55em;
+  border-radius: 99em;
+  background: #fff;
+  box-shadow: 0 0.2em 0.6em rgb(120 72 0 / 0.28);
+  color: #7a4f00;
+  font-size: 1em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translate3d(0, 50%, 0.4em);
+}
+
+/* ------------------------------------------------------------------ Keys: one per block, level with it */
+
+.v3-cos-keys {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateZ(0.05em);
+}
+
+.v3-cos-key {
+  position: absolute;
+  top: calc(var(--y) * 1em);
+  left: calc(var(--cos-key-x) * 1em);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+/* The size lives on the parts: the key itself keeps the unit of the column, so --y lands level with its block. */
+.v3-cos-key > * {
+  font-size: var(--cos-key-fs, 1em);
+}
+
+.v3-cos-key > i {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 0.2em;
+}
+
+.v3-cos-key > span {
+  color: var(--app-text);
+}
+
+.v3-tasks-scene .v3-cos-key > b {
+  color: var(--app-strong);
+  font-weight: 700;
+}
+
+
+
+.v3-cos-key--rest > i { background: #c6cde4; }
+.v3-cos-key--c0 > i { background: #4e68eb; }
+.v3-cos-key--c1 > i { background: #7489f0; }
+.v3-cos-key--c2 > i { background: #9dadf5; }
+.v3-cos-key--up > i { background: #f4ab1d; }
+
+.v3-cos-key--up > span {
+  color: var(--app-strong);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ What each sale leaves */
+
+.v3-cos-sum {
+  position: absolute;
+  top: calc(var(--y) * 1em);
+  left: calc(var(--cos-key-x) * 1em);
+  display: grid;
+  gap: 0.35em;
+  transform: translate3d(0, -50%, 0.05em);
+}
+
+.v3-cos-sum__label {
+  color: var(--app-faint);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.v3-tasks-scene .v3-cos-sum__label > b {
+  margin-left: 0.3em;
+  color: var(--app-ok-fg);
+  font-weight: 700;
+}
+
+.v3-cos-fig {
+  display: grid;
+  font-size: var(--cos-fig);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.v3-cos-fig > span {
+  grid-area: 1 / 1;
+}
+
+.v3-cos-fig__now {
+  color: #00867a;
+}
+
+.v3-cos-fig__old {
+  color: #8a93a8;
+  opacity: 0;
+}
+
+.v3-cos-sum__before {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--app-faint);
+  font-size: 1em;
+  font-weight: 500;
+}
+
+.v3-cos-sum__before > i {
+  width: 1.6em;
+  border-top: 0.17em dashed rgb(24 30 48 / 0.7);
+}
+
+/* ------------------------------------------------------------------ Wide screens */
+
+@media (min-width: 1024px) {
+  .v3-cos {
+    --cos-paper-h: 45;
+    --cos-chart-top: 10;
+    --cos-col-x: 3;
+    --cos-col-w: 10.5;
+    --cos-depth: 2;
+    --cos-key-x: 15.6;
+    --cos-key-fs: 1.02em;
+    --cos-fig: 4.2em;
+  }
+
+  .v3-tasks-sheet--cos-card { --x: 7.5; --y: 2.4; --w: 35; --z: 0; }
+
+  .v3-cos-paper {
+    padding: 2.2em 2.2em 0 3em;
+  }
+
+  .v3-cos-name {
+    max-width: 14em;
+    font-size: 1.6em;
+  }
+
+  .v3-tasks-scene .v3-cos-price > b {
+    font-size: 2.6em;
+  }
+
+}
+
+/* ------------------------------------------------------------------ Entrance */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-blk {
+    animation: v3-cos-drop 460ms var(--v3-ease-out) calc(300ms + var(--i, 0) * 90ms) backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-blk--margin {
+    animation: v3-cos-fill 520ms var(--v3-ease-out) 660ms backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-blk--up {
+    animation:
+      v3-cos-drop 460ms var(--v3-ease-out) calc(300ms + var(--i, 0) * 90ms) backwards,
+      v3-cos-grow 560ms cubic-bezier(0.65, 0, 0.35, 1) 1120ms backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-ghost {
+    animation: v3-cos-fade 260ms linear 1100ms backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-key {
+    animation: v3-cos-key 420ms var(--v3-ease-out) calc(420ms + var(--i, 0) * 90ms) backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-tag {
+    animation: v3-cos-pop 380ms var(--v3-ease-out) 1260ms backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-sum {
+    animation: v3-cos-fade 420ms var(--v3-ease-out) 860ms backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-fig__old {
+    animation: v3-cos-old 1640ms linear backwards;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-fig__now {
+    animation: v3-cos-now 1680ms linear backwards;
+  }
+
+  /* Without a rise the figure simply settles with its group. */
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-fig__now:only-child {
+    animation: none;
+  }
+
+  .v3-tasks__scene:not([data-seen="false"]) .v3-cos .v3-cos-sum__before {
+    animation: v3-cos-fade 360ms var(--v3-ease-out) 1480ms backwards;
+  }
+}
+
+/* Wide screens: the scene of a task not on stage waits at its first frame, and replays when it comes back. */
+@media (min-width: 1024px) {
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-blk,
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-ghost,
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-key,
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-tag,
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-sum,
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-fig > span,
+  .v3-tasks__item[data-state="inactive"] > .v3-tasks__scene .v3-cos .v3-cos-sum__before {
+    animation: none;
+  }
+}
+
+@keyframes v3-cos-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-3.2em);
+  }
+}
+
+@keyframes v3-cos-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes v3-cos-grow {
+  from {
+    flex-basis: calc(var(--s0) * 1%);
+  }
+}
+
+@keyframes v3-cos-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes v3-cos-key {
+  from {
+    opacity: 0;
+    transform: translate(-0.6em, -50%);
+  }
+}
+
+@keyframes v3-cos-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 50%, 0.4em) scale(0.6);
+  }
+}
+
+@keyframes v3-cos-old {
+  0%,
+  66% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: var(--v3-ease-out);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+
+@keyframes v3-cos-now {
+  0%,
+  78% {
+    opacity: 0;
+    transform: translateY(0.45em);
+    animation-timing-function: var(--v3-ease-out);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

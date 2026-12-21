@@ -1,0 +1,633 @@
+/*
+ * Ruka V3 landing · section «como-empiezas».
+ * One path of light that advances with the scroll; each step shows its real portal screen as a sheet of paper.
+ * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
+ */
+
+.v3-steps {
+  --v3-steps-t: 900ms;
+  --v3-steps-x: 7px; /* centre of the path, from the left edge of the container */
+  --v3-steps-gap: clamp(72px, 9vw, 136px);
+  --v3-steps-end: 10px; /* from the top of the arrival to its knot */
+  overflow: clip;
+}
+
+.v3-steps__head {
+  display: grid;
+  justify-items: start;
+  gap: var(--v3-s-5);
+  margin-bottom: clamp(56px, 7vw, 112px);
+}
+
+.v3-steps__title {
+  max-width: 14ch;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.034em;
+}
+
+.v3-steps__lead {
+  max-width: 40ch;
+}
+
+/* ------------------------------------------------------------------ The path */
+
+.v3-steps__path {
+  position: relative;
+}
+
+/* The dark track: where the light has not arrived yet. */
+.v3-steps__path::before {
+  content: "";
+  position: absolute;
+  left: var(--v3-steps-x);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--v3-line-strong) 96px);
+}
+
+/* The light itself. Without JavaScript it already covers the whole path. */
+.v3-steps__light {
+  position: absolute;
+  left: calc(var(--v3-steps-x) - 20px);
+  top: 0;
+  bottom: 0;
+  width: 41px;
+  max-width: none;
+  background:
+    linear-gradient(to bottom, rgb(169 184 255 / 0.5), #c9d3ff) center / 1.5px 100% no-repeat,
+    linear-gradient(to right, transparent, rgb(78 104 235 / 0.22) 50%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 96px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 96px, #000 calc(100% - 40px), transparent);
+  pointer-events: none;
+}
+
+.v3-steps__spark {
+  display: none;
+}
+
+.v3-steps__path[data-live] .v3-steps__light {
+  clip-path: inset(0 0 calc(100% - var(--v3-steps-y, 0px)) 0);
+}
+
+/* The head of the light: a small flare that rides the tip. */
+.v3-steps__path[data-live] .v3-steps__spark {
+  position: absolute;
+  left: calc(var(--v3-steps-x) - 60px);
+  top: -60px;
+  display: block;
+  width: 121px;
+  height: 121px;
+  max-width: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff 0, rgb(201 211 255 / 0.9) 4%, rgb(110 138 255 / 0.42) 12%, rgb(78 104 235 / 0.14) 42%, transparent 70%);
+  transform: translate3d(0, var(--v3-steps-y, 0px), 0);
+  pointer-events: none;
+  transition: opacity var(--v3-steps-t) var(--v3-ease-out);
+}
+
+.v3-steps__path[data-arrived] .v3-steps__spark {
+  opacity: 0;
+}
+
+.v3-steps__list {
+  display: grid;
+  gap: var(--v3-steps-gap);
+  margin: 0;
+  padding: 0 0 var(--v3-steps-gap);
+  list-style: none;
+}
+
+.v3-steps__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v3-s-6);
+  padding-left: 40px;
+}
+
+/* A knot of the path at the height of the step's name. */
+.v3-steps__node {
+  position: absolute;
+  left: calc(var(--v3-steps-x) - 6px);
+  top: 6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #dfe5ff;
+  box-shadow:
+    0 0 0 5px var(--v3-bg),
+    0 0 0 6px rgb(169 184 255 / 0.5),
+    0 0 26px 6px rgb(110 138 255 / 0.55);
+  transition:
+    background-color var(--v3-steps-t) var(--v3-ease-out),
+    box-shadow var(--v3-steps-t) var(--v3-ease-out);
+}
+
+.v3-steps__text {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--v3-s-3);
+  min-width: 0;
+}
+
+.v3-steps__num {
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  letter-spacing: 0.04em;
+}
+
+.v3-steps__name {
+  color: var(--v3-fg);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.v3-steps__desc {
+  max-width: 36ch;
+  margin: var(--v3-s-2) 0 0;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.v3-steps__more {
+  margin: var(--v3-s-3) 0 0;
+  font-size: var(--v3-fs-body);
+}
+
+/* ------------------------------------------------------------------ The sheet of each step */
+
+.v3-steps__visual {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  perspective: 1500px;
+  user-select: none;
+}
+
+/* Its own glow: the sheet is the lit thing of its stretch of the path. */
+.v3-steps__halo {
+  position: absolute;
+  inset: -12% -8%;
+  max-width: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(96 122 255 / 0.3), rgb(78 104 235 / 0.08) 60%, transparent);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+/* .v3-window brings the light product tokens; the frame is this section's paper. */
+.v3-window.v3-steps-sheet {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  padding: 26px 28px 28px;
+  border-radius: 14px;
+  background: linear-gradient(172deg, #ffffff 0%, #fdfdff 45%, #eff2fc 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0 80px rgb(110 138 255 / 0.2),
+    0 44px 70px -44px rgb(2 4 14 / 0.95);
+  overflow: visible;
+  isolation: auto;
+  transform-style: preserve-3d;
+  transform: rotateX(5deg) rotateY(-11deg) rotateZ(0.6deg);
+}
+
+.v3-steps-sheet > * {
+  margin: 0;
+}
+
+.v3-steps-sheet__title {
+  margin-bottom: 4px;
+  font-size: var(--app-fs-title);
+}
+
+.v3-steps-sheet__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v3-steps-sheet .v3-so-pain {
+  min-height: 60px;
+}
+
+.v3-steps-sheet .v3-so-pain:last-child {
+  border-bottom: 0;
+}
+
+.v3-steps-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 6px;
+}
+
+.v3-steps-sheet__address {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--app-secondary);
+  font-size: var(--app-fs);
+  line-height: 1.45;
+}
+
+.v3-steps-sheet__address > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--app-primary);
+}
+
+.v3-steps-sheet__address strong {
+  display: block;
+  color: var(--app-strong);
+  font-size: var(--app-fs-strong);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.v3-steps-sheet__verified {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--app-strong);
+  font-size: var(--app-fs-title-sm);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
+.v3-steps-sheet__verified strong {
+  font-weight: 500;
+}
+
+.v3-steps-sheet__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--app-ok-bg);
+  color: var(--app-ok);
+}
+
+.v3-steps-sheet__badge > svg {
+  width: 22px;
+  height: 22px;
+}
+
+.v3-steps-sheet__plan {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-r-lg);
+  color: var(--app-secondary);
+  font-size: var(--app-fs);
+  line-height: 1.45;
+}
+
+.v3-steps-sheet__plan strong {
+  color: var(--app-strong);
+  font-size: var(--app-fs-title-sm);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+/* One layer of each sheet comes off the paper: the thing that step is about. */
+.v3-steps-sheet .v3-so-pain:first-child,
+.v3-steps-sheet__figure,
+.v3-steps-sheet__address,
+.v3-steps-sheet__verified,
+.v3-steps-sheet .v3-app-field__box.is-placeholder {
+  margin-inline: -18px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.05),
+    0 18px 30px -16px rgb(15 23 42 / 0.32),
+    0 0 40px rgb(110 138 255 / 0.18);
+  transform: translateZ(46px);
+}
+
+.v3-steps-sheet .v3-so-pain:first-child {
+  border-bottom: 0;
+}
+
+.v3-steps-sheet .v3-app-field__box.is-placeholder {
+  min-height: 48px;
+  border: 0;
+}
+
+.v3-steps-sheet__figure {
+  justify-self: stretch;
+  margin-top: 4px;
+}
+
+/* ------------------------------------------------------------------ Arrival: the end of the path */
+
+.v3-steps__arrival {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--v3-s-7);
+  padding-left: 40px;
+}
+
+.v3-steps__arrival-title {
+  max-width: 12ch;
+  margin: 0;
+  color: var(--v3-fg);
+  font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+
+.v3-steps__arrival .v3-steps__desc {
+  max-width: 40ch;
+  margin-top: var(--v3-s-3);
+}
+
+/* The path runs its last stretch down to the knot, at the first line of the title. */
+.v3-steps__arrival::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--v3-steps-x) - 0.25px);
+  top: 0;
+  width: 1.5px;
+  height: var(--v3-steps-end);
+  background: #c9d3ff;
+  transition: background-color var(--v3-steps-t) var(--v3-ease-out);
+}
+
+.v3-steps__path[data-live]:not([data-arrived]) + .v3-steps__arrival::before {
+  background: var(--v3-line-strong);
+}
+
+.v3-steps__arrival .v3-steps__node--end {
+  top: var(--v3-steps-end);
+  left: calc(var(--v3-steps-x) - 8px);
+  width: 17px;
+  height: 17px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 5px var(--v3-bg),
+    0 0 0 6px rgb(201 211 255 / 0.7),
+    0 0 44px 14px rgb(110 138 255 / 0.7);
+}
+
+/* Three invoices of the example business, one over the other as they come in. */
+.v3-window.v3-steps-slips {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+  overflow: visible;
+  isolation: auto;
+  transform-style: preserve-3d;
+  transform: rotateX(5deg) rotateY(-11deg) rotateZ(0.6deg);
+}
+
+.v3-steps-slip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 22px 14px 14px;
+  border-radius: 12px;
+  background: linear-gradient(172deg, #ffffff 0%, #fdfdff 45%, #eff2fc 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0 60px rgb(110 138 255 / 0.2),
+    0 30px 44px -30px rgb(2 4 14 / 0.95);
+  transform: translate3d(calc(var(--v3-i) * 26px), 0, calc(var(--v3-i) * 34px));
+}
+
+.v3-steps-slip__sii {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid var(--app-sii-red);
+  color: var(--app-sii-red);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.v3-steps-slip__sii b {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.v3-steps-slip__vendor {
+  overflow: hidden;
+  color: var(--app-strong);
+  font-size: var(--app-fs-row);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-steps-slip__total {
+  color: var(--app-strong);
+  font-size: var(--app-fs-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ Live: what the light has not reached yet waits in the dark */
+
+.v3-steps__path[data-live] .v3-steps__text,
+.v3-steps__path[data-live] .v3-steps__visual,
+.v3-steps__path[data-live] + .v3-steps__arrival .v3-steps__text {
+  transition:
+    opacity var(--v3-steps-t) var(--v3-ease-out),
+    transform var(--v3-steps-t) var(--v3-ease-out);
+}
+
+.v3-steps__path[data-live] .v3-steps__step:not([data-lit]) .v3-steps__text {
+  opacity: 0.34;
+}
+
+.v3-steps__path[data-live] .v3-steps__step:not([data-lit]) .v3-steps__visual {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+}
+
+.v3-steps__path[data-live] .v3-steps__step:not([data-lit]) .v3-steps__node,
+.v3-steps__path[data-live]:not([data-arrived]) + .v3-steps__arrival .v3-steps__node--end {
+  background: var(--v3-bg-raise);
+  box-shadow:
+    0 0 0 5px var(--v3-bg),
+    0 0 0 6px var(--v3-line-strong),
+    0 0 0 0 transparent;
+}
+
+.v3-steps__path[data-live]:not([data-arrived]) + .v3-steps__arrival .v3-steps__text {
+  opacity: 0.34;
+}
+
+/* The invoices come in one after the other once the light arrives. */
+.v3-steps__path[data-live] + .v3-steps__arrival .v3-steps-slip {
+  transition:
+    opacity var(--v3-steps-t) var(--v3-ease-out) calc(var(--v3-i) * 140ms + 120ms),
+    translate var(--v3-steps-t) var(--v3-ease-out) calc(var(--v3-i) * 140ms + 120ms);
+}
+
+.v3-steps__path[data-live]:not([data-arrived]) + .v3-steps__arrival .v3-steps-slip {
+  opacity: 0;
+  translate: 0 -44px;
+}
+
+.v3-steps__path[data-live] + .v3-steps__arrival .v3-steps__halo {
+  transition: opacity var(--v3-steps-t) var(--v3-ease-out);
+}
+
+.v3-steps__path[data-live]:not([data-arrived]) + .v3-steps__arrival .v3-steps__halo {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------ Wide: words on the left of the path's stretch, the sheet on the right */
+
+@media (min-width: 960px) {
+  .v3-steps {
+    --v3-steps-x: 9px;
+    --v3-steps-end: 22px;
+  }
+
+  .v3-steps__step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: var(--v3-s-8);
+    min-height: 360px;
+    padding-left: 72px;
+  }
+
+  .v3-steps__node {
+    top: calc(50% - 6px);
+  }
+
+  .v3-steps__visual {
+    justify-items: center;
+  }
+
+  .v3-steps__arrival {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: var(--v3-s-8);
+    padding-left: 72px;
+  }
+
+  .v3-steps__arrival .v3-steps__visual {
+    padding-right: 52px;
+  }
+}
+
+@media (max-width: 959px) {
+  .v3-window.v3-steps-sheet {
+    max-width: 460px;
+    padding: 22px 22px 24px;
+    transform: rotateX(4deg) rotateY(-6deg) rotateZ(0.4deg);
+  }
+
+  .v3-steps-sheet .v3-so-pain:first-child,
+  .v3-steps-sheet__figure,
+  .v3-steps-sheet__address,
+  .v3-steps-sheet__verified,
+  .v3-steps-sheet .v3-app-field__box.is-placeholder {
+    margin-inline: -12px;
+    padding-inline: 12px;
+    transform: translateZ(30px);
+  }
+
+  .v3-steps__halo {
+    inset: -6% 0;
+  }
+
+  .v3-window.v3-steps-slips {
+    max-width: 440px;
+    transform: rotateX(4deg) rotateY(-6deg) rotateZ(0.4deg);
+  }
+
+  .v3-steps-slip {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 14px;
+    padding: 12px 14px 12px 12px;
+    transform: translate3d(calc(var(--v3-i) * 6px), 0, calc(var(--v3-i) * 16px));
+  }
+
+  .v3-steps-slip__sii {
+    grid-row: 1 / span 2;
+  }
+
+  .v3-steps-slip__vendor {
+    align-self: end;
+    font-size: var(--app-fs-meta);
+  }
+
+  .v3-steps-slip__total {
+    align-self: start;
+  }
+
+  .v3-steps__visual {
+    padding-right: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v3-steps__step,
+  .v3-steps__arrival {
+    padding-left: 32px;
+  }
+
+  .v3-steps-sheet__title {
+    font-size: var(--app-fs-screen-sm);
+  }
+
+  .v3-steps-sheet__verified {
+    font-size: var(--app-fs-strong);
+  }
+
+  .v3-steps-sheet .v3-so-cta {
+    white-space: normal;
+    min-height: 44px;
+    padding: 8px 16px;
+    line-height: 1.25;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-steps__node {
+    transition: none;
+  }
+}

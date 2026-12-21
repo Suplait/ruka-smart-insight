@@ -161,3 +161,47 @@ como usuario de despliegue y purga el hostname. La operación reemplaza
 restaurado y mantén Vercel hasta cerrar la observación. Una sola VM puede
 sufrir indisponibilidad propia. El ensayo y los sondeos durante el corte
 aportan evidencia de continuidad, no una garantía de disponibilidad futura.
+
+## Consulta de correo de intercambio SII
+
+### Corte hacia Ruka Biller
+
+El navegador llama a `POST /api/tools/sii-exchange-lookup`. El sitio valida
+el RUT y limita por IP. Siteverify exige un token Turnstile válido para la
+acción `sii_exchange_lookup` y el hostname configurado. Solo entonces
+consulta `POST /internal/sii/exchange-lookup` en Biller. El proxy envía un
+identificador HMAC del visitante para que Biller aplique su límite por cliente
+aunque las solicitudes compartan IP de salida. Suplait (`77.525.124-7`)
+autentica la sesión en Biller. El RUT ingresado identifica al contribuyente
+consultado. Biller gestiona el cierre y la caché cifrada de 72 horas.
+
+1. Configura `BILLER_SII_EXCHANGE_TOKEN` en el archivo de entorno de Biller
+   y `site_sii_exchange.company_id` en sus credenciales cifradas. Usa una empresa habilitada con un
+   certificado vigente y autorizado para este uso. Despliega Biller primero y
+   comprueba la consulta directa con el RUT acordado, el cierre de sesión y
+   el resultado idéntico desde caché.
+2. Crea un widget Turnstile **Managed** para `www.ruka.ai`. Configura
+   `VITE_TURNSTILE_SITE_KEY` al compilar. El workflow Azure Landing la lee
+   de la variable de GitHub Actions homónima. En
+   `/etc/ruka-smart-insight/api.env` configura `TURNSTILE_SECRET_KEY`,
+   `TURNSTILE_HOSTNAME=www.ruka.ai`, `BILLER_SII_EXCHANGE_URL` (HTTPS,
+   ruta exacta `/internal/sii/exchange-lookup`) y
+   `BILLER_SII_EXCHANGE_TOKEN` (mismo token que en Biller). Mantén
+   los secretos fuera de Git y de las variables `VITE_*`.
+3. Valida la configuración Nginx, incluyendo la CSP de Turnstile y
+   `CF-Connecting-IP` solo desde proxies Cloudflare de confianza. Publica
+   el sitio y verifica el trayecto público, tokens ausentes o vencidos,
+   RUT inválido, casilla de Suplait y de un tercero, y caché con un segundo token.
+Si falla una consulta, la vista muestra un mensaje y, cuando Biller recibió
+la petición, una referencia. Busca esa referencia en el log de
+`ruka-biller-web`, en el mensaje `SII exchange lookup failed`. El log
+incluye el código, la fase y el estado del cliente SII cuando corresponden.
+La respuesta pública solo incluye el código y la referencia.
+
+El diagnóstico directo del SII se retiró del sitio. Si existe una reserva
+histórica `sii-directory-session` en Azure, consérvala hasta que se confirme
+el cierre o expiración de aquella sesión. El proxy de Biller no usa esa reserva.
+
+El RUT compartido en la URL puede aparecer en registros de acceso de CDN
+y origen. La página elimina el parámetro al cargar y evita enviarlo a la
+instrumentación del sitio.

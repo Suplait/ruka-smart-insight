@@ -2,6 +2,19 @@
   "version": 1,
   "publications": [
     {
+      "path": "/herramientas/consultar-correo-intercambio-sii",
+      "kind": "guide",
+      "intent": "Encontrar la casilla DTE por RUT y resolver problemas de entrega de XML",
+      "capabilities": ["sii-exchange-lookup"],
+      "sources": ["https://www.sii.cl/servicios_online/1039-.html", "https://www.bcn.cl/leychile/"],
+      "owner": "Ruka · Sitio",
+      "author": "Equipo editorial de Ruka",
+      "reviewer": "Revisión técnica asistida del alcance y los ejemplos de la herramienta; publicación operativa sujeta a la validación con un certificado institucional",
+      "reviewedAt": "2026-12-15",
+      "reviewWithinDays": 90,
+      "status": "approved"
+    },
+    {
       "path": "/casos-de-exito",
       "kind": "navigation",
       "intent": "Encontrar casos de clientes que muestran cómo usan Ruka en sus operaciones",
@@ -32,6 +45,24 @@
       "owner": "Ruka · Editorial",
       "author": "Ruka · Editorial",
       "reviewedAt": "2026-12-16",
+      "reviewWithinDays": 180,
+      "status": "approved"
+    },
+    {
+      "path": "/casos-de-exito/chile-nativo-travel",
+      "kind": "product",
+      "intent": "Entender cómo Chile Nativo Travel usa Ruka para registrar compras y recepciones en temporada",
+      "sources": [
+        "https://chilenativo.travel",
+        "https://www.ruka.ai/productos/registro-de-compras"
+      ],
+      "reviewer": "Lorenzo (Ruka) confirmó la aprobación editorial y el permiso del cliente para publicar su nombre, cifras de uso y cita",
+      "capabilities": [
+        "purchase-intake"
+      ],
+      "owner": "Ruka · Editorial",
+      "author": "Ruka · Editorial",
+      "reviewedAt": "2026-12-18",
       "reviewWithinDays": 180,
       "status": "approved"
     },

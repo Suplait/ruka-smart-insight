@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/suppliers/generate-directory.mjs",
     "dev": "vite",
-    "build": "node scripts/editorial/validate-source-lock.mjs && node scripts/api/generate-openapi.mjs && node scripts/suppliers/generate-directory.mjs && vite build && vite build --ssr src/entry-prerender-ssr.tsx --outDir .prerender-ssr && node scripts/generate-prerendered-html.mjs && node scripts/generate-discovery-files.mjs && node scripts/validate-public-content.mjs && node scripts/editorial/validate-publications.mjs && node scripts/suppliers/validate-built-directory.mjs",
+    "build": "node scripts/editorial/validate-source-lock.mjs && node scripts/api/generate-openapi.mjs && node scripts/suppliers/generate-directory.mjs && vite build --manifest && vite build --ssr src/entry-prerender-ssr.tsx --outDir .prerender-ssr && node scripts/generate-prerendered-html.mjs && node scripts/generate-discovery-files.mjs && node scripts/validate-public-content.mjs && node scripts/editorial/validate-publications.mjs && node scripts/suppliers/validate-built-directory.mjs",
     "build:supplier-poc": "node scripts/suppliers/generate-directory.mjs && vite build && vite build --config scripts/suppliers/poc/vite.config.mts --ssr scripts/suppliers/poc/render.tsx && node scripts/suppliers/poc/prepare.mjs",
     "build:supplier-expansion": "npm run build:supplier-poc && npm run build && node scripts/suppliers/catalog/assemble-expansion.mjs",
     "build:dev": "vite build --mode development",
@@ -39,6 +39,7 @@
     "test:lead-edge": "npx --yes deno@2.9.6 test --allow-env supabase/tests/edge_functions_test.ts supabase/tests/calendar_reconciliation_test.ts supabase/tests/calendly_webhook_test.ts supabase/tests/legacy_lead_access_test.ts supabase/tests/external_watchdog_test.ts supabase/tests/ga4_reconciliation_test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "@hookform/resolvers": "^3.9.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.1",

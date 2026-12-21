@@ -15,8 +15,8 @@ const files = [...new Set([...commands.flatMap((args) =>
 const allowed = [
   /^src\/organic-growth\//,
   /^src\/pages\/(AboutUs|Integraciones|PanelControl|CuentasPorPagar|RegistroDeCompras|ConciliacionAutomatica|Stock)\.tsx$/,
-  /^src\/components\/seo\/(AboutSeo|ProductDemoVisuals|ProductLandingPage|PurchaseRegistrationTour|ProductGuidedTour)\.tsx$/,
-  /^src\/content\/productPages\.ts$/,
+  /^src\/components\/seo\/(AboutSeo|PurchaseRegistrationTour|ProductGuidedTour)\.tsx$/,
+  /^src\/content\/(productPages|productResources)\.ts$/,
   /^src\/content\/blog\/posts\/[a-z0-9]+(?:-[a-z0-9]+)*\.json$/,
   /^public\/(sitemap\.xml|robots\.txt|llms\.txt)$/,
   /^public\/organic-growth\//,
@@ -37,7 +37,11 @@ if (process.env.ORGANIC_GROWTH_BOOTSTRAP === "true") {
 }
 
 const forbidden = [
-  /^src\/pages\/(LandingV2|Register|OnboardingSuccess|OneContact)\.tsx$/,
+  /^src\/pages\/(V3|Register|OnboardingSuccess|OneContact)\.tsx$/,
+  /^src\/content\/v3\//,
+  /^src\/content\/siteNavigation\.ts$/,
+  /^src\/components\/v3\//,
+  /^src\/components\/seo\/V3Seo\.tsx$/,
   /^src\/components\/(Navbar|Footer|Pricing)\.tsx$/,
   /^src\/components\/(onboarding|onboarding-v2|restaurant|calendly)\//,
   /^src\/components\/product\/ProductRegistrationForm\.tsx$/,

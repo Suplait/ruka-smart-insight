@@ -1,0 +1,471 @@
+/*
+ * Ruka V3 landing · scene «Revisar lo que recibo» (ReceptionScene.tsx) · «Las cajas no mienten».
+ * The delivery is the hero: a pallet with one kraft box per unit on the invoice line, drawn in oblique
+ * projection (front, top and side faces). The boxes drop in, bottom layer first; the units that never came
+ * stay as dashed outlines that glow red and pulse once. Beside it (below, on phones): the count as a fraction,
+ * what is missing, and the payment held.
+ * Entrance: CSS animations that run when the scene is first seen on phones (data-seen) and each time the task
+ * takes the pinned stage on wide screens (data-state). Without motion, the final state.
+ */
+
+.v3-tasks-scene--reception {
+  --v3-rcp-alert: #ff7fb0;
+  --v3-rcp-glow: 255 92 150;
+  --v3-rcp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------ Canvas height (phones) */
+
+.v3-tasks .v3-tasks__item:nth-child(6) > .v3-tasks__scene {
+  --v3-tasks-ch: 36;
+}
+
+.v3-tasks .v3-tasks__item:nth-child(6) > .v3-tasks__scene:has(.v3-rcp[data-cols="4"]) {
+  --v3-tasks-ch: 35;
+}
+
+/* ------------------------------------------------------------------ Layout */
+
+.v3-rcp {
+  /* Box geometry, in units of the canvas: front width and height, and the depth of the oblique faces. */
+  --bw: 4.9em;
+  --bh: 4.1em;
+  --bd: 1.15em;
+  --ph: 1.7em;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.4em;
+  padding-top: 1.6em;
+  transform-style: preserve-3d;
+  font-family: var(--v3-font);
+}
+
+.v3-rcp[data-cols="4"] {
+  --bw: 5.6em;
+  --bh: 4.6em;
+  --bd: 1.3em;
+}
+
+.v3-rcp-stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--cols) * var(--bw) + var(--bd));
+  height: calc(var(--rows) * var(--bh) + var(--bd) + var(--ph));
+}
+
+/* One light above the pallet, and its shadow on the floor. */
+.v3-rcp-stage::before {
+  content: "";
+  position: absolute;
+  inset: -30% -25% -10%;
+  background: radial-gradient(closest-side, rgb(110 138 255 / 0.2), rgb(78 104 235 / 0.06) 60%, transparent);
+}
+
+.v3-rcp-floor {
+  position: absolute;
+  right: -6%;
+  bottom: -1.3em;
+  left: -8%;
+  height: 2.8em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(2 4 12 / 0.75), rgb(2 4 12 / 0.3) 55%, transparent);
+  filter: blur(0.25em);
+}
+
+/* ------------------------------------------------------------------ The pallet */
+
+.v3-rcp-pallet {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--cols) * var(--bw));
+  height: var(--ph);
+  background:
+    linear-gradient(180deg, #c99a64, #a97b48) top / 100% 34% no-repeat,
+    linear-gradient(180deg, #9a6e3f, #84592f) bottom / 100% 22% no-repeat;
+  box-shadow: inset 0 1px 0 rgb(255 236 200 / 0.35);
+}
+
+.v3-rcp-pallet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--bd);
+  height: 100%;
+  background:
+    linear-gradient(180deg, #8f633a, #77512c) top / 100% 34% no-repeat,
+    linear-gradient(180deg, #6f4b29, #5d3e22) bottom / 100% 22% no-repeat;
+  transform-origin: 0 0;
+  transform: skewY(-45deg);
+}
+
+.v3-rcp-pallet > i {
+  position: absolute;
+  top: 34%;
+  bottom: 22%;
+  width: 12%;
+  background: linear-gradient(180deg, #7d562f, #6a4826);
+}
+
+.v3-rcp-pallet > i:nth-child(1) { left: 2%; }
+.v3-rcp-pallet > i:nth-child(2) { left: 44%; }
+.v3-rcp-pallet > i:nth-child(3) { right: 2%; }
+
+/* ------------------------------------------------------------------ The boxes */
+
+.v3-rcp-stack {
+  position: absolute;
+  bottom: var(--ph);
+  left: 0;
+  width: calc(var(--cols) * var(--bw));
+  height: calc(var(--rows) * var(--bh));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Bottom layer first, left to right: each box paints over the hidden faces of the ones it rests on. */
+.v3-rcp-slot {
+  position: absolute;
+  bottom: calc(var(--l) * var(--bh));
+  left: calc(var(--c) * var(--bw));
+  width: var(--bw);
+  height: var(--bh);
+}
+
+.v3-rcp-slot::before,
+.v3-rcp-slot::after {
+  content: "";
+  position: absolute;
+}
+
+/* Top face: a parallelogram that leans back to the right. */
+.v3-rcp-slot::before {
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--bd);
+  transform-origin: 0 100%;
+  transform: skewX(-45deg);
+}
+
+/* Side face: the right edge, in shade. */
+.v3-rcp-slot::after {
+  top: 0;
+  left: 100%;
+  width: var(--bd);
+  height: 100%;
+  transform-origin: 0 0;
+  transform: skewY(-45deg);
+}
+
+.v3-rcp-box {
+  border-radius: 0.1em;
+  background:
+    linear-gradient(90deg, transparent 41%, rgb(250 232 198 / 0.6) 41%, rgb(250 232 198 / 0.6) 59%, transparent 59%) top / 100% 32% no-repeat,
+    linear-gradient(180deg, #dcae70 0%, #c99554 62%, #b9864a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(110 72 34 / 0.38),
+    inset 0 1px 0 rgb(255 240 212 / 0.5);
+}
+
+.v3-rcp-box::before {
+  background:
+    linear-gradient(90deg, transparent 41%, rgb(252 238 210 / 0.7) 41%, rgb(252 238 210 / 0.7) 59%, transparent 59%),
+    linear-gradient(0deg, #e2b77d, #ecc893);
+  box-shadow: inset 0 0 0 1px rgb(120 80 40 / 0.3);
+}
+
+.v3-rcp-box::after {
+  background: linear-gradient(180deg, #a5743f, #8a5e32);
+  box-shadow: inset 0 0 0 1px rgb(80 50 22 / 0.35);
+}
+
+/* The shipping label: a white tag with a barcode. */
+.v3-rcp-box__label {
+  position: absolute;
+  bottom: 15%;
+  left: 11%;
+  width: 34%;
+  height: 26%;
+  border-radius: 0.08em;
+  background:
+    repeating-linear-gradient(90deg, #4a4f5c 0 1px, transparent 1px 3px) center 72% / 70% 34% no-repeat,
+    #f8f5ee;
+  box-shadow: 0 1px 1px rgb(80 50 22 / 0.35);
+}
+
+/* What never came: the outline of the box, empty, with a soft red glow. */
+.v3-rcp-gap {
+  border: 0.11em dashed var(--v3-rcp-alert);
+  border-radius: 0.1em;
+  background: rgb(var(--v3-rcp-glow) / 0.1);
+  box-shadow:
+    0 0 1.4em rgb(var(--v3-rcp-glow) / 0.32),
+    inset 0 0 1.2em rgb(var(--v3-rcp-glow) / 0.22);
+}
+
+.v3-rcp-gap::before,
+.v3-rcp-gap::after {
+  border: 0.09em dashed rgb(255 127 176 / 0.75);
+  background: rgb(var(--v3-rcp-glow) / 0.06);
+}
+
+.v3-rcp-gap::before {
+  bottom: calc(100% + 0.11em);
+  left: -0.11em;
+  width: calc(100% + 0.22em);
+  border-bottom: 0;
+}
+
+.v3-rcp-gap::after {
+  top: -0.11em;
+  left: calc(100% + 0.11em);
+  height: calc(100% + 0.22em);
+  border-left: 0;
+}
+
+/* ------------------------------------------------------------------ The count */
+
+.v3-rcp-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em 1em;
+  width: 29em;
+  transform: translateZ(2em);
+}
+
+.v3-rcp-count__what,
+.v3-rcp-count__fraction {
+  flex: 0 0 100%;
+  text-align: center;
+}
+
+.v3-tasks-scene .v3-rcp-count__what {
+  color: var(--v3-fg-soft);
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.v3-rcp-count__fraction {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+
+.v3-tasks-scene .v3-rcp-count__fraction > b {
+  color: #fff;
+  font-size: 6.6em;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  text-shadow: 0 0 0.6em rgb(110 138 255 / 0.35);
+}
+
+.v3-rcp-count__fraction > span {
+  color: var(--v3-fg-muted);
+  font-size: 3.2em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.v3-tasks-scene .v3-rcp-count__missing {
+  margin-top: 0.35em;
+  color: var(--v3-rcp-alert);
+  font-size: 1.7em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 0.8em rgb(var(--v3-rcp-glow) / 0.45);
+}
+
+/* The one result: a paper chip with a lock. */
+.v3-tasks-scene .v3-rcp-held {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.35em;
+  padding: 0.38em 0.95em 0.38em 0.38em;
+  border-radius: 99em;
+  background: linear-gradient(172deg, #ffffff, #eef1fb);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0.9em 2.2em rgb(3 5 12 / 0.55),
+    0 0 3em rgb(110 138 255 / 0.25);
+  color: var(--app-strong);
+  font-family: var(--app-font);
+  font-size: 1.3em;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v3-rcp-held__lock {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  background: var(--app-danger-bg);
+  color: var(--app-danger);
+}
+
+.v3-tasks-scene .v3-rcp-held__lock > svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* ------------------------------------------------------------------ Wide screens: pallet left, count right */
+
+@media (min-width: 1024px) {
+  .v3-rcp {
+    --bw: 6em;
+    --bh: 5em;
+    --bd: 1.5em;
+    --ph: 2.2em;
+    flex-direction: row;
+    justify-content: center;
+    gap: 2.6em;
+    padding: 0 0 1em;
+  }
+
+  .v3-rcp[data-cols="4"] {
+    --bw: 6.7em;
+    --bh: 5.5em;
+    --bd: 1.7em;
+  }
+
+  .v3-rcp-count {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0;
+    width: auto;
+    transform: translateZ(3em);
+  }
+
+  .v3-rcp-count__what,
+  .v3-rcp-count__fraction {
+    flex: none;
+    text-align: left;
+  }
+
+  .v3-rcp-count__fraction {
+    justify-content: flex-start;
+  }
+
+  .v3-tasks-scene .v3-rcp-count__fraction > b {
+    font-size: 8.4em;
+  }
+
+  .v3-rcp-count__fraction > span {
+    font-size: 3.6em;
+  }
+
+  .v3-tasks-scene .v3-rcp-count__missing {
+    margin-top: 0.5em;
+    font-size: 2em;
+  }
+
+  .v3-tasks-scene .v3-rcp-held {
+    margin-top: 1.1em;
+    font-size: 1.4em;
+  }
+}
+
+/* ------------------------------------------------------------------ Entrance */
+
+@keyframes v3-rcp-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6em);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes v3-rcp-gap {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 0.9em rgb(255 92 150 / 0.95));
+  }
+}
+
+@keyframes v3-rcp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+
+/* Before a scene is first seen on phones, what enters waits hidden. */
+.v3-tasks__scene[data-seen="false"] .v3-rcp-slot,
+.v3-tasks__scene[data-seen="false"] .v3-rcp-count > * {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) {
+  .v3-tasks__scene[data-seen="true"] .v3-rcp-box {
+    animation: v3-rcp-drop 420ms var(--v3-rcp-ease) calc(120ms + var(--r) * 680ms / var(--n)) backwards;
+  }
+
+  .v3-tasks__scene[data-seen="true"] .v3-rcp-gap {
+    animation: v3-rcp-gap 620ms var(--v3-rcp-ease) calc(980ms + var(--r) * 50ms) backwards;
+  }
+
+  .v3-tasks__scene[data-seen="true"] .v3-rcp-count__what {
+    animation: v3-rcp-rise 520ms var(--v3-rcp-ease) 160ms backwards;
+  }
+
+  .v3-tasks__scene[data-seen="true"] .v3-rcp-count__fraction {
+    animation: v3-rcp-rise 480ms var(--v3-rcp-ease) 760ms backwards;
+  }
+
+  .v3-tasks__scene[data-seen="true"] .v3-rcp-count__missing {
+    animation: v3-rcp-rise 420ms var(--v3-rcp-ease) 1080ms backwards;
+  }
+
+  .v3-tasks__scene[data-seen="true"] .v3-rcp-held {
+    animation: v3-rcp-rise 420ms var(--v3-rcp-ease) 1300ms backwards;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .v3-tasks__item[data-state="active"] > .v3-tasks__scene:not([data-seen="false"]) .v3-rcp-box {
+    animation: v3-rcp-drop 420ms var(--v3-rcp-ease) calc(160ms + var(--r) * 680ms / var(--n)) backwards;
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__scene:not([data-seen="false"]) .v3-rcp-gap {
+    animation: v3-rcp-gap 620ms var(--v3-rcp-ease) calc(1020ms + var(--r) * 50ms) backwards;
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__scene:not([data-seen="false"]) .v3-rcp-count__what {
+    animation: v3-rcp-rise 520ms var(--v3-rcp-ease) 200ms backwards;
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__scene:not([data-seen="false"]) .v3-rcp-count__fraction {
+    animation: v3-rcp-rise 480ms var(--v3-rcp-ease) 800ms backwards;
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__scene:not([data-seen="false"]) .v3-rcp-count__missing {
+    animation: v3-rcp-rise 420ms var(--v3-rcp-ease) 1120ms backwards;
+  }
+
+  .v3-tasks__item[data-state="active"] > .v3-tasks__scene:not([data-seen="false"]) .v3-rcp-held {
+    animation: v3-rcp-rise 420ms var(--v3-rcp-ease) 1340ms backwards;
+  }
+}

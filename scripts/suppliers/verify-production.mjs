@@ -82,7 +82,7 @@ assert.deepEqual(results.entries.map(row => row.slug), ["colun"]);
 assert.match(lookup.response.headers.get("cache-control"), /no-store/);
 const home = new JSDOM((await request("/")).text);
 assert.equal(home.window.document.querySelector('link[rel="canonical"]')?.href, `${origin}/`);
-assert.match(home.window.document.querySelector("h1").textContent, /Tu empresa ya tiene los sistemas/);
+assert.match(home.window.document.querySelector("h1").textContent, /Agentes de IA para operar tu negocio/);
 home.window.close();
 const missing = await fetch(`${origin}/proveedores/qa-inexistente-20261026`, { redirect: "manual" });
 assert.equal(missing.status, 404);

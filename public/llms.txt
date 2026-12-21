@@ -6,18 +6,18 @@ Ruka conecta información de plataformas como SII, ERP, POS, bancos, planillas, 
 
 ## Páginas principales
 
-- [Inicio](https://www.ruka.ai/): propuesta de valor, demostración de producto, integraciones, precios y preguntas frecuentes.
+- [Inicio](https://www.ruka.ai/): agentes de IA para operar un negocio: facturas de compra desde el SII, control de precios y recepciones, costos e inventario, pagos a proveedores, ventas, facturación electrónica, integraciones, planes con 7 días gratis y preguntas frecuentes.
 - [Quiénes somos](https://www.ruka.ai/about): historia verificable de la compañía, sus fundadores y el origen de la tesis de producto.
 - [Hablar con Ruka](https://www.ruka.ai/register): formulario para revisar un proceso operativo con el equipo.
 - [Ruka One](https://www.ruka.ai/one): la forma de trabajar con Ruka cuando el punto de partida es un proceso específico de una empresa. El equipo parte por entender cómo funciona hoy y lo lleva a operar sobre la base tecnológica de Ruka, combinando sistemas, reglas, agentes IA y revisión humana según lo que necesite el proceso.
-- [Ruka para restaurantes](https://www.ruka.ai/restaurantes): automatización de compras y operación para restaurantes.
-- [Ruka para hoteles](https://www.ruka.ai/hoteles): automatización de procesos operativos para hoteles.
-- [Ruka para retail](https://www.ruka.ai/retail): automatización de compras, stock y procesos para retail.
-- [Registro de compras](https://www.ruka.ai/productos/registro-de-compras): registro automático de facturas recibidas desde SII, XML, PDF, correo y otras fuentes en el ERP, POS o sistema contable que ya usa la empresa.
-- [Conciliación automática](https://www.ruka.ai/productos/conciliacion-automatica): conciliación de facturas con órdenes de compra, recepciones y pagos; los casos correctos avanzan y las diferencias quedan explicadas.
-- [Cuentas por pagar](https://www.ruka.ai/productos/cuentas-por-pagar): preparación del pago masivo a proveedores, desde las facturas aprobadas hasta una nómina bancaria lista para subir.
-- [Control de costos y margen](https://www.ruka.ai/productos/panel-control): actualización de costos y margen por producto o local a partir de ventas, compras y recetas conectadas.
-- [Control de stock e inventario](https://www.ruka.ai/productos/stock): registro de recepciones, traspasos y conteos para mantener el inventario actualizado entre bodegas.
+- [Ruka para restaurantes](https://www.ruka.ai/restaurantes): agentes de IA para las compras de un restaurante: costos por receta, precios de proveedores, insumos y nómina de pagos.
+- [Ruka para hoteles](https://www.ruka.ai/hoteles): agentes de IA para las compras de un hotel: recepción de mercadería, precios de proveedores y nómina de pagos.
+- [Ruka para retail](https://www.ruka.ai/retail): agentes de IA para las compras de un negocio retail: recepción contra factura, precios de proveedores y nómina de pagos.
+- [Registro de compras](https://www.ruka.ai/productos/registro-de-compras): Ruka trae las facturas de compra desde el SII y el facturador, las ordena por proveedor y junta los productos con distintos nombres.
+- [Conciliación de facturas](https://www.ruka.ai/productos/conciliacion-automatica): Ruka compara cada factura con lo recibido y con el precio acordado, y marca las diferencias antes del pago.
+- [Cuentas por pagar](https://www.ruka.ai/productos/cuentas-por-pagar): Ruka junta las deudas por proveedor, deja fuera las facturas retenidas y arma la nómina que la empresa sube a su banco. Ruka no mueve dinero.
+- [Costos y margen](https://www.ruka.ai/productos/panel-control): Ruka costea cada producto o receta con los precios de las facturas de compra y muestra el margen contra el precio de venta.
+- [Stock e inventario](https://www.ruka.ai/productos/stock): Ruka calcula el inventario teórico con compras y consumos, y lo compara con los conteos físicos.
 - [Integraciones](https://www.ruka.ai/integraciones): sistemas y fuentes con los que Ruka puede trabajar, incluyendo SII, ERP, POS, bancos, archivos y desarrollos propios.
 - [Precios](https://www.ruka.ai/#precios): planes estándar de Ruka según el volumen mensual de documentos, publicados en la página principal.
 - [Política de privacidad](https://www.ruka.ai/privacy)

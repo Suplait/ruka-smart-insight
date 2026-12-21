@@ -1,0 +1,468 @@
+/*
+ * Ruka V3 landing · scene «Pagar a mis proveedores» (PaymentsScene.tsx).
+ * «Marcas y sale el archivo»: one big spreadsheet file for your bank, its total counting up as you tick the
+ * invoices on a small stack of chips tucked against it. One chip is held (locked) and never ticks.
+ * Geometry in units of the scene canvas (1em). Phones: chips on top, the file under them. Wide screens: the
+ * file fills the stage and the chips sit in front of its left edge.
+ * Entrance: sheets arrive like every scene (data-seen on phones, data-state on the pinned stage); then the ticks
+ * play as keyframes whose resting state is the final one, so reduced motion and the server HTML show the end.
+ */
+
+.v3-tasks-scene--payments {
+  --v3-tasks-t-in: 640ms;
+  --v3-tasks-stagger: 70ms;
+  /* The ticks: the first lands at t0, the next ones every gap. The held chip rattles between the first two. */
+  --pay-t0: 560ms;
+  --pay-gap: 360ms;
+  --pay-xl: #1d7f4e;
+  --pay-xl-soft: #e4f3ea;
+}
+
+/* ------------------------------------------------------------------ Geometry (phones) */
+
+/* Payments is item 8 of the list (rail, tabs, then the six tasks). */
+.v3-tasks__list > .v3-tasks__item:nth-child(8) > .v3-tasks__scene {
+  --v3-tasks-ch: 47.5;
+}
+
+.v3-tasks-sheet--pay-chip-0 { --x: 2; --y: 0; --w: 27; --z: 2; }
+.v3-tasks-sheet--pay-chip-1 { --x: 2; --y: 4.6; --w: 27; --z: 2; }
+.v3-tasks-sheet--pay-chip-2 { --x: 2; --y: 9.2; --w: 27; --z: 2; }
+.v3-tasks-sheet--pay-chip-3 { --x: 2; --y: 13.8; --w: 27; --z: 2; }
+.v3-tasks-sheet--pay-file { --x: 0; --y: 19.6; --w: 31; --z: 0; }
+
+/* ------------------------------------------------------------------ A chip: tick, supplier, amount */
+
+.v3-pay-chip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75em;
+  height: 3.8em;
+  padding: 0 1.1em 0 0.9em;
+  font-size: 1em;
+}
+
+/* A long name takes a second line rather than losing its end. */
+.v3-pay-chip__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.v3-tasks-scene .v3-pay-chip__amount {
+  color: var(--app-strong);
+  font-size: 1.08em;
+  font-weight: 700;
+}
+
+/* Round checkbox, ticked. */
+.v3-pay-box {
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border: 0.12em solid var(--app-primary);
+  border-radius: 50%;
+  background: var(--app-primary);
+  color: #fff;
+}
+
+.v3-tasks-scene .v3-pay-box > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* Held: greyed, a lock where the tick would be. */
+.v3-tasks-sheet:has(> .v3-tasks-sheet__paper > .v3-pay-chip.is-held) > .v3-tasks-sheet__paper {
+  background: linear-gradient(172deg, #eceef4, #dfe2eb);
+}
+
+.v3-pay-chip.is-held .v3-pay-box {
+  border-color: transparent;
+  background: var(--app-danger-bg);
+  color: var(--app-danger-fg);
+}
+
+.v3-tasks-scene .v3-pay-chip.is-held .v3-pay-box > svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.v3-tasks-scene .v3-pay-chip.is-held .v3-pay-chip__name,
+.v3-tasks-scene .v3-pay-chip.is-held .v3-pay-chip__amount {
+  color: #8b8fa0;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ The file */
+
+/* The paper loses its top-right corner to the fold; its shadow and glow move to a shade behind it. */
+.v3-tasks-sheet--pay-file::before {
+  top: 4.4em;
+}
+
+.v3-pay-shade {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 1.6em 2em rgb(3 5 12 / 0.6)) drop-shadow(0 0 3.2em rgb(110 138 255 / 0.32));
+  transform: translateZ(-0.05em);
+}
+
+/* The shadow follows the cut corner too: the clipped shape below casts it. */
+.v3-pay-shade > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.85em;
+  background: #f4f6fd;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+
+.v3-tasks-sheet--pay-file {
+  --fold: 4.2em;
+}
+
+.v3-tasks-sheet__paper.v3-pay-file {
+  padding: 1.6em 1.7em 1.7em;
+  box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+
+/* The folded corner: the green of a spreadsheet, catching the light. */
+.v3-pay-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  border-bottom-left-radius: 0.55em;
+  background: linear-gradient(to bottom left, transparent 50%, #6cc795 50%, var(--pay-xl) 100%);
+  box-shadow: -0.3em 0.3em 0.8em rgb(20 60 40 / 0.18);
+}
+
+.v3-pay-file__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  min-width: 0;
+  padding-right: 3em;
+}
+
+.v3-pay-xlsx {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.7em;
+  height: 2.7em;
+  border-radius: 0.6em;
+  background: linear-gradient(160deg, #2a9a61, var(--pay-xl));
+  box-shadow: 0 0.3em 0.8em rgb(29 127 78 / 0.35);
+  color: #fff;
+}
+
+.v3-tasks-scene .v3-pay-xlsx > svg {
+  width: 1.45em;
+  height: 1.45em;
+}
+
+.v3-pay-file__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.02em;
+}
+
+/* The sheet inside the file: cells without words, a row per payment. */
+.v3-pay-grid {
+  display: grid;
+  margin-top: 1.4em;
+  border-top: 1px solid #e3e6ee;
+}
+
+.v3-pay-grid__row {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) 5.4em;
+  align-items: center;
+  gap: 0.8em;
+  height: 2.05em;
+  padding-inline: 0.5em;
+  border-bottom: 1px solid #e3e6ee;
+}
+
+.v3-pay-grid__row > i {
+  height: 0.62em;
+  border-radius: 99em;
+  background: #dfe3ec;
+}
+
+.v3-pay-grid__row > i:first-child {
+  width: 0.62em;
+}
+
+.v3-pay-grid__row--head {
+  background: var(--pay-xl-soft);
+}
+
+.v3-pay-grid__row--head > i {
+  background: #b6dcc5;
+}
+
+.v3-pay-grid__row--fill > i:nth-child(2) {
+  width: calc(88% - var(--n, 0) * 16%);
+}
+
+.v3-pay-grid__row--fill > i:nth-child(3) {
+  justify-self: end;
+  width: 82%;
+  background: #c9d1ea;
+}
+
+.v3-pay-total {
+  margin-top: 0.38em !important;
+  color: var(--app-strong);
+  font-size: 3.7em;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.v3-pay-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 0.55em !important;
+  padding: 0.05em 0.85em 0.05em 0.6em;
+  border-radius: 99em;
+  background: var(--pay-xl-soft);
+  color: var(--pay-xl);
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.v3-tasks-scene .v3-pay-count > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* The counter: a window of one row over a column of values; each step moves it one row up. */
+.v3-pay-roll {
+  --row: 1.24em;
+  --gap: 0.7em;
+  display: inline-block;
+  overflow: hidden;
+  height: var(--row);
+  line-height: var(--row);
+  vertical-align: bottom;
+  /* The values enter and leave through a soft edge, never cut. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+
+.v3-pay-count .v3-pay-roll {
+  --row: 1.5em;
+}
+
+.v3-pay-roll__step {
+  display: block;
+  transform: translateY(calc(-1 * (var(--row) + var(--gap))));
+}
+
+.v3-pay-roll__col {
+  display: grid;
+  gap: var(--gap);
+}
+
+/* The one quiet line: where the money moves. */
+.v3-pay-bank {
+  position: absolute;
+  top: calc(45.4em / 1.05);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  color: var(--v3-fg-soft);
+  font-family: var(--v3-font);
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateZ(1em);
+}
+
+.v3-tasks-scene .v3-pay-bank > svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--v3-brand-soft);
+}
+
+/* ------------------------------------------------------------------ Wide screens: the file fills the stage */
+
+@media (min-width: 1024px) {
+  .v3-tasks-sheet--pay-file { --x: 17.5; --y: 7; --w: 30.5; --z: 0; --fold: 5em; }
+  .v3-tasks-sheet--pay-chip-0 { --x: 0; --y: 15; --w: 22; --z: 4; }
+  .v3-tasks-sheet--pay-chip-1 { --x: 0; --y: 20.4; --w: 22; --z: 4; }
+  .v3-tasks-sheet--pay-chip-2 { --x: 0; --y: 25.8; --w: 22; --z: 4; }
+  .v3-tasks-sheet--pay-chip-3 { --x: 0; --y: 31.2; --w: 22; --z: 4; }
+
+  .v3-pay-chip {
+    height: 4.4em;
+    padding: 0 1.2em 0 1em;
+  }
+
+  .v3-tasks-sheet__paper.v3-pay-file {
+    padding: 2.3em 2.4em 2.6em 6.6em;
+  }
+
+  /* The tile sits in the corner the chips leave free; everything else aligns on one line. */
+  .v3-pay-file__head {
+    position: relative;
+    min-height: 3.2em;
+    padding-right: 3.4em;
+  }
+
+  .v3-pay-xlsx {
+    position: absolute;
+    top: 0;
+    left: -4.3em;
+    width: 3.2em;
+    height: 3.2em;
+  }
+
+  .v3-tasks-scene .v3-pay-xlsx > svg {
+    width: 1.7em;
+    height: 1.7em;
+  }
+
+  .v3-pay-file__name {
+    font-size: 1.12em;
+  }
+
+  .v3-pay-grid {
+    margin-top: 2em;
+  }
+
+  .v3-pay-grid__row {
+    height: 2.4em;
+  }
+
+  .v3-pay-total {
+    margin-top: 0.4em !important;
+    font-size: 4.3em;
+  }
+
+  .v3-pay-count {
+    font-size: 1.1em;
+  }
+
+  .v3-pay-bank {
+    top: calc(39em / 1.1);
+    left: calc(24.1em / 1.1);
+    right: auto;
+    justify-content: flex-start;
+    font-size: 1.1em;
+  }
+}
+
+/* ------------------------------------------------------------------ Entrance: the ticks */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-pay-chip,
+  .v3-pay-grid__row--fill,
+  .v3-pay-roll__step {
+    --pay-at: calc(var(--pay-t0) + var(--t, 0) * var(--pay-gap));
+  }
+
+  .v3-pay-box {
+    animation: v3-pay-tick 300ms var(--v3-ease-out) var(--pay-at) both;
+  }
+
+  .v3-pay-box > svg {
+    animation: v3-pay-check 360ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--pay-at) both;
+  }
+
+  .v3-pay-chip.is-held .v3-pay-box {
+    animation: v3-pay-nope 460ms ease-in-out var(--pay-at) both;
+  }
+
+  .v3-pay-chip.is-held .v3-pay-box > svg {
+    animation: none;
+  }
+
+  .v3-pay-grid__row--fill > i {
+    transform-origin: left center;
+    animation: v3-pay-cell 420ms var(--v3-ease-out) var(--pay-at) both;
+  }
+
+  .v3-pay-grid__row--fill > i:nth-child(3) {
+    transform-origin: right center;
+  }
+
+  .v3-pay-roll__step {
+    animation: v3-pay-roll 340ms var(--v3-ease-out) var(--pay-at) both;
+  }
+
+  /* Not seen yet (phones) or not on stage (wide): no ticks yet; they play when the scene arrives. */
+  .v3-tasks__scene[data-seen="false"] .v3-pay-box,
+  .v3-tasks__scene[data-seen="false"] .v3-pay-box > svg,
+  .v3-tasks__scene[data-seen="false"] .v3-pay-grid__row--fill > i,
+  .v3-tasks__scene[data-seen="false"] .v3-pay-roll__step {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .v3-tasks__item[data-state="inactive"] .v3-pay-box,
+  .v3-tasks__item[data-state="inactive"] .v3-pay-box > svg,
+  .v3-tasks__item[data-state="inactive"] .v3-pay-grid__row--fill > i,
+  .v3-tasks__item[data-state="inactive"] .v3-pay-roll__step {
+    animation: none;
+  }
+}
+
+@keyframes v3-pay-tick {
+  from {
+    border-color: #b4b9c8;
+    background: #fff;
+  }
+}
+
+@keyframes v3-pay-check {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* The held chip refuses the tick: its lock rattles once. */
+@keyframes v3-pay-nope {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-16deg) scale(1.08);
+  }
+  45% {
+    transform: rotate(13deg) scale(1.08);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes v3-pay-cell {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes v3-pay-roll {
+  from {
+    transform: translateY(0);
+  }
+}

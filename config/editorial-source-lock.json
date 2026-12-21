@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewedAt": "2026-10-27",
+  "reviewedAt": "2026-12-18",
   "reviewer": "Revisión documental y técnica asistida; no certificación ni revisión humana independiente",
   "sourceVersions": {
     "v3": "9ec95fa97fe64f9ee95119454dddc76395029b3c",
@@ -105,7 +105,7 @@
     },
     {
       "path": "config/capabilities.json",
-      "sha256": "2ef1f5f48c62da309f0d30e2e876a23f3384a231424f2ef60504a2648f483789"
+      "sha256": "9ba3770512399a89dcf0cf6e915d8d2f1f337c00f6c251f56fc3e64fe15ba3ab"
     },
     {
       "path": "config/api-public-catalog.json",
@@ -113,7 +113,7 @@
     },
     {
       "path": "config/editorial-publications.json",
-      "sha256": "4462eba29baafb5b2b4b80321ca5732e4a6c5ef2b806e0d77f15d6bef6b3ddb7"
+      "sha256": "3ae8c89515c94b5ed4016477ce6583c6c8934f332742f1ea248a7cbb83df7b43"
     },
     {
       "path": "config/supplier-profiles.json",
@@ -133,7 +133,7 @@
     },
     {
       "path": "src/content/billingContent.ts",
-      "sha256": "901db14b54193c90a97a7a6b066403ebbe50c4cc5fb738baeab3746f33b64c4e"
+      "sha256": "e14411a5e3c6173a67fe821238e6bd1508d14e7ff9ae346d91ec02440c3c01e3"
     },
     {
       "path": "src/content/billingExperience.ts",
@@ -141,7 +141,7 @@
     },
     {
       "path": "src/components/resources/BillingDocumentGuide.tsx",
-      "sha256": "fd56dbd2728e233f70539e01bdc9e46f9d09985c76ff94b0674608469503828e"
+      "sha256": "b0787594c4e22e8e4ceb6b1da7fd48a582bfcc70c05d3998f1c11f0f1adf8ba2"
     },
     {
       "path": "src/components/resources/BillingStatusGuide.tsx",
@@ -157,7 +157,7 @@
     },
     {
       "path": "src/components/resources/BillingTeamwork.tsx",
-      "sha256": "15c96b7d61ddb2b4f0e7e1f961d9fc30cde78da65ac0301e2204e26463e549a8"
+      "sha256": "2bcb8fb300c1c3fad5f5e7a7c8bfc1626c67c92d5ca0de8185ab4d666691fa98"
     },
     {
       "path": "src/content/comparisons.json",
@@ -201,7 +201,7 @@
     },
     {
       "path": "src/pages/FacturacionElectronica.tsx",
-      "sha256": "b0dd92f994cd30c0d858e813f8fbe710f8028c33fc04ce1e3bb648e3d32779b3"
+      "sha256": "dffebb7eda190d3da36cc97d8ba5bf88f0ef2edcae9cbeeb6642581fc6793c02"
     },
     {
       "path": "src/pages/Help.tsx",
@@ -221,7 +221,7 @@
     },
     {
       "path": "src/pages/Resources.tsx",
-      "sha256": "8cda437d65de084c180b278635a0352aec799c7615a098a346628337e94cf7eb"
+      "sha256": "2b71959a09ed7adf0858e5b8a22befd38bd8a879d2fce28313983af6bdcbc795"
     },
     {
       "path": "src/pages/Security.tsx",
@@ -238,10 +238,6 @@
     {
       "path": "src/pages/IntegrationGuide.tsx",
       "sha256": "06979a58d1398bb1a515831248023a532c74a6306141a4da1935dbc4c8d9ec58"
-    },
-    {
-      "path": "src/components/acquisition/IndustryWorkflow.tsx",
-      "sha256": "75cb6177bb3cf5f6c6a4ddacff376baf52d8166ebfe87dd7dd8f97bf5dd8183c"
     },
     {
       "path": "public/api/examples/ruka-purchases.mjs",
@@ -285,7 +281,7 @@
     },
     {
       "path": "src/components/resources/ToolQuestions.tsx",
-      "sha256": "d669e783de1750fd62fc096426f33fe06a531a2926c35a11933552d615d27bcd"
+      "sha256": "85c204c94fc93bdf9530ca04cab208b4337f01dd75a8b65250dde60b12f7f81a"
     },
     {
       "path": "src/components/resources/ToolNavigation.tsx",
@@ -322,6 +318,14 @@
     {
       "path": "src/components/resources/ToolDecision.tsx",
       "sha256": "a872cedb020d8a2f3c331faf22d5d48cfebca50f6e5ca394386e80fd29ef05cf"
+    },
+    {
+      "path": "src/content/siiExchange.ts",
+      "sha256": "8b03523231bf9d367ccb59c41a44e5464f731b92e7d5770a94ac8cb7a7d4306a"
+    },
+    {
+      "path": "src/pages/SiiExchangeLookupTool.tsx",
+      "sha256": "f7911c538af1913ffec5aace770e25c7c0088dc83d9d980c6c1ed3bd1e8f17df"
     }
   ]
 }

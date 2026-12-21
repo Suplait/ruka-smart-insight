@@ -1,0 +1,602 @@
+/*
+ * Ruka V3 landing · «plataforma», module «BI y reportes» (BiModuleScene.tsx).
+ * «Un tablero que te llega»: the home dashboard as four tiles on one sheet, which drops into an envelope
+ * that says when it arrives. Geometry is in units of the scene canvas (1em).
+ * The board floats inside `.v3-pbi-lift` (absolute, so the stage gets an explicit height) and the envelope is
+ * two layers of its own: its inside behind the board, its pocket in front. The shared padding of
+ * `.v3-plat-scene--bi` is replaced with `.v3-plat-scene.v3-plat-scene--bi`.
+ * Entrance: the board arrives, its tiles settle and their charts draw; the envelope rises and the board
+ * drops into it; then the time it arrives. Same two states as every scene (data-seen, data-state).
+ */
+
+.v3-plat-scene.v3-plat-scene--bi {
+  --v3-plat-t-in: 720ms;
+  padding-top: 1em;
+  padding-bottom: 5.5em;
+}
+
+.v3-plat-scene--bi .v3-plat-scene__float {
+  height: 43.1em;
+}
+
+/* ------------------------------------------------------------------ Geometry (phones) */
+
+.v3-pbi-lift {
+  position: absolute;
+  inset: 0 0 auto;
+  transform-style: preserve-3d;
+  transition: transform 560ms cubic-bezier(0.45, 0, 0.2, 1) 850ms;
+}
+
+.v3-plat-sheet--pbi-board { --x: 1.5; --y: 2.4; --w: 28; --z: 0; }
+
+.v3-pbi-env {
+  position: absolute;
+  left: calc(var(--ex) * 1em);
+  width: calc(var(--ew) * 1em);
+  transform-style: preserve-3d;
+  --ex: 0;
+  --ew: 31;
+}
+
+.v3-pbi-env--back {
+  top: 31.7em;
+  height: 10.2em;
+  border-radius: 0.7em;
+  background: linear-gradient(180deg, #aeb9e2, #cfd7f2 40%, #e2e7f7);
+  box-shadow: inset 0 0.5em 1em rgb(30 42 96 / 0.28);
+  transform: translate3d(0, 0, -0.8em);
+}
+
+.v3-pbi-env--front {
+  top: 33.3em;
+  height: 8.6em;
+  transform: translate3d(0, 0, 2.4em);
+}
+
+.v3-pbi-env,
+.v3-pbi-lift {
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------ The board: four tiles */
+
+.v3-pbi-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 9.5em 7.5em 9.6em;
+  grid-template-areas:
+    "kpi spend"
+    "trend trend"
+    "rise rise";
+  gap: 0.8em;
+  padding: 1em 1em 4.6em;
+  background: linear-gradient(180deg, #f3f5fb, #eceff8);
+}
+
+.v3-pbi-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.95em 1em;
+  border: 1px solid #e3e7f2;
+  border-radius: 0.75em;
+  background: #fff;
+  box-shadow:
+    0 0.08em 0.2em rgb(20 30 70 / 0.05),
+    0 0.6em 1.4em -0.6em rgb(20 30 70 / 0.12);
+  transition:
+    opacity 480ms var(--v3-ease-out) calc(260ms + var(--r, 0) * 80ms),
+    transform 620ms var(--v3-ease-out) calc(260ms + var(--r, 0) * 80ms);
+}
+
+.v3-pbi-tile--kpi { grid-area: kpi; }
+.v3-pbi-tile--trend { grid-area: trend; }
+.v3-pbi-tile--rise { grid-area: rise; }
+.v3-pbi-tile--spend { grid-area: spend; }
+
+.v3-pbi-tile__title {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--app-faint);
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pbi-tile__title > svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--app-danger);
+}
+
+.v3-pbi-tile__title > .is-buy {
+  color: #7c8396;
+}
+
+.v3-pbi-tile__title > .is-sell {
+  color: var(--app-primary);
+}
+
+/* Presión de margen: the figure, and the share of sales it takes as a ring. */
+.v3-pbi-kpi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin-top: auto !important;
+}
+
+.v3-plat-scene .v3-pbi-kpi > b {
+  color: var(--app-logo-ink);
+  font-size: 3.6em;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.v3-plat-scene .v3-pbi-ring {
+  width: 3.3em;
+  height: 3.3em;
+}
+
+.v3-pbi-ring circle {
+  stroke-width: 5.5;
+}
+
+.v3-pbi-ring__track {
+  stroke: #e9ecf5;
+}
+
+.v3-pbi-ring__arc {
+  stroke: var(--app-primary);
+  stroke-dasharray: var(--p) 100;
+  transition: stroke-dasharray 820ms var(--v3-ease-out) 520ms;
+}
+
+/* Compra vs Venta: two lines and, between them, what is left. */
+.v3-plat-scene .v3-pbi-trend {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin-top: 0.7em;
+  overflow: visible;
+}
+
+.v3-pbi-trend__area {
+  transition: opacity 520ms var(--v3-ease-out) 820ms;
+}
+
+.v3-pbi-trend__area--buy {
+  fill: #e6e9f1;
+}
+
+.v3-pbi-trend__line {
+  stroke: var(--app-primary);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 820ms var(--v3-ease-out) 560ms;
+}
+
+.v3-pbi-trend__line--buy {
+  stroke: #a3a9b9;
+}
+
+/* Top alzas: a bar list; the name rides on its bar, the rise sits at the end. */
+.v3-pbi-rise {
+  display: grid;
+  gap: 0.45em;
+  margin-top: auto !important;
+}
+
+.v3-pbi-rise > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  height: 1.95em;
+}
+
+.v3-pbi-rise__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((100% - 4.4em) * var(--w) / 100);
+  border-radius: 0.4em;
+  background: linear-gradient(90deg, #fbdcec, #f8cde3);
+  transform-origin: left center;
+  transition: transform 640ms var(--v3-ease-out) calc(620ms + var(--r, 0) * 90ms);
+}
+
+.v3-pbi-rise > li:first-child .v3-pbi-rise__bar {
+  background: linear-gradient(90deg, #f6bfdc, #f0a3cb);
+}
+
+.v3-pbi-rise__name {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding-left: 0.65em;
+  color: var(--app-strong);
+  font-size: 1em;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pbi-rise__pct {
+  flex: none;
+  color: var(--app-danger-fg);
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+/* Gasto por cuenta: three accounts round one donut. */
+.v3-plat-scene .v3-pbi-donut {
+  display: block;
+  width: 5.9em;
+  height: 5.9em;
+  margin: auto auto 0;
+}
+
+.v3-pbi-donut circle {
+  stroke-width: 9;
+}
+
+.v3-pbi-donut__track {
+  stroke: #eef1f8;
+}
+
+.v3-pbi-donut__slice {
+  stroke-dasharray: var(--l) 100;
+  stroke-dashoffset: var(--s);
+  transition: stroke-dasharray 560ms var(--v3-ease-out) calc(700ms + var(--r, 0) * 140ms);
+}
+
+.v3-pbi-donut__slice--0 { stroke: var(--app-primary); }
+.v3-pbi-donut__slice--1 { stroke: #8f9ff3; }
+.v3-pbi-donut__slice--2 { stroke: #c9d1fa; }
+
+/* ------------------------------------------------------------------ The envelope */
+
+.v3-pbi-env__paper {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border-radius: 0.25em 0.25em 0.85em 0.85em;
+  background: linear-gradient(176deg, #ffffff 0%, #f8f9fe 55%, #eceff9 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 -0.5em 1.4em rgb(10 16 44 / 0.2),
+    0 1.6em 4em rgb(3 5 12 / 0.55),
+    0 0 7em rgb(110 138 255 / 0.22);
+}
+
+.v3-plat-scene .v3-pbi-env__folds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.v3-pbi-env__folds > path {
+  stroke: #d6dcef;
+  stroke-width: 1.2px;
+}
+
+.v3-pbi-env__when {
+  position: absolute;
+  right: 0;
+  bottom: 1.15em;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  white-space: nowrap;
+  transition: opacity 420ms var(--v3-ease-out) 1150ms;
+}
+
+.v3-plat-scene .v3-pbi-env__when > b {
+  color: var(--app-logo-ink);
+  font-size: 1.45em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.v3-pbi-env__when > span:last-child {
+  color: var(--app-faint);
+  font-size: 1.2em;
+  font-weight: 500;
+}
+
+.v3-pbi-env__icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.3em;
+  height: 2.3em;
+  margin-right: 0.2em;
+  border-radius: 99em;
+  background: var(--app-primary);
+  box-shadow: 0 0 0 0.3em rgb(78 104 235 / 0.16);
+  color: #fff;
+}
+
+.v3-plat-scene .v3-pbi-env__icon > svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.v3-pbi-env__mirror {
+  position: absolute;
+  top: calc(100% + 1.2em);
+  right: 0;
+  left: 0;
+  height: 7em;
+  border-radius: 0.85em;
+  background: linear-gradient(to bottom, rgb(214 224 255 / 0.18), rgb(150 172 255 / 0.05) 45%, transparent 88%);
+  filter: blur(0.25em);
+}
+
+/* The Excel that travels with it. */
+.v3-pbi-xls {
+  position: absolute;
+  top: -1.2em;
+  right: 1.6em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.35em 0.75em 0.35em 0.55em;
+  border-radius: 0.5em;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #e3e7f2,
+    0 0.5em 1.2em rgb(10 16 44 / 0.28);
+  color: var(--app-strong);
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.2;
+  transform: translateZ(0.6em) rotate(-5deg);
+  transition:
+    opacity 360ms var(--v3-ease-out) 1220ms,
+    transform 480ms cubic-bezier(0.34, 1.4, 0.64, 1) 1220ms;
+}
+
+.v3-plat-scene .v3-pbi-xls > svg {
+  width: 1.25em;
+  height: 1.25em;
+  color: var(--app-ok);
+}
+
+/* ------------------------------------------------------------------ Entrance: waiting state */
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-lift {
+  transform: translateY(-3.2em);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-tile {
+  opacity: 0;
+  transform: translateY(0.8em) scale(0.97);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-ring__arc,
+.v3-plat__scene[data-seen="false"] .v3-pbi-donut__slice {
+  stroke-dasharray: 0 100;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-trend__line {
+  stroke-dashoffset: 1;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-trend__area,
+.v3-plat__scene[data-seen="false"] .v3-pbi-env__when {
+  opacity: 0;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-rise__bar {
+  transform: scaleX(0);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-env--back {
+  opacity: 0;
+  transform: translate3d(0, 7em, -0.8em);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-env--front {
+  opacity: 0;
+  transform: translate3d(0, 7em, 2.4em);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbi-xls {
+  opacity: 0;
+  transform: translateZ(0.6em) rotate(-5deg) scale(0.6);
+}
+
+.v3-pbi-env--back,
+.v3-pbi-env--front {
+  transition:
+    transform 640ms var(--v3-ease-out) 700ms,
+    opacity 300ms var(--v3-ease-out) 700ms;
+}
+
+/* ------------------------------------------------------------------ Wide screens: one board, one envelope */
+
+@media (min-width: 860px) {
+  .v3-plat-scene--bi .v3-plat-scene__float {
+    height: 39em;
+  }
+
+  .v3-plat-sheet--pbi-board { --x: 8; --y: 2.6; --w: 40; }
+
+  .v3-pbi-board {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    grid-template-rows: 10.6em 11em;
+    grid-template-areas:
+      "kpi trend"
+      "rise spend";
+    gap: 0.9em;
+    padding: 1.2em 1.2em 5.2em;
+  }
+
+  .v3-pbi-tile {
+    padding: 1.1em 1.2em;
+  }
+
+  .v3-pbi-tile__title,
+  .v3-pbi-rise__name {
+    font-size: 0.95em;
+  }
+
+  .v3-plat-scene .v3-pbi-kpi > b {
+    font-size: 4.9em;
+  }
+
+  .v3-plat-scene .v3-pbi-ring {
+    width: 4.1em;
+    height: 4.1em;
+  }
+
+  .v3-plat-scene .v3-pbi-donut {
+    width: 7.2em;
+    height: 7.2em;
+  }
+
+  .v3-pbi-env {
+    --ex: 5;
+    --ew: 46;
+  }
+
+  .v3-pbi-env--back {
+    top: 26.2em;
+    height: 11.8em;
+  }
+
+  .v3-pbi-env--front {
+    top: 28em;
+    height: 10em;
+  }
+
+  .v3-pbi-env__when {
+    bottom: 1.5em;
+  }
+
+  .v3-plat-scene .v3-pbi-env__when > b {
+    font-size: 1.6em;
+  }
+
+  .v3-pbi-xls {
+    right: 2.4em;
+  }
+
+  /* The module that leaves resets at once; the next entrance plays from the start. */
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-lift {
+    transform: translateY(-3.2em);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-tile {
+    opacity: 0;
+    transform: translateY(0.8em) scale(0.97);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-ring__arc,
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-donut__slice {
+    stroke-dasharray: 0 100;
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-trend__line {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-trend__area,
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-env__when {
+    opacity: 0;
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-rise__bar {
+    transform: scaleX(0);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-env--back {
+    opacity: 0;
+    transform: translate3d(0, 7em, -0.8em);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-env--front {
+    opacity: 0;
+    transform: translate3d(0, 7em, 2.4em);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-xls {
+    opacity: 0;
+    transform: translateZ(0.6em) rotate(-5deg) scale(0.6);
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ Idle: the mail keeps arriving */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-pbi-env__icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 0.15em solid var(--app-primary);
+    opacity: 0;
+    animation: v3-pbi-ping 3.6s var(--v3-ease-out) 1.8s infinite;
+  }
+
+  .v3-plat__scene[data-inview="false"] .v3-pbi-env__icon::after {
+    animation-play-state: paused;
+  }
+}
+
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .v3-plat__panel[data-state="inactive"] .v3-pbi-env__icon::after {
+    animation: none;
+  }
+}
+
+@keyframes v3-pbi-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-pbi-lift,
+  .v3-pbi-tile,
+  .v3-pbi-ring__arc,
+  .v3-pbi-trend__area,
+  .v3-pbi-trend__line,
+  .v3-pbi-rise__bar,
+  .v3-pbi-donut__slice,
+  .v3-pbi-env,
+  .v3-pbi-env__when,
+  .v3-pbi-xls {
+    transition: none !important;
+  }
+}

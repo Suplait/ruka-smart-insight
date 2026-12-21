@@ -39,7 +39,7 @@ export default function CaseStudyDetail({ study: prerendered }: { study?: CaseSt
               <p className={caseLabel}>{study.clientName}</p>
               <p className={`text-sm ${caseMuted}`}>{study.industry} · {study.location}</p>
             </div>
-            <h1 className="mt-4 max-w-[21ch] text-pretty text-[clamp(2.35rem,5.7vw,5.25rem)] font-semibold leading-[0.99] tracking-[-0.04em]">{study.title}</h1>
+            <h1 className="mt-4 max-w-[21ch] text-balance text-[clamp(2.35rem,5.7vw,5.25rem)] font-semibold leading-[0.99] tracking-[-0.04em]">{study.title}</h1>
             <p className={`mt-5 max-w-2xl text-pretty text-base leading-7 sm:text-xl sm:leading-8 ${caseMuted}`}>{study.subtitle}</p>
           </header>
           <div className="mb-10 sm:mb-16"><CaseStudyMetricsBar metrics={study.heroMetrics} /></div>
