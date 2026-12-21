@@ -11,30 +11,10 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
+import { industryLinks, productMenuLinks as productLinks } from "@/content/siteNavigation";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const SubdomainModal = lazy(() => import("./SubdomainModal"));
-
-const productLinks = [
-  { label: "Registro de compras", href: "/productos/registro-de-compras" },
-  { label: "Conciliación automática", href: "/productos/conciliacion-automatica" },
-  { label: "Cuentas por pagar", href: "/productos/cuentas-por-pagar" },
-  { label: "Costos y margen", href: "/productos/panel-control" },
-  { label: "Stock e inventario", href: "/productos/stock" },
-  { label: "Facturación electrónica", href: "/productos/facturacion-electronica" },
-  {
-    label: "Ruka One",
-    href: "/one",
-    description: "IA y automatización a medida",
-    featured: true,
-  },
-] as const;
-
-const industryLinks = [
-  { label: "Restaurantes", href: "/restaurantes" },
-  { label: "Hoteles", href: "/hoteles" },
-  { label: "Retail", href: "/retail" },
-] as const;
 
 type NavbarProps = {
   primaryAction?: { label: string; path: string; onClick?: () => void };

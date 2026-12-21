@@ -1,0 +1,456 @@
+/*
+ * Ruka V3 landing · «plataforma», module «Facturación» (BillingModuleScene.tsx).
+ * One Chilean electronic invoice, large: the red RUT box, three catalog lines, the total and the SII stamp.
+ * Behind it, a stack of the other documents shows only its tabs and edges.
+ * Entrance: chips of the catalog fly into the lines, the total rolls up, the stamp lands. Same two states as
+ * the section: data-seen on phones, data-state on the tabbed stage. Reduced motion shows the final state.
+ */
+
+.v3-pbl {
+  --pbl-h: 33; /* height of every sheet of the stack */
+  --pbl-step: 0.85; /* how far each sheet behind peeks out, up and right */
+  --pbl-red: #d3242b;
+  --pbl-t0: 260ms; /* first chip leaves */
+  --pbl-gap: 110ms; /* between chips */
+  position: relative;
+  height: calc((var(--pbl-h) + 5.4) * 1em);
+  transform-style: preserve-3d;
+}
+
+.v3-pbl > .v3-plat-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* The sheets keep their thickness and light, but let the tabs and the flying chips out. */
+.v3-pbl .v3-plat-sheet__paper {
+  overflow: visible;
+  height: calc(var(--pbl-h) * 1em);
+  transform-style: preserve-3d;
+}
+
+/* ------------------------------------------------------------------ Geometry (phones) */
+
+.v3-plat-sheet--pbl-doc { --x: 0; --y: 5; --w: 28.4; --z: 0; }
+.v3-plat-sheet--pbl-back-1 { --x: calc(var(--pbl-step) * 1); --y: calc(5 - var(--pbl-step) * 1); --w: 28.4; --z: -1.4; }
+.v3-plat-sheet--pbl-back-2 { --x: calc(var(--pbl-step) * 2); --y: calc(5 - var(--pbl-step) * 2); --w: 28.4; --z: -2.8; }
+.v3-plat-sheet--pbl-back-3 { --x: calc(var(--pbl-step) * 3); --y: calc(5 - var(--pbl-step) * 3); --w: 28.4; --z: -4.2; }
+
+/* Where each tab sits along the top edge, in the coordinates of the front sheet. */
+.v3-plat-sheet--pbl-doc { --tx: 1.2; }
+.v3-plat-sheet--pbl-back-1 { --tx: 7.6; }
+.v3-plat-sheet--pbl-back-2 { --tx: 13.9; }
+.v3-plat-sheet--pbl-back-3 { --tx: 23.9; }
+
+/* ------------------------------------------------------------------ The stack behind */
+
+.v3-pbl-back .v3-plat-sheet__paper {
+  background: linear-gradient(172deg, #f4f6fd 0%, #e6eaf7 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.5),
+    0 1.2em 3em rgb(3 5 12 / 0.45);
+}
+
+.v3-pbl-tab {
+  position: absolute;
+  bottom: 100%;
+  left: calc((var(--tx) - var(--x, 0)) * 1em);
+  display: flex;
+  align-items: center;
+  height: 2.3em;
+  padding: 0 0.95em;
+  border-radius: 0.6em 0.6em 0 0;
+  background: #f4f6fd;
+  box-shadow: 0 -0.4em 1em rgb(3 5 12 / 0.18);
+  color: var(--app-faint);
+  font-size: 1em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The front tab is the same paper as the invoice: no seam. */
+.v3-plat-scene .v3-pbl-tab--front {
+  background: #fff;
+  color: var(--app-strong);
+  box-shadow: 0 -0.5em 1em rgb(110 138 255 / 0.18);
+}
+
+.v3-pbl-tab--front::after {
+  content: "";
+  position: absolute;
+  right: 0.95em;
+  bottom: 0.45em;
+  left: 0.95em;
+  height: 0.16em;
+  border-radius: 99em;
+  background: var(--app-primary);
+}
+
+/* ------------------------------------------------------------------ The invoice */
+
+.v3-pbl-doc .v3-plat-sheet__paper {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6em 1.5em 1.4em;
+  border-top-left-radius: 0.3em;
+}
+
+.v3-pbl-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.v3-pbl-issuer {
+  display: grid;
+  gap: 0.6em;
+  min-width: 0;
+  padding-top: 0.2em;
+}
+
+.v3-plat-scene .v3-pbl-issuer > b {
+  color: var(--app-strong);
+  font-size: 1.12em;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.v3-pbl-mark {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 0.6em;
+  background: var(--app-primary);
+  color: #fff;
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* The red box of every Chilean DTE. */
+.v3-pbl-box {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 0.45em;
+}
+
+.v3-pbl-rut {
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  padding: 0.75em 1.1em;
+  border: 0.2em solid var(--pbl-red);
+  color: var(--pbl-red);
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.v3-pbl-rut > p:nth-child(2) {
+  font-size: 1.04em;
+}
+
+.v3-pbl-sii {
+  color: var(--pbl-red);
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ Lines: the catalog, snapped in */
+
+.v3-pbl-lines {
+  margin-top: 2em !important;
+  border-top: 0.14em solid var(--app-strong);
+  transform-style: preserve-3d;
+}
+
+.v3-pbl-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.6em 6.6em;
+  align-items: center;
+  column-gap: 0.6em;
+  height: 3.3em;
+  border-bottom: 1px solid var(--app-border);
+  transform-style: preserve-3d;
+}
+
+.v3-pbl-item {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  margin-left: -0.65em;
+  padding: 0.32em 0.65em;
+  border-radius: 99em;
+  background: rgb(78 104 235 / 0);
+  color: var(--app-text);
+  font-size: 1em;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    transform 540ms var(--v3-ease-out) calc(var(--pbl-t0) + var(--r) * var(--pbl-gap)),
+    background-color 280ms linear calc(var(--pbl-t0) + 460ms + var(--r) * var(--pbl-gap)),
+    color 280ms linear calc(var(--pbl-t0) + 460ms + var(--r) * var(--pbl-gap)),
+    box-shadow 280ms linear calc(var(--pbl-t0) + 460ms + var(--r) * var(--pbl-gap));
+}
+
+.v3-pbl-qty,
+.v3-pbl-amt {
+  justify-self: end;
+  white-space: nowrap;
+  transition: opacity 300ms var(--v3-ease-out) calc(var(--pbl-t0) + 480ms + var(--r) * var(--pbl-gap));
+}
+
+.v3-pbl-qty {
+  color: var(--app-faint);
+  font-size: 1em;
+}
+
+.v3-plat-scene .v3-pbl-amt {
+  color: var(--app-strong);
+  font-size: 1.02em;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ Foot: stamp and total */
+
+/* Phones: the stamp on its own line, the total under it at the right. */
+.v3-pbl-foot {
+  display: grid;
+  justify-items: start;
+  gap: 0.6em;
+  margin-top: auto;
+  transform-style: preserve-3d;
+}
+
+.v3-pbl-sum {
+  justify-self: end;
+}
+
+.v3-pbl-sum {
+  display: grid;
+  justify-items: end;
+  gap: 0.35em;
+}
+
+.v3-pbl-sub {
+  color: var(--app-faint);
+  font-size: 1em;
+  white-space: nowrap;
+  transition: opacity 300ms var(--v3-ease-out) 860ms;
+}
+
+.v3-pbl-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  color: var(--app-strong);
+}
+
+.v3-pbl-total > span:first-child {
+  color: var(--app-faint);
+  font-size: 1em;
+  font-weight: 600;
+}
+
+/* The total, on reels that roll up to it. */
+.v3-pbl-odo {
+  display: inline-flex;
+  font-size: 2.7em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.v3-pbl-odo__col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.v3-pbl-odo__reel {
+  display: grid;
+  transform: translateY(calc((10 + var(--v)) * -1em));
+  transition: transform 680ms cubic-bezier(0.2, 0.75, 0.25, 1) calc(740ms + var(--c) * 30ms);
+}
+
+.v3-pbl-odo__reel > span {
+  height: 1em;
+}
+
+/* The SII's answer, as a rubber stamp. */
+.v3-pbl-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.3em !important;
+  padding: 0.45em 0.85em 0.45em 0.7em;
+  border: 0.18em solid var(--app-ok);
+  border-radius: 0.5em;
+  background: rgb(230 245 244 / 0.7);
+  box-shadow: inset 0 0 0 0.16em rgb(255 255 255 / 0.9), inset 0 0 0 0.3em rgb(0 134 122 / 0.35);
+  color: var(--app-ok-fg);
+  font-size: 1.12em;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: rotate(-7deg);
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.35, 0.64, 1) 1380ms,
+    opacity 120ms linear 1380ms;
+}
+
+.v3-plat-scene .v3-pbl-stamp > svg {
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 3;
+}
+
+/* ------------------------------------------------------------------ Entrance: the state before */
+
+.v3-plat__scene[data-seen="false"] .v3-pbl-item {
+  background: rgb(78 104 235 / 1);
+  color: #fff;
+  box-shadow: 0 0.8em 1.8em rgb(3 5 12 / 0.4);
+  transform: translate3d(var(--pbl-fx), calc(var(--pbl-fy) + var(--r) * 0.6em), 3em) rotate(-4deg);
+}
+
+.v3-plat__scene[data-seen="false"] :is(.v3-pbl-qty, .v3-pbl-amt, .v3-pbl-sub) {
+  opacity: 0;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbl-odo__reel {
+  transform: translateY(0);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pbl-stamp {
+  opacity: 0;
+  transform: translateZ(4em) rotate(-16deg) scale(1.9);
+}
+
+/* On phones the chips come from above the sheet; on the stage, from the left of it. */
+.v3-pbl {
+  --pbl-fx: 4em;
+  --pbl-fy: -6em;
+}
+
+/* ------------------------------------------------------------------ Wide screens */
+
+@media (min-width: 860px) {
+  .v3-pbl {
+    --pbl-h: 30;
+    --pbl-step: 1.15;
+    --pbl-fx: -12.5em;
+    --pbl-fy: -1.6em;
+  }
+
+  .v3-plat-sheet--pbl-doc { --x: 8.5; --y: 5.6; --w: 40; }
+  .v3-plat-sheet--pbl-back-1 { --x: calc(8.5 + var(--pbl-step) * 1); --y: calc(5.6 - var(--pbl-step) * 1); --w: 40; }
+  .v3-plat-sheet--pbl-back-2 { --x: calc(8.5 + var(--pbl-step) * 2); --y: calc(5.6 - var(--pbl-step) * 2); --w: 40; }
+  .v3-plat-sheet--pbl-back-3 { --x: calc(8.5 + var(--pbl-step) * 3); --y: calc(5.6 - var(--pbl-step) * 3); --w: 40; }
+
+  .v3-plat-sheet--pbl-doc { --tx: 10; }
+  .v3-plat-sheet--pbl-back-1 { --tx: 18.4; }
+  .v3-plat-sheet--pbl-back-2 { --tx: 26.6; }
+  .v3-plat-sheet--pbl-back-3 { --tx: 39.4; }
+
+  .v3-pbl-tab {
+    height: 2.5em;
+    padding: 0 1.1em;
+  }
+
+  .v3-pbl-tab--front::after {
+    right: 1.1em;
+    left: 1.1em;
+  }
+
+  .v3-plat-scene--billing {
+    padding-top: 2em;
+  }
+
+  .v3-pbl-doc .v3-plat-sheet__paper {
+    padding: 2em 2em 1.7em;
+  }
+
+  .v3-pbl-lines {
+    margin-top: 2.2em !important;
+  }
+
+  .v3-pbl-sii {
+    font-size: 0.92em;
+  }
+
+  .v3-pbl-qty,
+  .v3-pbl-sub {
+    font-size: 0.92em;
+  }
+
+  .v3-pbl-line {
+    grid-template-columns: minmax(0, 1fr) 3em 7.4em;
+    height: 3.4em;
+  }
+
+  .v3-pbl-item {
+    font-size: 1.06em;
+  }
+
+  .v3-pbl-odo {
+    font-size: 3.1em;
+  }
+
+  .v3-pbl-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1em;
+  }
+
+  .v3-pbl-stamp {
+    font-size: 1.12em;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbl-item {
+    background: rgb(78 104 235 / 1);
+    color: #fff;
+    box-shadow: 0 0.8em 1.8em rgb(3 5 12 / 0.4);
+    transform: translate3d(var(--pbl-fx), calc(var(--pbl-fy) + var(--r) * 0.6em), 3em) rotate(-4deg);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] :is(.v3-pbl-qty, .v3-pbl-amt, .v3-pbl-sub) {
+    opacity: 0;
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbl-odo__reel {
+    transform: translateY(0);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pbl-stamp {
+    opacity: 0;
+    transform: translateZ(4em) rotate(-16deg) scale(1.9);
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-pbl-item,
+  .v3-pbl-qty,
+  .v3-pbl-amt,
+  .v3-pbl-sub,
+  .v3-pbl-odo__reel,
+  .v3-pbl-stamp {
+    transition: none !important;
+  }
+}

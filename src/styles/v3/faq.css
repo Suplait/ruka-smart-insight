@@ -1,0 +1,213 @@
+/*
+ * Ruka V3 landing · section «preguntas».
+ * Large, comfortable type and air. Native <details>: everything works without JavaScript.
+ * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
+ */
+
+.v3-faq {
+  --v3-faq-t: 440ms;
+  overflow: clip;
+}
+
+/* The light of this room: a soft glow from the left wall, behind the headline. */
+.v3-faq::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -22%;
+  top: 4%;
+  width: 62%;
+  height: 70%;
+  max-width: none;
+  background: radial-gradient(closest-side, rgb(78 104 235 / 0.2), rgb(78 104 235 / 0.06) 55%, transparent);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.v3-faq__layout {
+  display: grid;
+  gap: var(--v3-s-7);
+}
+
+.v3-faq__head {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--v3-s-5);
+}
+
+.v3-faq__title {
+  max-width: 13ch;
+  font-size: clamp(2.25rem, 1.3rem + 3.2vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.034em;
+}
+
+.v3-faq__help {
+  margin: 0;
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-body);
+  line-height: 1.5;
+}
+
+.v3-faq__list {
+  min-width: 0;
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.v3-faq__item {
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-faq__q {
+  position: relative;
+  display: block;
+  padding: 26px 56px 26px 0;
+  color: var(--v3-fg);
+  font-size: clamp(1.1875rem, 1rem + 0.75vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-faq__q::-webkit-details-marker {
+  display: none;
+}
+
+/* The plus that turns into a minus: two hairlines, one of them folds away. */
+.v3-faq__q::before,
+.v3-faq__q::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 1px;
+  background: var(--v3-brand-soft);
+  transition:
+    transform var(--v3-faq-t) var(--v3-ease-out),
+    opacity var(--v3-faq-t) var(--v3-ease-out);
+}
+
+.v3-faq__q::after {
+  transform: rotate(90deg);
+}
+
+.v3-faq__item[open] > .v3-faq__q::before {
+  transform: rotate(180deg);
+}
+
+.v3-faq__item[open] > .v3-faq__q::after {
+  transform: rotate(180deg);
+  opacity: 0;
+}
+
+.v3-faq__q:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--v3-r-xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-faq__item:not([open]) > .v3-faq__q:hover {
+    color: var(--v3-brand-soft);
+  }
+}
+
+.v3-faq__a {
+  display: grid;
+  gap: var(--v3-s-4);
+  max-width: 62ch;
+  padding: 0 56px 34px 0;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-lead);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.v3-faq__a > p {
+  margin: 0;
+}
+
+.v3-faq__more {
+  font-size: var(--v3-fs-body);
+}
+
+/* Opening: the answer settles in. Where the browser can animate to `auto`, the panel also grows and closes with grace. */
+.v3-faq__item[open] > .v3-faq__a {
+  animation: v3-faq-in var(--v3-faq-t) var(--v3-ease-out) both;
+}
+
+@keyframes v3-faq-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .v3-faq__item {
+    interpolate-size: allow-keywords;
+  }
+
+  .v3-faq__item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--v3-faq-t) var(--v3-ease-out),
+      content-visibility var(--v3-faq-t) allow-discrete;
+  }
+
+  .v3-faq__item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-faq__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--v3-s-9);
+    align-items: start;
+  }
+
+  .v3-faq__head {
+    position: sticky;
+    top: calc(var(--v3-header-h) + var(--v3-s-7));
+  }
+
+  .v3-faq__q {
+    padding-block: 30px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v3-faq__q {
+    padding: 22px 44px 22px 0;
+  }
+
+  .v3-faq__a {
+    padding: 0 0 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-faq__item[open] > .v3-faq__a {
+    animation: none;
+  }
+
+  .v3-faq__item::details-content,
+  .v3-faq__q::before,
+  .v3-faq__q::after {
+    transition: none;
+  }
+}

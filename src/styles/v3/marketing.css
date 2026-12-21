@@ -1,0 +1,1053 @@
+/*
+ * Ruka V3 · the pages of the site in the landing's language: products and industries.
+ * Tokens and shared classes live in base.css; the scenes keep their own files (tasks.css, platform.css and one
+ * file per scene). This file only lays out the pieces these pages add around them.
+ */
+
+/* ------------------------------------------------------------------ Hero */
+
+.v3-mkt-hero {
+  position: relative;
+  padding-top: calc(var(--v3-header-h) + var(--v3-s-6));
+  padding-bottom: var(--v3-s-7);
+  overflow-x: clip;
+}
+
+/* The ledger rows of the landing's hero, fading into the ink. */
+.v3-mkt-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(to bottom, var(--v3-ledger) 1px, transparent 1px);
+  background-size: 100% var(--v3-s-8);
+  background-position: 0 var(--v3-s-6);
+  -webkit-mask-image: linear-gradient(#000 0, #000 45%, transparent 90%);
+  mask-image: linear-gradient(#000 0, #000 45%, transparent 90%);
+}
+
+.v3-mkt-hero__grid {
+  display: grid;
+  gap: var(--v3-s-6);
+}
+
+.v3-mkt-hero__copy {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  min-width: 0;
+}
+
+.v3-mkt-hero__title {
+  max-width: 17ch;
+  margin-top: var(--v3-s-5);
+}
+
+.v3-mkt-hero__lead {
+  max-width: 34em;
+  margin-top: var(--v3-s-5);
+  margin-bottom: var(--v3-s-6);
+}
+
+.v3-mkt-hero__more {
+  margin-top: var(--v3-s-2);
+  font-size: var(--v3-fs-small);
+}
+
+.v3-mkt-hero__stage {
+  position: relative;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-hero {
+    display: grid;
+    align-items: center;
+    min-height: min(100svh, 940px);
+    padding-top: calc(var(--v3-header-h) + var(--v3-s-5));
+    padding-bottom: var(--v3-s-6);
+  }
+
+  .v3-mkt-hero__grid {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    align-items: center;
+    gap: var(--v3-s-7);
+  }
+}
+
+/* ------------------------------------------------------------------ Trail (breadcrumb) */
+
+.v3-mkt-trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  font-weight: 500;
+}
+
+.v3-mkt-trail li + li::before {
+  content: "/";
+  margin-right: var(--v3-s-2);
+  color: var(--v3-line-strong);
+}
+
+.v3-mkt-trail li[aria-current] {
+  color: var(--v3-brand-soft);
+}
+
+.v3-mkt-trail__link {
+  color: var(--v3-fg-soft);
+  text-decoration: none;
+  transition: color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-mkt-trail__link:hover {
+  color: var(--v3-fg);
+}
+
+/* ------------------------------------------------------------------ Scenes outside their sections */
+
+.v3-mkt-scene {
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* One light for the scene: a beam from above that pools under the sheets. */
+.v3-mkt-scene__beam {
+  position: absolute;
+  inset: -12% -8% -4%;
+  z-index: 0;
+  max-width: none;
+  background:
+    radial-gradient(40% 16% at 52% 88%, rgb(130 154 255 / 0.36), rgb(78 104 235 / 0.08) 60%, transparent),
+    conic-gradient(from 168deg at 56% -24%, transparent 0deg, rgb(78 104 235 / 0.13) 5deg, rgb(160 180 255 / 0.3) 13deg, rgb(78 104 235 / 0.13) 21deg, transparent 26deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  filter: blur(14px);
+}
+
+.v3-mkt-scene > :not(.v3-mkt-scene__beam) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Task scenes: the frame of the tasks section, reduced to one task that is always on stage. */
+.v3-mkt-scene--task .v3-tasks__list {
+  display: block;
+}
+
+.v3-mkt-scene--task .v3-tasks__item {
+  display: block;
+}
+
+.v3-mkt-scene--task .v3-tasks__scene {
+  margin-block: var(--v3-s-4) var(--v3-s-6);
+}
+
+/* Canvas height on phones, one per task (the tasks section sets them by position in its list). */
+.v3-mkt .v3-mkt-scene[data-objective="purchases"] .v3-tasks__item > .v3-tasks__scene { --v3-tasks-ch: 36; }
+.v3-mkt .v3-mkt-scene[data-objective="supplies"] .v3-tasks__item > .v3-tasks__scene { --v3-tasks-ch: 57; }
+.v3-mkt .v3-mkt-scene[data-objective="prices"] .v3-tasks__item > .v3-tasks__scene { --v3-tasks-ch: 25; }
+.v3-mkt .v3-mkt-scene[data-objective="reception"] .v3-tasks__item > .v3-tasks__scene { --v3-tasks-ch: 36; }
+.v3-mkt .v3-mkt-scene[data-objective="recipes"] .v3-tasks__item > .v3-tasks__scene { --v3-tasks-ch: 44; }
+.v3-mkt .v3-mkt-scene[data-objective="payments"] .v3-tasks__item > .v3-tasks__scene { --v3-tasks-ch: 47.5; }
+
+@media (min-width: 1024px) {
+  /* The 50 × 50 canvas of the tasks stage, sized by its own box. */
+  .v3-mkt-scene--task {
+    aspect-ratio: 1 / 0.94;
+    max-height: calc(100svh - var(--v3-header-h) - var(--v3-s-6));
+    container-type: size;
+  }
+
+  .v3-mkt-scene--task .v3-tasks__list,
+  .v3-mkt-scene--task .v3-tasks__item {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+
+  .v3-mkt .v3-mkt-scene--task .v3-tasks__item > .v3-tasks__scene {
+    --v3-tasks-u: min(calc(100cqw / 50), calc(100cqh / 50));
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    visibility: visible;
+  }
+}
+
+/* Module scenes: the platform's canvas, which sizes itself by the width it is given. */
+.v3-mkt-scene--module .v3-plat__scene {
+  margin-block: var(--v3-s-4) 0;
+}
+
+.v3-mkt-scene--module .v3-plat__scene::before {
+  content: none;
+}
+
+/* ------------------------------------------------------------------ Outcomes: three results under the hero */
+
+.v3-mkt-outcomes {
+  position: relative;
+  padding-bottom: var(--v3-s-7);
+}
+
+.v3-mkt-outcomes__list {
+  display: grid;
+  gap: var(--v3-s-5);
+  margin: 0 auto;
+  list-style: none;
+}
+
+.v3-mkt-outcomes__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--v3-s-4);
+  row-gap: var(--v3-s-1);
+  padding-top: var(--v3-s-5);
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-mkt-outcomes__num {
+  grid-row: span 2;
+  padding-top: 3px;
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+}
+
+.v3-mkt-outcomes__title {
+  margin: 0;
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-h3);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.v3-mkt-outcomes__text {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-body);
+  line-height: 1.5;
+}
+
+@media (min-width: 768px) {
+  .v3-mkt-outcomes__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--v3-s-6);
+  }
+}
+
+/* ------------------------------------------------------------------ Flow: how it works, who does each step */
+
+.v3-mkt-flow__list {
+  position: relative;
+  display: grid;
+  gap: var(--v3-s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-mkt-flow__step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--v3-s-3);
+  padding: var(--v3-s-5);
+  border: 1px solid var(--v3-line);
+  border-radius: var(--v3-r-lg);
+  background: linear-gradient(180deg, rgb(173 186 255 / 0.05), rgb(173 186 255 / 0.015));
+  scroll-margin-top: calc(var(--v3-header-h) + var(--v3-s-5));
+  transition:
+    border-color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-mkt-flow__step:hover {
+    border-color: var(--v3-line-strong);
+    transform: translateY(-2px);
+  }
+}
+
+.v3-mkt-flow__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v3-s-3);
+}
+
+.v3-mkt-flow__num {
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+}
+
+/* Who does the step, in the portal's words: the agent, you or the AI. */
+.v3-mkt-flow__actor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding-inline: 10px;
+  border-radius: var(--v3-r-pill);
+  background: var(--v3-brand-wash);
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+}
+
+.v3-mkt-flow__actor::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.v3-mkt-flow__step[data-actor="you"] .v3-mkt-flow__actor {
+  background: rgb(127 224 208 / 0.12);
+  color: var(--v3-ok);
+}
+
+.v3-mkt-flow__title {
+  margin: 0;
+  max-width: 22ch;
+}
+
+.v3-mkt-flow__text {
+  margin: 0;
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-body);
+  line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+  .v3-mkt-flow__list[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .v3-mkt-flow__list[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v3-mkt-flow__step {
+    padding: var(--v3-s-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-flow__list[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------ Practice: what changes, needs and limit */
+
+.v3-mkt-practice__grid {
+  display: grid;
+  gap: var(--v3-s-7);
+  padding-top: var(--v3-s-5);
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-mkt-practice__statement {
+  display: grid;
+  justify-items: start;
+  gap: var(--v3-s-5);
+}
+
+.v3-mkt-practice__title {
+  max-width: 22ch;
+}
+
+.v3-mkt-practice__cta {
+  margin-top: var(--v3-s-3);
+}
+
+.v3-mkt-practice__facts {
+  display: grid;
+  gap: var(--v3-s-4);
+  align-content: start;
+}
+
+.v3-mkt-card {
+  padding: var(--v3-s-5);
+  border: 1px solid var(--v3-line);
+  border-radius: var(--v3-r-lg);
+  background: var(--v3-bg-raise);
+}
+
+.v3-mkt-card__title {
+  margin: 0 0 var(--v3-s-3);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-body);
+  font-weight: 600;
+}
+
+.v3-mkt-card__list {
+  display: grid;
+  gap: var(--v3-s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-mkt-card__list li {
+  position: relative;
+  padding-left: var(--v3-s-5);
+  color: var(--v3-fg-soft);
+  line-height: 1.5;
+}
+
+.v3-mkt-card__list li::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--v3-brand-soft);
+}
+
+.v3-mkt-card__text {
+  margin: 0;
+  color: var(--v3-fg-soft);
+  line-height: 1.55;
+}
+
+.v3-mkt-card--limit {
+  border-style: dashed;
+  background: transparent;
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-practice__grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    align-items: start;
+    gap: var(--v3-s-9);
+  }
+}
+
+/* ------------------------------------------------------------------ Related: the other products */
+
+.v3-mkt-related__grid {
+  display: grid;
+  gap: var(--v3-s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-mkt-related__card {
+  display: grid;
+  gap: var(--v3-s-2);
+  height: 100%;
+  padding: var(--v3-s-5);
+  border: 1px solid var(--v3-line);
+  border-radius: var(--v3-r-lg);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--v3-t-state) var(--v3-ease-out),
+    background-color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+.v3-mkt-related__card:focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: 3px;
+}
+
+.v3-mkt-related__card:active {
+  transform: scale(0.99);
+}
+
+.v3-mkt-related__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v3-s-3);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-h3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.v3-mkt-related__name svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--v3-fg-muted);
+  transition:
+    color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+.v3-mkt-related__text {
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-small);
+  line-height: 1.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-mkt-related__card:hover {
+    border-color: var(--v3-line-strong);
+    background-color: rgb(173 186 255 / 0.04);
+    transform: translateY(-2px);
+  }
+
+  .v3-mkt-related__card:hover .v3-mkt-related__name svg {
+    color: var(--v3-brand-soft);
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (min-width: 768px) {
+  .v3-mkt-related__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-related__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--v3-s-4);
+  }
+}
+
+/* ------------------------------------------------------------------ Paper band: real captures and guides */
+
+/* Content drawn for a light page (captures, guides) sits on the one paper surface, at its own width. */
+.v3-mkt-paper {
+  color: var(--v3-paper-ink);
+  font-family: var(--v3-font);
+}
+
+.v3-mkt-paper > section {
+  padding-block: var(--v3-s-8);
+  border: 0;
+  background: transparent;
+}
+
+.v3-mkt-paper > section:first-child {
+  padding-top: var(--v3-s-9);
+}
+
+.v3-mkt-paper > section:last-child {
+  padding-bottom: var(--v3-s-9);
+}
+
+.v3-mkt-paper :is(h2, h3) {
+  font-family: var(--v3-font);
+}
+
+/* ------------------------------------------------------------------ Small pieces */
+
+.v3-mkt-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--v3-s-2);
+}
+
+.v3-mkt-more svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+.v3-mkt-more:hover svg {
+  transform: translateX(2px);
+}
+
+/* ------------------------------------------------------------------ Industry: the tasks of the business */
+
+.v3-mkt-tasks__grid {
+  display: grid;
+  gap: var(--v3-s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-mkt-task {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--v3-s-3);
+  height: 100%;
+  padding: var(--v3-s-5);
+  border: 1px solid var(--v3-line);
+  border-radius: var(--v3-r-lg);
+  background: linear-gradient(180deg, rgb(173 186 255 / 0.05), rgb(173 186 255 / 0.01));
+  transition:
+    border-color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-mkt-task:hover {
+    border-color: var(--v3-line-strong);
+    transform: translateY(-2px);
+  }
+}
+
+.v3-mkt-task__agent {
+  margin: 0;
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+}
+
+.v3-mkt-task__title {
+  margin: 0;
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-h3);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.v3-mkt-task__text {
+  margin: 0;
+  color: var(--v3-fg-soft);
+  line-height: 1.55;
+}
+
+.v3-mkt-task__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--v3-s-2) var(--v3-s-5);
+  margin: var(--v3-s-2) 0 0;
+  padding-top: var(--v3-s-4);
+  border-top: 1px solid var(--v3-line);
+  font-size: var(--v3-fs-small);
+}
+
+.v3-mkt-task__start {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v3-fg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.v3-mkt-task__start svg {
+  width: 15px;
+  height: 15px;
+  color: var(--v3-brand-soft);
+  transition: transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+.v3-mkt-task__start:hover svg {
+  transform: translateX(2px);
+}
+
+.v3-mkt-task__more {
+  color: var(--v3-fg-soft);
+}
+
+@media (min-width: 768px) {
+  .v3-mkt-tasks__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-tasks__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--v3-s-4);
+  }
+
+  .v3-mkt-task {
+    padding: var(--v3-s-6);
+  }
+}
+
+/* ------------------------------------------------------------------ Industry: one process, with its example */
+
+.v3-mkt-case {
+  display: grid;
+  gap: var(--v3-s-7);
+}
+
+.v3-mkt-case__steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: v3-case;
+}
+
+.v3-mkt-case__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: var(--v3-s-4);
+  padding-bottom: var(--v3-s-6);
+}
+
+.v3-mkt-case__step:last-child {
+  padding-bottom: 0;
+}
+
+/* The thread that joins the steps. */
+.v3-mkt-case__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  bottom: 4px;
+  left: 17px;
+  width: 1px;
+  background: linear-gradient(var(--v3-line-strong), var(--v3-line));
+}
+
+.v3-mkt-case__dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--v3-line-strong);
+  border-radius: 50%;
+  background: var(--v3-bg-raise);
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+}
+
+.v3-mkt-case__name {
+  margin: 6px 0 var(--v3-s-2);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-h3);
+  font-weight: 600;
+}
+
+.v3-mkt-case__text {
+  grid-column: 2;
+  margin: 0;
+  color: var(--v3-fg-soft);
+  line-height: 1.55;
+}
+
+/* The worked example: a sheet of the product under the light, with its figures. */
+.v3-mkt-example {
+  position: relative;
+  align-self: start;
+  padding: var(--v3-s-6);
+  border-radius: var(--v3-r-xl);
+  background: linear-gradient(172deg, #ffffff 0%, #fcfdff 42%, #f0f3fc 100%);
+  color: var(--v3-paper-ink);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 30px 80px rgb(3 5 12 / 0.55),
+    0 0 110px rgb(110 138 255 / 0.22);
+}
+
+.v3-mkt-example__label {
+  margin: 0 0 var(--v3-s-5);
+  color: var(--v3-paper-soft);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v3-mkt-example__rows {
+  display: grid;
+  gap: var(--v3-s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-mkt-example__row {
+  display: grid;
+  gap: var(--v3-s-2);
+}
+
+.v3-mkt-example__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--v3-s-4);
+  font-size: var(--v3-fs-small);
+}
+
+.v3-mkt-example__line strong {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--v3-fs-body);
+}
+
+.v3-mkt-example__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--v3-r-pill);
+  background: #e4e8f3;
+}
+
+.v3-mkt-example__bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6d84f5, var(--v3-brand));
+  transform-origin: left center;
+  transition: transform 900ms var(--v3-ease-out) 200ms;
+}
+
+.v3-root[data-v3-motion="on"] [data-v3-reveal]:not([data-v3-in]) .v3-mkt-example__bar > i {
+  transform: scaleX(0);
+}
+
+.v3-mkt-example__route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--v3-s-3);
+  padding: var(--v3-s-3) var(--v3-s-4);
+  border: 1px solid var(--v3-paper-line);
+  border-radius: var(--v3-r-md);
+  background: #fff;
+  font-size: var(--v3-fs-small);
+}
+
+.v3-mkt-example__route svg {
+  width: 16px;
+  height: 16px;
+  color: var(--v3-paper-soft);
+}
+
+.v3-mkt-example__route strong {
+  justify-self: end;
+}
+
+.v3-mkt-example__count {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--v3-s-4);
+}
+
+.v3-mkt-example__count > div + div {
+  padding-left: var(--v3-s-4);
+  border-left: 1px solid var(--v3-paper-line);
+}
+
+.v3-mkt-example__count p {
+  margin: 0;
+  color: var(--v3-paper-soft);
+  font-size: var(--v3-fs-micro);
+}
+
+.v3-mkt-example__count strong {
+  display: block;
+  margin-top: var(--v3-s-2);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.v3-mkt-example__count strong small {
+  margin-left: 4px;
+  font-size: var(--v3-fs-micro);
+  font-weight: 500;
+}
+
+.v3-mkt-example__count .is-short {
+  color: #b4351f;
+}
+
+.v3-mkt-example__note {
+  margin: var(--v3-s-5) 0 0;
+  padding-top: var(--v3-s-4);
+  border-top: 1px solid var(--v3-paper-line);
+  color: var(--v3-paper-soft);
+  font-size: var(--v3-fs-small);
+  line-height: 1.55;
+}
+
+.v3-mkt-case__limit {
+  margin: var(--v3-s-6) 0 var(--v3-s-4);
+  padding-left: var(--v3-s-4);
+  border-left: 2px solid var(--v3-line-strong);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: 1.6;
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-case {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--v3-s-9);
+  }
+
+  .v3-mkt-example {
+    position: sticky;
+    top: calc(var(--v3-header-h) + var(--v3-s-6));
+    padding: var(--v3-s-7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-mkt-flow__step,
+  .v3-mkt-related__card,
+  .v3-mkt-task,
+  .v3-mkt-example__bar > i {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ An index of the steps (billing) */
+
+.v3-mkt-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--v3-s-3);
+  margin-bottom: var(--v3-s-6);
+}
+
+.v3-mkt-steps__link {
+  display: flex;
+  align-items: center;
+  gap: var(--v3-s-3);
+  min-height: 72px;
+  padding: var(--v3-s-3) var(--v3-s-4);
+  border: 1px solid var(--v3-line);
+  border-radius: var(--v3-r-md);
+  color: var(--v3-fg);
+  text-decoration: none;
+  transition: border-color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-mkt-steps__link > svg {
+  flex: none;
+  color: var(--v3-brand-soft);
+}
+
+.v3-mkt-steps__link strong {
+  display: block;
+  font-size: var(--v3-fs-body);
+  font-weight: 600;
+}
+
+.v3-mkt-steps__link span span {
+  display: block;
+  margin-top: 2px;
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-micro);
+  line-height: 1.4;
+}
+
+.v3-mkt-steps__link:hover {
+  border-color: var(--v3-line-strong);
+}
+
+.v3-mkt-steps__link:focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------ Resources: guides, tools and integrations */
+
+.v3-mkt-resources__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-mkt-resources__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--v3-s-2) var(--v3-s-5);
+  align-items: start;
+  padding-block: var(--v3-s-5);
+  border-bottom: 1px solid var(--v3-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.v3-mkt-resources__kind {
+  grid-column: 1 / -1;
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+}
+
+.v3-mkt-resources__body {
+  display: grid;
+  gap: var(--v3-s-1);
+}
+
+.v3-mkt-resources__title {
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-h3);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  transition: color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-mkt-resources__text {
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-small);
+  line-height: 1.5;
+}
+
+.v3-mkt-resources__icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  color: var(--v3-fg-muted);
+  transition:
+    color var(--v3-t-state) var(--v3-ease-out),
+    transform var(--v3-t-enter) var(--v3-ease-out);
+}
+
+.v3-mkt-resources__item:focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-mkt-resources__item:hover .v3-mkt-resources__title {
+    color: var(--v3-brand-soft);
+  }
+
+  .v3-mkt-resources__item:hover .v3-mkt-resources__icon {
+    color: var(--v3-brand-soft);
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .v3-mkt-resources__item {
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+  }
+
+  .v3-mkt-resources__kind {
+    grid-column: auto;
+    padding-top: 5px;
+  }
+}

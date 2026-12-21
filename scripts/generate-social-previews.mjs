@@ -8,6 +8,13 @@ export async function generateSocialPreviews(root) {
   const previews = JSON.parse(await readFile(path.join(root, "src/content/socialPreviews.json"), "utf8"));
   const logo = await sharp(path.join(root, "public/logo.png")).resize({ width: 220 }).png().toBuffer();
   for (const [route, preview] of Object.entries(previews)) {
+    const target = path.join(root, "dist/og", route.slice(1) + ".png");
+    await mkdir(path.dirname(target), { recursive: true });
+    // Pages in the landing's language share their real hero, captured at 1200x630.
+    if (preview.screenshot) {
+      await sharp(path.join(root, preview.screenshot)).resize(1200, 630, { fit: "cover", position: "top" }).png({ compressionLevel: 9, palette: false }).toFile(target);
+      continue;
+    }
     // The official iDTECloud wordmark includes white lettering.
     const panelBackground = preview.logos?.includes("idtecloud.png") ? "#171827" : "#ffffff";
     const overlays = [{ input: logo, left: 58, top: 48 }];
@@ -32,8 +39,6 @@ export async function generateSocialPreviews(root) {
         <text x="58" y="572" font-size="19" font-weight="600" fill="#505b70">www.ruka.ai</text>
       </g>
     </svg>`;
-    const target = path.join(root, "dist/og", route.slice(1) + ".png");
-    await mkdir(path.dirname(target), { recursive: true });
     await sharp(Buffer.from(svg)).composite(overlays).png().toFile(target);
   }
   console.log(`Generated ${Object.keys(previews).length} route-specific social previews.`);

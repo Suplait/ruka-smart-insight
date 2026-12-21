@@ -6,7 +6,7 @@ import { StaticRouter } from "react-router-dom/server";
 import { Helmet } from "react-helmet";
 import { InternalRouteSeo } from "@/components/seo/InternalRouteSeo";
 import internalRoutes from "@/content/internalRouteSeo.json";
-import home from "@/content/landingV2Seo.json";
+import { V3_SEO, v3FaqItems } from "@/content/v3/seo";
 import handler from "../../api/webinar.js";
 
 describe("internal routes are crawlable but not indexable", () => {
@@ -37,9 +37,9 @@ describe("internal routes are crawlable but not indexable", () => {
     }
   });
   it("adds a product definition rather than targeting unrelated meanings of Ruka", () => {
-    expect(home.title.endsWith("Ruka.ai")).toBe(true);
-    expect(home.faq[0].question).toBe("¿Qué es Ruka.ai?");
-    expect(home.faq).toHaveLength(10);
+    expect(V3_SEO.title.endsWith("Ruka.ai")).toBe(true);
+    expect(v3FaqItems()[0].question).toBe("¿Qué es Ruka.ai?");
+    expect(v3FaqItems()).toHaveLength(10);
   });
 });
 

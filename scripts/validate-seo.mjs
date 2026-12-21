@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { bodyText, normalizeText } from "./seo-body-text.mjs";
 import { validateProcessDossierPdf } from "./validate-process-dossier-pdf.mjs";
+import { routeAssets } from "./prerender-route-assets.mjs";
+import { checkLanding, checkLandingHead } from "./v3-landing-rules.mjs";
 import { supplierPageTitle } from "../src/utils/supplierMetadata.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,9 +21,9 @@ const routes = [
   { path: "/productos/facturacion-electronica", title: "Facturación electrónica y gestión contable en Chile | Ruka", h1: "Facturación electrónica. Todo a mano.", canonical: `${siteOrigin}/productos/facturacion-electronica`, schema: ["Organization", "WebSite", "Service", "WebPage", "BreadcrumbList", "FAQPage"], lastmod: "2026-10-27" },
   {
     path: "/",
-    title: "Agentes IA para automatizar procesos operativos | Ruka.ai",
+    title: "Agentes de IA para operar tu negocio | Ruka.ai",
     canonical: `${siteOrigin}/`,
-    h1: "Tu empresa ya tiene los sistemas. Ruka hace el trabajo que queda entre medio.",
+    h1: "Agentes de IA para operar tu negocio.",
     schema: ["Organization", "WebSite", "SoftwareApplication", "FAQPage", "WebPage"],
   },
   {
@@ -40,28 +42,28 @@ const routes = [
   },
   {
     path: "/restaurantes",
-    title: "Agentes IA para operaciones de restaurantes | Ruka",
+    title: "Agentes de IA para restaurantes: compras, costos y pagos | Ruka",
     canonical: `${siteOrigin}/restaurantes`,
-    h1: "El trabajo administrativo entre tu SII, POS y planillas, hecho por Ruka.",
+    h1: "Agentes de IA para las compras de tu restaurante.",
     schema: ["Organization", "WebSite", "WebPage", "SoftwareApplication", "FAQPage", "BreadcrumbList"],
   },
   {
     path: "/hoteles",
-    title: "Agentes IA para automatizar procesos en hoteles | Ruka",
+    title: "Agentes de IA para hoteles: compras, recepción y pagos | Ruka",
     canonical: `${siteOrigin}/hoteles`,
-    h1: "Menos trabajo manual entre compras, contabilidad y operación.",
+    h1: "Agentes de IA para las compras de tu hotel.",
     schema: ["Organization", "WebSite", "WebPage", "SoftwareApplication", "FAQPage", "BreadcrumbList"],
   },
   {
     path: "/retail",
-    title: "Agentes IA para compras y operaciones retail | Ruka",
+    title: "Agentes de IA para retail: compras, recepción y pagos | Ruka",
     canonical: `${siteOrigin}/retail`,
-    h1: "Tus compras no deberían terminar en otra planilla.",
+    h1: "Agentes de IA para las compras de tu negocio retail.",
     schema: ["Organization", "WebSite", "WebPage", "SoftwareApplication", "FAQPage", "BreadcrumbList"],
   },
   {
     path: "/productos/panel-control",
-    title: "Control de costos y margen operativo | Ruka",
+    title: "Control de costos y margen por producto | Ruka",
     canonical: `${siteOrigin}/productos/panel-control`,
     h1: "Ve cuánto te deja cada producto, sin rehacer planillas.",
     schema: ["Organization", "WebSite", "Service", "WebPage", "BreadcrumbList", "FAQPage"],
@@ -75,23 +77,23 @@ const routes = [
   },
   {
     path: "/productos/registro-de-compras",
-    title: "Registro de compras automático para empresas | Ruka",
+    title: "Registro de compras automático desde el SII | Ruka",
     canonical: `${siteOrigin}/productos/registro-de-compras`,
     h1: "Tus facturas llegan. Ruka las registra.",
     schema: ["Organization", "WebSite", "Service", "WebPage", "BreadcrumbList", "FAQPage"],
   },
   {
     path: "/productos/conciliacion-automatica",
-    title: "Conciliación automática de facturas y órdenes | Ruka",
+    title: "Conciliación de facturas con recepción y precios | Ruka",
     canonical: `${siteOrigin}/productos/conciliacion-automatica`,
-    h1: "Factura, orden y recepción. Ruka revisa que todo calce.",
+    h1: "Factura, recepción y precio. Ruka revisa que todo calce.",
     schema: ["Organization", "WebSite", "Service", "WebPage", "BreadcrumbList", "FAQPage"],
   },
   {
     path: "/productos/stock",
-    title: "Software para control de stock e inventario | Ruka",
+    title: "Inventario teórico y control de stock | Ruka",
     canonical: `${siteOrigin}/productos/stock`,
-    h1: "Cada movimiento actualiza tu stock.",
+    h1: "Lo que debería haber, contra lo que cuentas.",
     schema: ["Organization", "WebSite", "Service", "WebPage", "BreadcrumbList", "FAQPage"],
   },
   {
@@ -379,7 +381,8 @@ async function validateRoute(route, { noIndex = false } = {}) {
     assert(Boolean(page?.primaryImageOfPage), `${route.path}: la página no enlaza primaryImageOfPage en schema`);
     if (route.path === "/") {
       const software = graph.find((value) => value?.["@type"] === "SoftwareApplication");
-      assert(software?.offers?.["@type"] === "Offer" && software.offers.priceCurrency === "CLP" && Number.isFinite(software.offers.price), "/: SoftwareApplication no declara un precio en CLP");
+      const offers = [software?.offers ?? []].flat();
+      assert(offers.length > 0 && offers.every((offer) => offer?.["@type"] === "Offer" && offer.priceCurrency === "CLP" && Number.isFinite(offer.price)), "/: SoftwareApplication no declara sus planes con precio en CLP");
       assert(!page?.breadcrumb, "/: la portada no debe declarar una ruta de navegación");
     } else {
       assert(Boolean(page?.breadcrumb), `${route.path}: la página no enlaza BreadcrumbList en schema`);
@@ -729,6 +732,17 @@ assert(
 );
 assert(
   (vercel.redirects ?? []).some(
+    (redirect) => redirect.source === "/v3/:path*" && redirect.destination === "/" && redirect.permanent === true,
+  ),
+  "vercel.json: falta redirect permanente /v3 → / (el landing nuevo vive en la raíz)",
+);
+assert(
+  !(vercel.rewrites ?? []).some((rewrite) => rewrite.source.startsWith("/v3")),
+  "vercel.json: /v3 no debe servirse como página 200",
+);
+assert(await access(path.join(projectRoot, "dist", "v3", "index.html")).then(() => false, () => true), "dist/v3/index.html no debe publicarse: /v3 redirige a /");
+assert(
+  (vercel.redirects ?? []).some(
     (redirect) => redirect.source === "/precios" && redirect.destination === "/#precios" && redirect.permanent === true,
   ),
   "vercel.json: falta redirect permanente /precios → /#precios",
@@ -757,10 +771,36 @@ for (const routePath of Object.keys(internalRoutes)) {
   assert(headerValue(routePath, "X-Robots-Tag")?.includes("noindex"), `${routePath}: falta noindex HTTP`);
   assert(!robots.includes(`Disallow: ${routePath}`), `${routePath}: el crawler debe poder leer noindex`);
   assert(getTagAttribute(html, "property", "og:url", "content") === `${siteOrigin}${routePath}`, `${routePath}: og:url debe ser propio`);
-  assert(!html.includes("Tu empresa ya tiene los sistemas"), `${routePath}: recibió contenido del home`);
+  assert(!html.includes("Agentes de IA para operar tu negocio"), `${routePath}: recibió contenido del home`);
   assert(!html.includes('type="application/ld+json"'), `${routePath}: no publicar schema comercial en una pantalla operativa`);
   for (const source of [routePath, `${routePath}/`]) {
     assert(vercel.rewrites.some((rule) => rule.source === source && rule.destination === `${routePath}/index.html`), `${source}: rewrite incorrecto`);
+  }
+}
+// The new landing (src/content/v3/seoContract.json). Its rules do not name the route: when it moves to the root,
+// `path` becomes "/" and `indexable` true in the contract, and the same assertions guard the home page.
+const landing = JSON.parse(await readFile(path.join(projectRoot, "src/content/v3/seoContract.json"), "utf8"));
+const landingHtml = await readFile(routeFile(landing.path), "utf8");
+for (const failure of checkLanding(landingHtml, landing)) assert(false, `${landing.path}: ${failure}`);
+assert(textContent(landingHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "") === landing.title, `${landing.path}: title distinto del contrato`);
+assert(getTagAttribute(landingHtml, "name", "description", "content") === landing.description, `${landing.path}: description distinta del contrato`);
+assert(landing.indexable || Object.hasOwn(internalRoutes, landing.path), `${landing.path}: una portada no indexable debe figurar en internalRouteSeo.json`);
+assert(!landing.indexable || !Object.hasOwn(internalRoutes, landing.path), `${landing.path}: una portada indexable no puede figurar en internalRouteSeo.json`);
+// Route styles and chunk linked in the head, and the manifest kept out of the published site.
+const manifest = await readFile(path.join(projectRoot, ".prerender-manifest.json"), "utf8").then(JSON.parse, () => undefined);
+assert(Boolean(manifest), "falta .prerender-manifest.json: compila con npm run build");
+assert(await access(path.join(projectRoot, "dist", ".vite")).then(() => false, () => true), "dist/.vite no debe publicarse");
+if (manifest) {
+  let assets = { styles: [], scripts: [] };
+  try {
+    assets = routeAssets(manifest, landing.entry);
+  } catch (error) {
+    assert(false, `${landing.path}: ${error.message}`);
+  }
+  assert(assets.styles.length > 0, `${landing.path}: la ruta no declara hoja de estilos propia`);
+  for (const failure of checkLandingHead(landingHtml, assets)) assert(false, `${landing.path}: ${failure}`);
+  for (const file of [...assets.styles, ...assets.scripts]) {
+    assert(await access(path.join(projectRoot, "dist", file)).then(() => true, () => false), `${landing.path}: el recurso enlazado no existe en dist: /${file}`);
   }
 }
 for (const source of ["/webinar", "/webinar/"]) {
@@ -782,6 +822,32 @@ assert(
   headerValue("/one/contacto", "X-Robots-Tag") === "noindex, follow",
   "vercel.json: /one/contacto debe enviar X-Robots-Tag noindex, follow",
 );
+
+// Products and industries speak the landing's language: its chrome, the self-onboarding as the only action and
+// never a scheduling form. The copy keeps the product's truth.
+for (const routePath of [
+  "/productos/registro-de-compras",
+  "/productos/conciliacion-automatica",
+  "/productos/cuentas-por-pagar",
+  "/productos/panel-control",
+  "/productos/stock",
+  "/productos/facturacion-electronica",
+  "/restaurantes",
+  "/hoteles",
+  "/retail",
+]) {
+  const html = await readFile(routeFile(routePath), "utf8");
+  // The page's own content; the shared header and footer are checked once, with the landing.
+  const main = html.match(/<main\b[\s\S]*<\/main>/i)?.[0] ?? "";
+  const visible = textContent(main);
+  assert(/class="v3-header"/.test(html) && /class="v3-footer/.test(html), `${routePath}: falta el header o footer de la landing`);
+  assert(!/<form\b/i.test(html), `${routePath}: todavía tiene un formulario`);
+  assert(!/href="\/register"/.test(main), `${routePath}: todavía enlaza al formulario de agendamiento`);
+  assert(main.includes('href="https://onboarding.ruka.ai/selfonboarding'), `${routePath}: falta la acción hacia el self-onboarding`);
+  for (const term of [/\bERP\b/, /Bsale|Nubox|Defontana/i, /rukafactura/i, /Agendar 30 min/]) {
+    assert(!term.test(visible), `${routePath}: el texto visible contiene ${term}`);
+  }
+}
 
 const appSource = await readFile(path.join(projectRoot, "src", "App.tsx"), "utf8");
 assert(appSource.includes('path="/works/*"'), "App.tsx: falta compatibilidad client-side para /works/*");

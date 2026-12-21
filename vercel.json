@@ -198,6 +198,11 @@
       "permanent": true
     },
     {
+      "source": "/v3/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/precios",
       "destination": "/#precios",
       "permanent": true

@@ -1,0 +1,709 @@
+/*
+ * Ruka V3 landing · «plataforma», module «Asistente» (AssistantModuleScene.tsx).
+ * A chat on the left (top, on phones): the question, the answer read from the account and a yellow note;
+ * through the IA mark, the change it prepared, waiting for approval. Units are the scene canvas (1em).
+ * Entrance: `data-seen` on phones and the first visit; `data-state` on the tabbed stage. Every delay is `--t` ms.
+ */
+
+/* ------------------------------------------------------------------ Geometry (phones: one column) */
+
+.v3-plat-sheet--pas-chat { --x: 0; --w: 31; --z: 0; }
+.v3-plat-sheet--pas-change { --x: 2.5; --w: 26; --z: 3; }
+
+.v3-pas-cap {
+  margin: 0 0 0.75em 0.2em;
+  color: var(--v3-fg-soft);
+  font-family: var(--v3-font);
+  font-size: 1.05em;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v3-pas-cap--ok {
+  margin-left: 2.7em;
+  transform: translateZ(3em);
+}
+
+/* ------------------------------------------------------------------ The chat */
+
+.v3-pas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.85em 1.3em;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.v3-pas-head__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.v3-pas-head__name > svg {
+  color: var(--app-primary);
+}
+
+.v3-pas-head__name > b {
+  font-size: 1.05em;
+}
+
+.v3-pas-head__acc {
+  overflow: hidden;
+  color: var(--app-faint);
+  font-size: 0.84em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-pas-chat {
+  display: grid;
+  gap: 0.75em;
+  padding: 1em 1.3em 0.8em;
+}
+
+.v3-pas-ask {
+  justify-self: end;
+  max-width: 88%;
+  padding: 0.65em 0.95em;
+  border-radius: 1em 1em 0.3em 1em;
+  background: var(--app-primary);
+  box-shadow: 0 0.4em 1.2em rgb(78 104 235 / 0.28);
+  color: var(--app-on-primary);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.v3-pas-reply {
+  position: relative;
+  display: grid;
+  gap: 0.7em;
+}
+
+.v3-pas-who {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.v3-pas-who > b {
+  font-size: 0.92em;
+}
+
+/* The IA mark, small: the face of the assistant. */
+.v3-pas-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--app-primary);
+  box-shadow:
+    0 0 0 0.25em rgb(78 104 235 / 0.16),
+    0 0 1.2em rgb(110 138 255 / 0.55);
+  color: #fff;
+}
+
+.v3-plat-scene .v3-pas-avatar > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* «Escribiendo…»: three dots where the answer will be; never shown at rest. */
+.v3-pas-typing {
+  position: absolute;
+  top: 2.55em;
+  left: 0.15em;
+  display: inline-flex;
+  gap: 0.3em;
+  padding: 0.6em 0.8em;
+  border-radius: 99em;
+  background: var(--app-alt);
+  opacity: 0;
+}
+
+.v3-pas-typing > i {
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: var(--app-faint);
+}
+
+.v3-pas-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--app-faint);
+  font-size: 0.8em;
+}
+
+.v3-pas-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.18em 0.6em;
+  border: 1px solid var(--app-border);
+  border-radius: 99em;
+  background: var(--app-surface);
+  color: var(--app-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pas-src > svg {
+  width: 1em;
+  height: 1em;
+  color: var(--app-primary);
+}
+
+/* The answer: one figure, its budget, and what is still outside it. */
+.v3-pas-hero {
+  padding: 0.8em 1em 0.9em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.75em;
+  background: var(--app-surface);
+}
+
+.v3-pas-k {
+  color: var(--app-faint);
+  font-size: 0.88em;
+}
+
+.v3-pas-figure {
+  margin: 0.05em 0 0.1em !important;
+  color: var(--app-strong);
+  font-size: 2.15em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.v3-pas-budget {
+  display: flex;
+  height: 0.6em;
+  margin-top: 0.7em;
+  overflow: hidden;
+  border-radius: 99em;
+  background: var(--app-alt);
+}
+
+.v3-pas-fill {
+  display: block;
+  flex: none;
+  width: calc(var(--p, 0) * 1%);
+  height: 100%;
+  background: var(--app-primary);
+  transform-origin: left center;
+  transition: transform 560ms var(--v3-ease-out) calc(var(--t, 0) * 1ms);
+}
+
+.v3-pas-fill--pending {
+  background: repeating-linear-gradient(-45deg, var(--app-warn) 0 0.28em, #f6d27a 0.28em 0.56em);
+}
+
+.v3-pas-label {
+  margin-top: 0.15em !important;
+  color: var(--app-strong);
+  font-size: 0.88em;
+  font-weight: 600;
+}
+
+.v3-pas-split {
+  display: grid;
+  gap: 0.15em;
+  margin-top: -0.35em !important;
+}
+
+.v3-pas-split > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.6em 6.2em;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 1.95em;
+  border-bottom: 1px solid var(--app-border-subtle);
+}
+
+.v3-pas-split__name {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 0.92em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-pas-split > li > b {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.v3-pas-split__bar {
+  display: flex;
+  height: 0.45em;
+  overflow: hidden;
+  border-radius: 99em;
+  background: var(--app-alt);
+}
+
+.v3-pas-split__bar > .v3-pas-fill {
+  border-radius: inherit;
+  background: #b5bccb;
+}
+
+/* The insight: yellow, with the swatch of the striped part of the bar. */
+.v3-pas-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6em;
+  padding: 0.6em 0.8em;
+  border-radius: 0.5em;
+  background: var(--app-warn-bg);
+  color: var(--app-warn-fg);
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+.v3-pas-note > i {
+  width: 0.8em;
+  height: 0.8em;
+  margin-top: 0.25em;
+  border-radius: 0.2em;
+  background: repeating-linear-gradient(-45deg, var(--app-warn) 0 0.2em, #f6d27a 0.2em 0.4em);
+}
+
+.v3-plat-scene .v3-pas-note b {
+  color: inherit;
+  font-weight: 700;
+}
+
+.v3-pas-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0.1em 1.3em 1.1em;
+  padding: 0.5em 0.5em 0.5em 0.95em;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 99em;
+  background: var(--app-surface);
+  color: var(--app-secondary);
+}
+
+.v3-pas-composer > span:first-child {
+  flex: 1;
+  color: var(--app-disabled);
+  white-space: nowrap;
+}
+
+.v3-pas-composer__send {
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: var(--app-primary);
+  color: var(--app-on-primary);
+}
+
+.v3-plat-scene .v3-pas-composer__send > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* ------------------------------------------------------------------ Connector and IA mark */
+
+.v3-pas-link {
+  position: relative;
+  height: 7em;
+  transform: translateZ(2.6em);
+  transform-style: preserve-3d;
+}
+
+.v3-plat-scene .v3-pas-link > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.v3-pas-link__wide {
+  display: none;
+}
+
+.v3-pas-line {
+  stroke: #9fb0ff;
+  stroke-width: 0.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 0.3px rgb(140 162 255 / 0.9));
+  transition: stroke-dashoffset 480ms var(--v3-ease-out) 1060ms;
+}
+
+.v3-pas-dot {
+  fill: #c9d3ff;
+  transition: opacity 240ms var(--v3-ease-out) 1000ms;
+}
+
+.v3-pas-node {
+  --nx: 15.5;
+  --ny: 3.5;
+  position: absolute;
+  top: calc(var(--ny) * 1em - 1.35em);
+  left: calc(var(--nx) * 1em - 2.4em);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  width: 4.8em;
+  height: 2.7em;
+  border-radius: 99em;
+  background: var(--app-primary);
+  box-shadow:
+    0 0 0 0.35em rgb(78 104 235 / 0.28),
+    0 0 2.4em rgb(110 138 255 / 0.7);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transform: translateZ(0.4em);
+  transition:
+    opacity 360ms var(--v3-ease-out) 1180ms,
+    transform 520ms var(--v3-ease-out) 1180ms;
+}
+
+.v3-plat-scene .v3-pas-node > svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ------------------------------------------------------------------ The prepared change */
+
+.v3-pas-change {
+  padding: 1.2em 1.3em 1.1em;
+}
+
+.v3-pas-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.22em 0.7em;
+  border-radius: 99em;
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+  font-size: 0.86em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pas-tag > svg {
+  width: 1em;
+  height: 1em;
+}
+
+.v3-pas-change__title {
+  margin-top: 0.55em !important;
+  color: var(--app-strong);
+  font-size: 1.22em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.v3-pas-docs {
+  display: grid;
+  margin-top: 0.8em !important;
+  border-top: 1px solid var(--app-border);
+}
+
+.v3-pas-docs > li {
+  display: grid;
+  gap: 0.25em;
+  padding: 0.6em 0;
+  border-bottom: 1px solid var(--app-border-subtle);
+}
+
+.v3-pas-docs__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  font-size: 0.92em;
+}
+
+.v3-pas-docs__move {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  font-size: 0.84em;
+}
+
+.v3-pas-docs__move > s {
+  color: var(--app-faint);
+  white-space: nowrap;
+}
+
+.v3-plat-scene .v3-pas-docs__move > svg {
+  width: 1em;
+  height: 1em;
+  color: var(--app-faint);
+}
+
+.v3-pas-docs__move > em {
+  overflow: hidden;
+  padding: 0.05em 0.6em;
+  border-radius: 99em;
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+  font-style: normal;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-pas-after {
+  margin-top: 0.85em;
+}
+
+.v3-pas-after__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  color: var(--app-faint);
+  font-size: 0.88em;
+}
+
+.v3-plat-scene .v3-pas-after__row > b {
+  white-space: nowrap;
+}
+
+.v3-pas-budget--after {
+  margin-top: 0.45em;
+}
+
+.v3-pas-budget--after > .v3-pas-fill {
+  border-radius: inherit;
+  background: var(--app-ok);
+}
+
+.v3-pas-win {
+  display: inline-block;
+  margin-top: 0.6em !important;
+  padding: 0.12em 0.65em;
+  border-radius: 99em;
+  background: var(--app-ok-bg);
+  color: var(--app-ok-fg);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+.v3-pas-actions {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 0.6em;
+  margin-top: 1em !important;
+}
+
+.v3-pas-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.6em;
+  border: 1px solid var(--app-border);
+  border-radius: 0.6em;
+  background: var(--app-surface);
+  color: var(--app-strong);
+  font-size: 0.94em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.v3-pas-btn--primary {
+  border-color: transparent;
+  background: var(--app-primary);
+  box-shadow: var(--app-shadow-cta);
+  color: var(--app-on-primary);
+}
+
+.v3-pas-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  margin-top: 0.75em !important;
+  color: var(--app-secondary);
+  font-size: 0.84em;
+  font-weight: 600;
+}
+
+.v3-plat-scene .v3-pas-lock > svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* ------------------------------------------------------------------ Entrance */
+
+.v3-pas-in {
+  transition:
+    opacity 420ms var(--v3-ease-out) calc(var(--t, 0) * 1ms),
+    transform 520ms var(--v3-ease-out) calc(var(--t, 0) * 1ms);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pas-in {
+  opacity: 0;
+  transform: translateY(0.6em);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pas-fill {
+  transform: scaleX(0);
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pas-line {
+  stroke-dashoffset: 1;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pas-dot {
+  opacity: 0;
+}
+
+.v3-plat__scene[data-seen="false"] .v3-pas-node {
+  opacity: 0;
+  transform: translateZ(0.4em) scale(0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-plat__scene[data-seen="true"] .v3-pas-typing {
+    animation: v3-pas-typing 420ms linear 300ms both;
+  }
+
+  .v3-plat__scene[data-seen="true"] .v3-pas-typing > i {
+    animation: v3-pas-dot 420ms ease-in-out 300ms both;
+  }
+
+  .v3-plat__scene[data-seen="true"] .v3-pas-typing > i:nth-child(2) {
+    animation-delay: 380ms;
+  }
+
+  .v3-plat__scene[data-seen="true"] .v3-pas-typing > i:nth-child(3) {
+    animation-delay: 460ms;
+  }
+}
+
+@keyframes v3-pas-typing {
+  0% { opacity: 0; }
+  20%,
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes v3-pas-dot {
+  0%,
+  100% { transform: translateY(0); }
+  50% { transform: translateY(-0.25em); }
+}
+
+/* ------------------------------------------------------------------ Wide screens: chat left, change right */
+
+@media (min-width: 860px) {
+  .v3-plat-sheet--pas-chat { --x: 0; --w: 30; --z: 0; }
+
+  .v3-plat-scene .v3-plat-sheet--pas-change {
+    position: absolute;
+    top: 14em;
+    left: 36em;
+    margin: 0;
+    --w: 20;
+    --z: 6;
+  }
+
+  .v3-pas-cap--ok {
+    position: absolute;
+    top: 11em;
+    left: 36.2em;
+    margin: 0;
+  }
+
+  .v3-pas-link {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    transform: translateZ(1em);
+  }
+
+  .v3-plat-scene .v3-pas-link > svg {
+    width: 56em;
+    height: 50em;
+  }
+
+  .v3-pas-link__wide {
+    display: block;
+  }
+
+  .v3-pas-link__narrow {
+    display: none;
+  }
+
+  .v3-pas-node {
+    --nx: 33.2;
+    --ny: 31;
+    top: calc(var(--ny) * 1em - 1.9em);
+    left: calc(var(--nx) * 1em - 1.9em);
+    flex-direction: column;
+    gap: 0;
+    width: 3.8em;
+    height: 3.8em;
+    line-height: 1;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pas-in {
+    opacity: 0;
+    transform: translateY(0.6em);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pas-fill {
+    transform: scaleX(0);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pas-line {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pas-dot {
+    opacity: 0;
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pas-node {
+    opacity: 0;
+    transform: translateZ(0.4em) scale(0.6);
+    transition: none;
+  }
+
+  .v3-plat__panel[data-state="inactive"] .v3-pas-typing,
+  .v3-plat__panel[data-state="inactive"] .v3-pas-typing > i {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-pas-in,
+  .v3-pas-fill,
+  .v3-pas-line,
+  .v3-pas-dot,
+  .v3-pas-node {
+    transition: none;
+  }
+
+  .v3-pas-typing,
+  .v3-pas-typing > i {
+    animation: none;
+  }
+}

@@ -1,0 +1,374 @@
+/*
+ * Ruka V3 landing · scene «Reunir mis facturas de compra» (PurchasesScene.tsx).
+ * «La bandeja se llena sola»: one tray where the invoices of the SII and the biller drop in by themselves, the
+ * newest on top, the older ones pushed down into a stack; beside it the count of the month climbs, and nobody typed.
+ * Geometry is in units of the scene canvas (1em). Phones: the count above, the tray below. Wide: tray left, count right.
+ * Entrance: keyframes (each arrival pushes the earlier ones down one slot), started when the scene is seen on
+ * phones (data-seen) and each time the task comes on stage on wide screens (data-state). Reduced motion: final state.
+ */
+
+/* The count of the month, animated as a whole number so it can tick. */
+@property --v3-pur-n {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.v3-tasks-scene--purchases {
+  --v3-tasks-t-in: 720ms;
+  --v3-tasks-stagger: 90ms;
+  /* The arrivals: five slips, one every fifth of the run. */
+  --v3-pur-run: 1350ms;
+  --v3-pur-wait: 240ms;
+}
+
+/* ------------------------------------------------------------------ Geometry (phones: one column) */
+
+/* The first panel; tasks.css sets a height for the old scene, so this one wins by one more class. */
+.v3-tasks__list > .v3-tasks__item:nth-child(3) > .v3-tasks__scene {
+  --v3-tasks-ch: 36;
+}
+
+.v3-tasks-sheet--pur-tray { --x: 0; --y: 11.2; --w: 31; --z: 1; }
+
+/* ------------------------------------------------------------------ The tray */
+
+.v3-pur-tray {
+  padding: 1.05em 1.1em 1.2em;
+}
+
+.v3-pur-tray__head {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  height: 2em;
+}
+
+.v3-pur-tray__head > .v3-pur-mark {
+  width: 1.95em;
+  height: 1.95em;
+  font-size: 0.92em;
+}
+
+.v3-pur-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: auto;
+  color: var(--app-ok-fg);
+  font-size: 0.92em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Listening: a green light that breathes while the tray waits for the next one. */
+.v3-pur-live::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--app-ok);
+  box-shadow: 0 0 0 0.22em rgb(0 134 122 / 0.16);
+}
+
+/* The well the slips fall into. */
+.v3-pur-stack {
+  /* One slip and the step between two full ones; the last two slots fold under the third. */
+  --h: 4.5em;
+  --s: 5.15em;
+  --t0: translate3d(0, 0, 0) scale(1);
+  --t1: translate3d(0, var(--s), 0) scale(1);
+  --t2: translate3d(0, calc(var(--s) * 2), 0) scale(1);
+  --t3: translate3d(0, calc(var(--s) * 2 + 0.95em), 0) scale(0.93);
+  --t4: translate3d(0, calc(var(--s) * 2 + 1.75em), 0) scale(0.86);
+  --tin: translate3d(0, -2.4em, 0) scale(1.04);
+  position: relative;
+  height: calc(var(--s) * 2 + 1.75em + var(--h) + 1em);
+  margin: 0.85em 0 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 0.75em;
+  background: linear-gradient(180deg, #e9edf8, #eef1f9 60%, #e6eaf6);
+  box-shadow:
+    inset 0 0.15em 0.5em rgb(30 42 90 / 0.12),
+    inset 0 0 0 1px rgb(30 42 90 / 0.05);
+  list-style: none;
+}
+
+.v3-pur-slip {
+  position: absolute;
+  top: 0.65em;
+  right: 0.65em;
+  left: 0.65em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75em;
+  height: var(--h);
+  padding: 0 1em 0 0.85em;
+  border-radius: 0.65em;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.06),
+    0 0.35em 0.9em -0.3em rgb(28 40 92 / 0.28);
+  transform-origin: center bottom;
+}
+
+.v3-pur-slip--0 { z-index: 5; transform: var(--t0); }
+.v3-pur-slip--1 { z-index: 4; transform: var(--t1); }
+.v3-pur-slip--2 { z-index: 3; transform: var(--t2); }
+.v3-pur-slip--3 { z-index: 2; transform: var(--t3); background: #f7f8fc; }
+.v3-pur-slip--4 { z-index: 1; transform: var(--t4); background: #f1f3fa; }
+
+/* The newest one, just landed. */
+.v3-pur-slip--0::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -0.42em;
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: -0.25em;
+  border-radius: 50%;
+  background: var(--app-primary);
+  box-shadow: 0 0 0 0.2em #e9edf8;
+}
+
+.v3-pur-slip__who {
+  overflow: hidden;
+  font-size: 1.05em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3-pur-slip__sum {
+  color: var(--app-strong);
+  font-size: 1.12em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Where it came from: the SII or the biller, a mark and nothing else. */
+.v3-pur-mark {
+  display: grid;
+  place-items: center;
+  width: 2.35em;
+  height: 2.35em;
+  border-radius: 0.55em;
+}
+
+.v3-pur-mark--sii {
+  border: 1.5px solid var(--app-sii-red);
+  background: #fff;
+  color: var(--app-sii-red);
+  font-size: 0.78em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.v3-pur-slip > .v3-pur-mark--sii {
+  width: 3em;
+  height: 3em;
+}
+
+.v3-pur-mark--biller {
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary);
+}
+
+.v3-tasks-scene .v3-pur-mark--biller > svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* ------------------------------------------------------------------ The count */
+
+.v3-pur-count {
+  position: absolute;
+  top: 0;
+  left: 0.4em;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: end;
+  column-gap: 1em;
+  font-family: var(--v3-font);
+  transform: translateZ(2.5em);
+}
+
+.v3-pur-count__n {
+  grid-row: 1 / 3;
+  color: #fff;
+  font-size: 7.6em;
+  font-weight: 650;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-shadow: 0 0 0.35em rgb(110 138 255 / 0.45);
+}
+
+.v3-pur-count__n::before {
+  counter-reset: v3-pur var(--v3-pur-n);
+  content: counter(v3-pur);
+}
+
+.v3-pur-count__what {
+  align-self: end;
+  color: var(--v3-fg-soft);
+  font-size: 1.25em;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.v3-pur-count__typed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.2em !important;
+  color: var(--v3-ok);
+  font-size: 1.6em;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.v3-tasks-scene .v3-pur-count__typed > svg {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+/* ------------------------------------------------------------------ Wide screens: tray left, count right */
+
+@media (min-width: 1024px) {
+  .v3-tasks-sheet--pur-tray { --x: 0; --y: 11; --w: 30; --z: 0; }
+
+  .v3-pur-tray {
+    font-size: 1.2em;
+  }
+
+  .v3-pur-count {
+    top: 14.5em;
+    left: 33em;
+    grid-template-columns: auto;
+    grid-template-rows: auto;
+    column-gap: 0;
+    transform: translateZ(4em);
+  }
+
+  .v3-pur-count__n {
+    grid-row: auto;
+    font-size: 11.5em;
+    line-height: 0.82;
+  }
+
+  .v3-pur-count__what {
+    margin-top: 0.7em !important;
+    font-size: 1.45em;
+  }
+
+  .v3-pur-count__typed {
+    margin-top: 0.3em !important;
+    font-size: 2.2em;
+  }
+}
+
+/* ------------------------------------------------------------------ Entrance: the tray fills itself */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-pur-slip {
+    animation: var(--v3-pur-run) var(--v3-ease-out) var(--v3-pur-wait) both;
+  }
+
+  .v3-pur-slip--0 { animation-name: v3-pur-in-0; }
+  .v3-pur-slip--1 { animation-name: v3-pur-in-1; }
+  .v3-pur-slip--2 { animation-name: v3-pur-in-2; }
+  .v3-pur-slip--3 { animation-name: v3-pur-in-3; }
+  .v3-pur-slip--4 { animation-name: v3-pur-in-4; }
+
+  .v3-pur-count__n {
+    animation: v3-pur-tick var(--v3-pur-run) cubic-bezier(0.3, 0.5, 0.35, 1) var(--v3-pur-wait) both;
+  }
+
+  .v3-pur-count__typed {
+    animation: v3-pur-zero 520ms var(--v3-ease-out) calc(var(--v3-pur-wait) + var(--v3-pur-run) - 120ms) both;
+  }
+
+  .v3-pur-live::before {
+    animation: v3-pur-breathe 2.6s ease-in-out calc(var(--v3-pur-wait) + var(--v3-pur-run)) infinite;
+  }
+
+  .v3-tasks__scene[data-seen="false"] .v3-pur-slip,
+  .v3-tasks__scene[data-seen="false"] .v3-pur-count__n,
+  .v3-tasks__scene[data-seen="false"] .v3-pur-count__typed {
+    animation: none;
+  }
+}
+
+/* Off stage, the run is reset, so it plays again each time the task comes on. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .v3-tasks__item[data-state="inactive"] .v3-pur-slip,
+  .v3-tasks__item[data-state="inactive"] .v3-pur-count__n,
+  .v3-tasks__item[data-state="inactive"] .v3-pur-count__typed {
+    animation: none;
+  }
+}
+
+/* Slip i lands in slot 0 at step 4 − i; every later arrival pushes it one slot down. */
+@keyframes v3-pur-in-4 {
+  0% { opacity: 0; transform: var(--tin); }
+  14%, 20% { opacity: 1; transform: var(--t0); }
+  34%, 40% { transform: var(--t1); }
+  54%, 60% { transform: var(--t2); }
+  74%, 80% { transform: var(--t3); }
+  94%, 100% { transform: var(--t4); }
+}
+
+@keyframes v3-pur-in-3 {
+  0%, 20% { opacity: 0; transform: var(--tin); }
+  34%, 40% { opacity: 1; transform: var(--t0); }
+  54%, 60% { transform: var(--t1); }
+  74%, 80% { transform: var(--t2); }
+  94%, 100% { transform: var(--t3); }
+}
+
+@keyframes v3-pur-in-2 {
+  0%, 40% { opacity: 0; transform: var(--tin); }
+  54%, 60% { opacity: 1; transform: var(--t0); }
+  74%, 80% { transform: var(--t1); }
+  94%, 100% { transform: var(--t2); }
+}
+
+@keyframes v3-pur-in-1 {
+  0%, 60% { opacity: 0; transform: var(--tin); }
+  74%, 80% { opacity: 1; transform: var(--t0); }
+  94%, 100% { transform: var(--t1); }
+}
+
+@keyframes v3-pur-in-0 {
+  0%, 80% { opacity: 0; transform: var(--tin); }
+  94%, 100% { opacity: 1; transform: var(--t0); }
+}
+
+@keyframes v3-pur-tick {
+  from {
+    --v3-pur-n: 0;
+  }
+}
+
+@keyframes v3-pur-zero {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+@keyframes v3-pur-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0.22em rgb(0 134 122 / 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 0.5em rgb(0 134 122 / 0);
+  }
+}

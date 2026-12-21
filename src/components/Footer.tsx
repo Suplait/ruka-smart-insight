@@ -1,46 +1,11 @@
 import { Instagram, Linkedin, MapPin, Twitter } from "lucide-react";
 import { Link } from "react-router-dom";
+import { companyLinks, exploreLinks, oneLinks, productLinks as sharedProductLinks, socialLinks } from "@/content/siteNavigation";
 
-const productLinks = [
-  { label: "Registro de compras", to: "/productos/registro-de-compras" },
-  { label: "Conciliación automática", to: "/productos/conciliacion-automatica" },
-  { label: "Cuentas por pagar", to: "/productos/cuentas-por-pagar" },
-  { label: "Costos y margen", to: "/productos/panel-control" },
-  { label: "Stock e inventario", to: "/productos/stock" },
-] as const;
+/** This footer lists the platform without «Facturación electrónica», as it always has. */
+const productLinks = sharedProductLinks.filter((link) => link.href !== "/productos/facturacion-electronica");
 
-const oneLinks = [
-  { label: "Ruka One", to: "/one" },
-  { label: "Conversemos", to: "/one/contacto" },
-] as const;
-
-const companyLinks = [
-  { label: "Para consultoras", to: "/partners" },
-  { label: "Para contadores", to: "/contadores" },
-  { label: "Seguridad", to: "/seguridad" },
-  { label: "Quiénes somos", to: "/about" },
-  { label: "Blog", to: "/blog" },
-  { label: "Casos de éxito", to: "/casos-de-exito" },
-  { label: "Privacidad", to: "/privacy" },
-  { label: "Términos", to: "/terms" },
-] as const;
-
-const exploreLinks = [
-  { label: "Recursos y herramientas", to: "/recursos" },
-  { label: "Centro de ayuda", to: "/ayuda" },
-  { label: "Desarrolladores", to: "/desarrolladores" },
-  { label: "Integraciones", to: "/integraciones" },
-  { label: "Precios", to: "/#precios" },
-  { label: "Restaurantes", to: "/restaurantes" },
-  { label: "Hoteles", to: "/hoteles" },
-  { label: "Retail", to: "/retail" },
-] as const;
-
-const socialLinks = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/rukaai/", Icon: Linkedin },
-  { label: "Instagram", href: "https://www.instagram.com/ruka__ai/", Icon: Instagram },
-  { label: "X", href: "https://x.com/ruka__ai", Icon: Twitter },
-] as const;
+const socialIcons = { linkedin: Linkedin, instagram: Instagram, x: Twitter } as const;
 
 export default function Footer() {
   return (
@@ -55,7 +20,9 @@ export default function Footer() {
               Agentes IA que hacen el trabajo operativo entre los sistemas que tu empresa ya usa.
             </p>
             <div className="mt-6 flex items-center gap-2">
-              {socialLinks.map(({ label, href, Icon }) => (
+              {socialLinks.map(({ network, label, href }) => {
+                const Icon = socialIcons[network];
+                return (
                 <a
                   key={label}
                   href={href}
@@ -66,7 +33,8 @@ export default function Footer() {
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </a>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -97,7 +65,7 @@ function FooterGroup({
   links,
 }: {
   title: string;
-  links: readonly { label: string; to: string }[];
+  links: readonly { label: string; href: string }[];
 }) {
   return (
     <nav aria-label={title}>
@@ -106,7 +74,7 @@ function FooterGroup({
         {links.map((link) => (
           <li key={link.label}>
             <Link
-              to={link.to}
+              to={link.href}
               className="inline-flex transition-colors duration-200 hover:text-[#171827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
             >
               {link.label}

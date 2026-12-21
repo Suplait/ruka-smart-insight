@@ -1,0 +1,681 @@
+/*
+ * Ruka V3 landing · section «plataforma».
+ * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
+ *
+ * Two layouts from one HTML:
+ *  - below 860px: the five modules stacked, every one open, each with its scene;
+ *  - from 860px: five tabs over one lit stage; the active module's scene on the left, its copy on the right.
+ * Inactive panels are hidden with `data-state` + CSS (never `hidden`), so the five are in the server HTML.
+ * The scene is a canvas measured in its own unit (1em), sized from its column with a container query.
+ */
+
+.v3-plat {
+  --v3-plat-t-in: 900ms;
+  --v3-plat-t-out: 260ms;
+  --v3-plat-t-fade: 520ms;
+  --v3-plat-stagger: 110ms;
+  --v3-plat-float: 12s;
+  overflow-x: clip; /* tilted sheets never widen the page */
+}
+
+.v3-plat .v3-section__head {
+  margin-bottom: var(--v3-s-7);
+}
+
+.v3-plat__room {
+  position: relative;
+}
+
+.v3-plat__light,
+.v3-plat__bar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ Panels: text (phones first) */
+
+.v3-plat__panels {
+  display: grid;
+  gap: var(--v3-s-9);
+}
+
+.v3-plat__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.v3-plat__kicker,
+.v3-plat__title,
+.v3-plat__body,
+.v3-plat__facts,
+.v3-plat__facts dd,
+.v3-plat__note,
+.v3-plat__more {
+  margin: 0;
+}
+
+.v3-plat__kicker {
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+}
+
+.v3-plat__title {
+  margin-top: var(--v3-s-3);
+  color: var(--v3-fg);
+  font-size: clamp(26px, 7vw, 34px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+
+.v3-plat__body {
+  max-width: 40ch;
+  margin-top: var(--v3-s-3);
+  color: var(--v3-fg-soft);
+  font-size: var(--v3-fs-lead);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.v3-plat__scene {
+  order: 1;
+}
+
+.v3-plat__facts,
+.v3-plat__note,
+.v3-plat__more {
+  order: 2;
+}
+
+.v3-plat__facts {
+  display: grid;
+}
+
+.v3-plat__facts > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--v3-s-3);
+  padding-block: 11px;
+  border-top: 1px solid var(--v3-line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.v3-plat__facts > div:last-child {
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.v3-plat__facts dt {
+  color: var(--v3-brand-soft);
+  font-size: var(--v3-fs-micro);
+  font-weight: 600;
+}
+
+.v3-plat__facts dd {
+  color: var(--v3-fg-soft);
+}
+
+.v3-plat__note {
+  max-width: 48ch;
+  margin-top: var(--v3-s-4);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.v3-plat__more {
+  display: flex;
+  align-items: center;
+  gap: var(--v3-s-1);
+  min-height: 44px;
+  margin-top: var(--v3-s-2);
+  font-size: var(--v3-fs-small);
+}
+
+.v3-plat__more > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--v3-brand-soft);
+}
+
+/* ------------------------------------------------------------------ Scene: canvas and camera */
+
+.v3-plat__scene {
+  position: relative;
+  margin-top: var(--v3-s-6);
+  margin-bottom: var(--v3-s-5);
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The light of each block on phones: a pool behind its sheets. */
+.v3-plat__scene::before {
+  content: "";
+  position: absolute;
+  inset: -6% -30% 4%;
+  background: radial-gradient(closest-side, rgb(110 138 255 / 0.24), rgb(78 104 235 / 0.07) 55%, transparent);
+}
+
+.v3-plat-scene {
+  --cw: 31;
+  position: relative;
+  width: calc(var(--cw) * 1em);
+  margin-inline: auto;
+  padding: 1.2em 0 8.5em;
+  perspective: 110em;
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 11px;
+  font-size: min(calc(100cqi / var(--cw)), 14px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.v3-plat-scene *,
+.v3-plat-scene *::before,
+.v3-plat-scene *::after {
+  box-sizing: border-box;
+  max-width: none; /* index.css caps every element at 100% on phones, which would crush the 3D layers */
+}
+
+.v3-plat-scene__cam,
+.v3-plat-scene__float {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.v3-plat-scene__cam {
+  --rx: 5deg;
+  --ry: 8deg;
+  --rz: -0.5deg;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+}
+
+.v3-plat-scene__note {
+  position: absolute;
+  right: 0;
+  bottom: 0.4em;
+  margin: 0;
+  color: var(--v3-fg-muted);
+  font-family: var(--v3-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ------------------------------------------------------------------ Scene: the sheet of paper */
+
+.v3-plat-sheet {
+  position: relative;
+  width: calc(var(--w, 31) * 1em);
+  margin-top: calc(var(--y, 0) * 1em);
+  margin-left: calc(var(--x, 0) * 1em);
+  transform: translate3d(0, 0, calc(var(--z, 0) * 1em));
+  transform-style: preserve-3d;
+  transition:
+    transform var(--v3-plat-t-in) var(--v3-ease-out) calc(var(--d, 0) * var(--v3-plat-stagger) + 80ms),
+    opacity var(--v3-plat-t-fade) var(--v3-ease-out) calc(var(--d, 0) * var(--v3-plat-stagger) + 80ms);
+}
+
+/* Thickness: the right and lower edges of the sheet, folded back. */
+.v3-plat-sheet::before,
+.v3-plat-sheet::after {
+  content: "";
+  position: absolute;
+}
+
+.v3-plat-sheet::before {
+  top: 0.6em;
+  bottom: 0.6em;
+  left: 100%;
+  width: 0.5em;
+  background: linear-gradient(180deg, #f5f7ff, #c3cdee 60%, #9aa7d6);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.v3-plat-sheet::after {
+  top: 100%;
+  right: 0.6em;
+  left: 0.6em;
+  height: 0.5em;
+  background: linear-gradient(90deg, #7a87b8, #a9b5de);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+}
+
+.v3-plat-sheet__paper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.85em;
+  background: linear-gradient(172deg, #ffffff 0%, #fcfdff 42%, #f0f3fc 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 1.6em 4em rgb(3 5 12 / 0.55),
+    0 0 7em rgb(110 138 255 / 0.24);
+}
+
+/* Reflection: the sheet continues, faint, under the line where it would touch the floor. */
+.v3-plat-sheet__mirror {
+  position: absolute;
+  top: calc(100% + 1.2em);
+  right: 0;
+  left: 0;
+  height: 7em;
+  border-radius: 0.85em;
+  background: linear-gradient(to bottom, rgb(214 224 255 / 0.18), rgb(150 172 255 / 0.05) 45%, transparent 88%);
+  filter: blur(0.25em);
+}
+
+/* A sheet that has not arrived yet waits behind the scene. */
+.v3-plat__scene[data-seen="false"] .v3-plat-sheet {
+  opacity: 0;
+  transform: translate3d(0, 3em, calc(var(--z, 0) * 1em - 14em));
+}
+
+/* Figures and rows settle a moment after their sheet. */
+
+/* ------------------------------------------------------------------ Scene: atoms of the app */
+
+/* Zero specificity: every atom below sets its own spacing over this reset. */
+:where(.v3-plat-scene) :is(p, dl, dd, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.v3-plat-scene) :is(ol, ul) {
+  list-style: none;
+}
+
+.v3-plat-scene b,
+.v3-plat-scene strong {
+  color: var(--app-strong);
+  font-weight: 600;
+}
+
+.v3-plat-scene small {
+  color: var(--app-faint);
+  font-size: 0.88em;
+}
+
+.v3-plat-scene svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.v3-plat-head {
+  padding: 1.4em 1.5em 1.1em;
+}
+
+.v3-plat-title {
+  color: var(--app-strong);
+  font-size: 1.38em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.v3-plat-sub {
+  margin-top: 0.3em;
+  color: var(--app-faint);
+  font-size: 0.92em;
+  line-height: 1.4;
+}
+
+.v3-plat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.18em 0.68em;
+  border-radius: 99em;
+  background: var(--app-alt);
+  color: var(--app-secondary);
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.v3-plat-chip--ok {
+  background: var(--app-ok-bg);
+  color: var(--app-ok-fg);
+}
+
+.v3-plat-chip--warn {
+  background: var(--app-warn-bg);
+  color: var(--app-warn-fg);
+}
+
+.v3-plat-chip--danger {
+  background: var(--app-danger-bg);
+  color: var(--app-danger-fg);
+}
+
+.v3-plat-chip--primary {
+  background: var(--app-primary-subtle-bg);
+  color: var(--app-primary-subtle-fg);
+}
+
+/* Tables: rows of a grid, one template per table. */
+
+/* Ventas SII */
+
+/* Ventas POS */
+
+/* Finanzas: budgets by account */
+
+/* BI: Compra vs Venta */
+
+/* The scheduled panel, lifted off the sheets */
+.v3-plat-sheet--tag {
+  width: max-content;
+}
+
+.v3-plat-sheet--tag::before,
+.v3-plat-sheet--tag::after {
+  content: none;
+}
+
+/* Asistente */
+
+/* «Drivers de Gasto», the page under the assistant */
+
+/* Inventario teórico */
+
+/* ------------------------------------------------------------------ Scene: where each sheet floats (phones) */
+
+.v3-plat-sheet--sii { --w: 30; }
+.v3-plat-sheet--pos { --x: 1.5; --y: -2.5; --w: 29.5; --z: 5; }
+
+.v3-plat-sheet--aging { --w: 30; }
+.v3-plat-sheet--budget { --x: 6; --y: 0.5; --w: 25; --z: 5; }
+
+.v3-plat-sheet--home { --w: 30; }
+.v3-plat-sheet--risers { --x: 3; --y: -2.5; --w: 28; --z: 5; }
+.v3-plat-sheet--tag { position: absolute; top: 0; right: 0.5em; --z: 9; }
+
+.v3-plat-sheet--chat { --x: 0.5; --w: 30; }
+
+.v3-plat-sheet--stock { --w: 30; }
+
+/* The tag leaves the flow; give its scene the room it would have taken. */
+.v3-plat-scene--bi {
+  padding-top: 3.2em;
+}
+
+.v3-plat-scene--bi .v3-plat-sheet--tag {
+  top: 0.4em;
+}
+
+/* ------------------------------------------------------------------ Wide screens: tabs and one stage */
+
+@media (min-width: 860px) {
+  .v3-plat .v3-section__head {
+    margin-bottom: var(--v3-s-6);
+  }
+
+  /* One light for the room: a beam from above that pools on the floor under the sheets. */
+  .v3-plat__light {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+    background:
+      radial-gradient(30% 16% at 33% 88%, rgb(130 154 255 / 0.36), rgb(78 104 235 / 0.09) 60%, transparent),
+      conic-gradient(from 168deg at 34% -26%, transparent 0deg, rgb(78 104 235 / 0.12) 5deg, rgb(160 180 255 / 0.28) 12deg, rgb(78 104 235 / 0.12) 19deg, transparent 24deg);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+    filter: blur(16px);
+  }
+
+  .v3-plat__bar {
+    position: relative;
+    display: block;
+    margin-bottom: var(--v3-s-5);
+    border-bottom: 1px solid var(--v3-line);
+  }
+
+  .v3-plat__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: clamp(24px, 3.6vw, 56px);
+  }
+
+  .v3-plat__tab {
+    position: relative;
+    appearance: none;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 0 var(--v3-s-4);
+    border: 0;
+    background: transparent;
+    color: var(--v3-fg-muted);
+    font: inherit;
+    font-size: clamp(17px, 1.6vw, 22px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+    cursor: pointer;
+    transition: color var(--v3-t-state) var(--v3-ease-out);
+  }
+
+  .v3-plat__tab::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--v3-brand-soft);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--v3-t-move) var(--v3-ease-out);
+  }
+
+  .v3-plat__tab[aria-selected="true"] {
+    color: var(--v3-fg);
+  }
+
+  .v3-plat__tab[aria-selected="true"]::after {
+    transform: scaleX(1);
+  }
+
+  .v3-plat__tab:active {
+    color: var(--v3-fg-soft);
+  }
+
+  .v3-plat__tab:focus-visible {
+    outline-offset: 4px;
+  }
+
+  /* The five panels share one cell: the stage keeps the height of the tallest and never jumps. */
+  .v3-plat__panels {
+    display: grid;
+    gap: 0;
+  }
+
+  .v3-plat__panel {
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    grid-template-rows: 1fr repeat(6, auto) 1fr;
+    column-gap: clamp(32px, 4.4vw, 72px);
+  }
+
+  .v3-plat__panel > :not(.v3-plat__scene) {
+    grid-column: 2;
+    max-width: 30rem;
+  }
+
+  .v3-plat__kicker { display: none; }
+  .v3-plat__title { grid-row: 3; }
+  .v3-plat__body { grid-row: 4; }
+  .v3-plat__facts { grid-row: 5; }
+  .v3-plat__note { grid-row: 6; }
+  .v3-plat__more { grid-row: 7; }
+
+  .v3-plat__title {
+    margin-top: var(--v3-s-2);
+    font-size: clamp(24px, 2.3vw, 32px);
+  }
+
+  .v3-plat__body {
+    margin-top: var(--v3-s-3);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .v3-plat__facts {
+    margin-top: var(--v3-s-5);
+  }
+
+  .v3-plat__facts > div {
+    grid-template-columns: 92px minmax(0, 1fr);
+    padding-block: 9px;
+    font-size: 14px;
+  }
+
+  .v3-plat__note {
+    margin-top: var(--v3-s-3);
+    font-size: var(--v3-fs-micro);
+  }
+
+  .v3-plat__more {
+    margin-top: var(--v3-s-2);
+  }
+
+  .v3-plat__scene {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+    margin: 0;
+    transition: visibility 0s;
+  }
+
+  .v3-plat__scene::before {
+    content: none;
+  }
+
+  .v3-plat-scene {
+    --cw: 56;
+    padding: 1.5em 0 6.5em;
+  }
+
+  .v3-plat-scene__cam {
+    --rx: 6deg;
+    --ry: 13deg;
+    --rz: -0.8deg;
+  }
+
+  .v3-plat-scene__note {
+    right: 0;
+    bottom: 1.2em;
+  }
+
+  .v3-plat-sheet__mirror {
+    height: 10em;
+  }
+
+  /* The active module's copy arrives in a short stagger; the others are gone. */
+  .v3-plat__panel[data-state="active"] > :not(.v3-plat__scene) {
+    animation: v3-plat-copy-in var(--v3-t-reveal) var(--v3-ease-out) both;
+  }
+
+  .v3-plat__panel[data-state="active"] > .v3-plat__title { animation-delay: 50ms; }
+  .v3-plat__panel[data-state="active"] > .v3-plat__body { animation-delay: 100ms; }
+  .v3-plat__panel[data-state="active"] > .v3-plat__facts { animation-delay: 150ms; }
+  .v3-plat__panel[data-state="active"] > .v3-plat__note,
+  .v3-plat__panel[data-state="active"] > .v3-plat__more { animation-delay: 200ms; }
+
+  .v3-plat__panel[data-state="inactive"] {
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s var(--v3-plat-t-out);
+  }
+
+  .v3-plat__panel[data-state="inactive"] > :not(.v3-plat__scene) {
+    opacity: 0;
+    transition: opacity 160ms linear;
+  }
+
+  /* The module that leaves goes backwards, fast; the next one comes forward in layers. */
+  .v3-plat__panel[data-state="inactive"] .v3-plat-sheet {
+    opacity: 0;
+    transform: translate3d(0, 3em, calc(var(--z, 0) * 1em - 14em));
+    transition:
+      transform var(--v3-plat-t-out) var(--v3-ease-io),
+      opacity var(--v3-plat-t-out) linear;
+  }
+
+  /* Tables and cards recover what the phone drops. */
+
+  .v3-plat-sheet--sii { --x: 0; --w: 38; }
+  .v3-plat-sheet--pos { --x: 18; --y: -13; --w: 38; --z: 6; }
+
+  .v3-plat-sheet--aging { --x: 0; --w: 50; }
+  .v3-plat-sheet--budget { --x: 29; --y: -6; --w: 27; --z: 6; }
+
+  .v3-plat-sheet--home { --x: 0; --w: 41; }
+  .v3-plat-sheet--risers { --x: 31; --y: -12.5; --w: 25; --z: 7; }
+  .v3-plat-scene--bi .v3-plat-sheet--tag { top: 1em; right: 1em; --z: 10; }
+  .v3-plat-sheet--chat { --x: 22; --w: 34; --z: 7; }
+
+  .v3-plat-sheet--stock { --x: 0; --w: 49; }
+
+  .v3-plat-scene--bi,
+  .v3-plat-scene--inventory {
+    padding-top: 4.5em;
+  }
+}
+
+/* ------------------------------------------------------------------ Idle motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-plat-scene__float {
+    animation: v3-plat-float var(--v3-plat-float) ease-in-out infinite;
+  }
+
+  .v3-plat__scene[data-inview="false"] .v3-plat-scene__float {
+    animation-play-state: paused;
+  }
+}
+
+@media (min-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .v3-plat__panel[data-state="inactive"] .v3-plat-scene__float {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes v3-plat-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -0.6em, 0);
+  }
+}
+
+@keyframes v3-plat-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-plat__panel > * {
+    animation: none !important;
+  }
+
+  .v3-plat-sheet,
+  .v3-plat__tab::after {
+    transition: none !important;
+  }
+}

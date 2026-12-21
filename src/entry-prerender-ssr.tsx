@@ -7,7 +7,7 @@ import CuentasPorPagar from "@/pages/CuentasPorPagar";
 import ConciliacionAutomatica from "@/pages/ConciliacionAutomatica";
 import Hoteles from "@/pages/Hoteles";
 import Integraciones from "@/pages/Integraciones";
-import LandingV2 from "@/pages/LandingV2";
+import V3 from "@/pages/V3";
 import PanelControl from "@/pages/PanelControl";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import ProductoEjemplo from "@/pages/ProductoEjemplo";
@@ -61,7 +61,7 @@ import internalRoutes from "@/content/internalRouteSeo.json";
 import { InternalRouteSeo } from "@/components/seo/InternalRouteSeo";
 
 const pages: Record<string, ComponentType> = {
-  "/": LandingV2,
+  "/": V3,
   "/about": AboutUs,
   "/register": Register,
   "/restaurantes": Restaurantes,
@@ -171,6 +171,9 @@ for (const [routePath, metadata] of Object.entries(internalRoutes)) {
     </>
   );
 }
+
+/** Prerendered routes whose lazy chunk and stylesheets are linked in the head: route → key of the Vite manifest. */
+export const routeEntries: Record<string, string> = { "/": "src/pages/V3.tsx" };
 
 export const prerenderPaths = Object.keys(pages);
 export const blogSitemapEntries = [

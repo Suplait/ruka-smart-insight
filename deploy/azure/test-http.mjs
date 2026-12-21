@@ -48,6 +48,11 @@ await get("/sitemap.xml", 200, { "content-type": "application/xml; charset=utf-8
 await get("/robots.txt", 200, { "content-type": "text/plain; charset=utf-8" });
 await get("/llms-full.txt", 200, { "x-robots-tag": "noindex, follow" });
 await get("/one/contacto/", 200, { "x-robots-tag": "noindex, follow" });
+// The new landing moved from /v3 to the root: the old address keeps the campaign query.
+await get("/v3", 301, { location: "/" });
+await get("/v3/", 301, { location: "/" });
+await get("/v3?utm_source=test", 301, { location: "/?utm_source=test" });
+assert.match(await get("/", 200, { "x-robots-tag": null }), /<h1[^>]*>Agentes de IA para (?:<span>)?operar tu negocio\./);
 await get("/works", 301, { location: "/one" });
 await get("/works/contacto", 301, { location: "/one/contacto" });
 await get("/precios?utm_source=test", 301, { location: "/?utm_source=test#precios" });

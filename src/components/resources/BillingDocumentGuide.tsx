@@ -20,7 +20,7 @@ export function BillingDocumentGuide() {
             ¿Qué necesitas documentar?
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-[#586176]">
-            Parte por el trabajo que haces. RukaFactura contempla distintos
+            Parte por el trabajo que haces. Ruka contempla distintos
             documentos, según la habilitación y configuración de tu empresa.
           </p>
         </header>

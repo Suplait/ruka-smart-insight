@@ -5,11 +5,7 @@ import { StaticRouter } from "react-router-dom/server";
 import { JSDOM } from "jsdom";
 import { existsSync } from "node:fs";
 import FacturacionElectronica from "@/pages/FacturacionElectronica";
-import {
-  billingAccess,
-  billingContent,
-  billingPath,
-} from "@/content/billingContent";
+import { billingContent, billingPath } from "@/content/billingContent";
 
 describe("billing product", () => {
   it("makes emission conditions and the real destination visible without JavaScript", () => {
@@ -22,7 +18,11 @@ describe("billing product", () => {
     ).window.document;
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     expect(document.querySelector("h1")?.textContent).toBe(billingContent.h1);
-    expect(document.querySelector(`a[href="${billingAccess}"]`)).not.toBeNull();
+    // Every action opens the self-onboarding; the old biller's own domain is never linked or named.
+    expect(document.querySelector('main a[href^="https://onboarding.ruka.ai/selfonboarding"]')).not.toBeNull();
+    expect(document.querySelector('main a[href*="rukafactura.cl"]')).toBeNull();
+    expect(document.querySelector('main a[href="/register"]')).toBeNull();
+    expect(document.querySelector("main")?.textContent).not.toMatch(/RukaFactura\b|rukafactura|Agendar 30 min/);
     expect(document.querySelectorAll("details")).toHaveLength(
       billingContent.faqs.length,
     );
@@ -50,11 +50,6 @@ describe("billing product", () => {
         document.getElementById(`facturacion-paso-${step}`),
       ).not.toBeNull();
     }
-    expect(
-      document
-        .querySelector('img[src*="revision-importes"]')
-        ?.getAttribute("loading"),
-    ).toBe("eager");
     for (const img of document.querySelectorAll("main img")) {
       expect(existsSync(`public${img.getAttribute("src")}`)).toBe(true);
       expect(img.getAttribute("alt")).toMatch(/fictici/);

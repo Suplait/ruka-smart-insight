@@ -1,0 +1,1883 @@
+/*
+ * Ruka V3 landing · section «hero»: «La factura bajo la luz».
+ * Everything lives under .v3h-root. Tokens and shared classes (v3-btn, v3-offer) come from base.css.
+ * Scene units: the sheet is drawn in em, 1em = 10 × --u, so the whole object scales with the viewport.
+ */
+
+.v3h-root {
+  --night: #070a13;
+  --brand: #4e68eb;
+  --brand-hi: #6f86ff;
+  --ink: #111827;
+  --ink-2: #4b5563;
+  --ink-3: #6b7280;
+  --hair: #e5e7eb;
+  --sii: #b3261e;
+  --mag: #be185d;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --pad-x: max(var(--v3-gutter, 24px), calc((100vw - 1264px) / 2));
+  --head: var(--v3-header-h, 64px);
+
+  /* Resting pose of the object (read by useHeroScene; the scroll adds to it). */
+  --ox: calc(100vw - var(--pad-x) - min(27.5vw, 430px));
+  --oy: calc(50svh + var(--head) * 0.45);
+  --rx: 7deg;
+  --ry: -18deg;
+  --rz: 1.5deg;
+  /* Sheet unit: 1u ≈ 1px on a 900px-tall viewport; the width caps it so the sheet never meets the copy. */
+  --u: clamp(0.66px, min(0.1svh, 0.068vw), 1.16px);
+  /* Pace of the entrance. */
+  --t0: 0.45s;
+  --td: 1.45s;
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--night);
+  color: #f4f6fc;
+  text-rendering: optimizeLegibility;
+}
+
+/* The global phone reset sets max-width: 100% on everything, which flattens the 3D scene (it hangs from a point). */
+.v3h-root *,
+.v3h-root *::before,
+.v3h-root *::after {
+  box-sizing: border-box;
+  max-width: none;
+}
+
+/* The scroll track only exists with JS and motion allowed. */
+.v3h-root.is-live {
+  height: calc(100svh + 320vh);
+}
+
+.v3h-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ───────────── Fondo: haz de luz, niebla y grano ───────────── */
+
+.v3h-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 90% at 70% 110%, #0b1124 0%, var(--night) 55%);
+}
+
+/* Respaldo en CSS del haz (se ve antes de WebGL, o si no hay GPU). */
+.v3h-beam {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34svh 30svh at var(--ox) calc(var(--oy) + 2svh), rgba(96, 122, 255, 0.3), transparent 70%),
+    conic-gradient(
+      from 169deg at calc(var(--ox) + 9svh) -22svh,
+      transparent 0deg,
+      rgba(78, 104, 235, 0.16) 5deg,
+      rgba(150, 172, 255, 0.32) 11deg,
+      rgba(78, 104, 235, 0.16) 17deg,
+      transparent 22deg
+    );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 96%);
+  filter: blur(18px);
+}
+
+.v3h-gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.6s var(--out);
+}
+
+.v3h-gl.is-on {
+  opacity: 1;
+}
+
+.v3h-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The scene dissolves into the night at its foot, so the next section starts on the same dark. */
+.v3h-pin::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  height: 16svh;
+  background: linear-gradient(to bottom, transparent, rgba(7, 10, 19, 0.72) 62%, var(--night));
+  pointer-events: none;
+}
+
+/* ───────────── Copy: one h1, one sentence, one action ───────────── */
+
+.v3h-copy {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad-x);
+  top: calc(50% + var(--head) * 0.45);
+  width: min(600px, 43vw);
+  transform: translateY(-50%);
+  transition:
+    opacity 0.5s var(--out),
+    transform 0.7s var(--out),
+    translate 0s linear 0s,
+    visibility 0s linear 0s;
+}
+
+/* Once the scene starts the copy leaves; it is also moved off screen so the action stops counting as
+   «in view» for the fixed bar of phones (IntersectionObserver ignores opacity and visibility). */
+.v3h-root:not([data-step="0"]) .v3h-copy {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% - 28px));
+  translate: 0 -200svh;
+  transition:
+    opacity 0.35s var(--out),
+    transform 0.5s var(--out),
+    translate 0s linear 0.4s,
+    visibility 0s linear 0.35s;
+}
+
+.v3h-h1 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--v3-font);
+  /* Sized to the copy column: «operar tu negocio.» must fit its line beside the invoice. */
+  font-size: clamp(42px, 4.5vw, 66px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+.v3h-h1 span {
+  color: #a9b8ff;
+}
+
+.v3h-sub {
+  max-width: min(27em, 100%);
+  margin: 30px 0 0;
+  color: #a9b1c6;
+  font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+.v3h-action {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 36px;
+}
+
+.v3h-action .v3-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 2px rgba(3, 6, 20, 0.6),
+    0 18px 44px -14px rgba(78, 104, 235, 0.85);
+}
+
+.v3h-offer {
+  margin: 0;
+  font-size: 15px;
+}
+
+.v3h-offer strong {
+  color: #c9cfe0;
+  font-weight: 500;
+}
+
+.v3h-industry {
+  margin-top: 16px;
+}
+
+.v3h-proof {
+  margin: 44px 0 0;
+  color: #7c869e;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.002em;
+}
+
+/* ───────────── Rótulos de los agentes (escena con scroll) ───────────── */
+
+.v3h-agents {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad-x);
+  top: calc(50% + var(--head) * 0.45);
+  width: min(520px, 38vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3h-agent {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% + 22px));
+  transition:
+    opacity 0.3s var(--out),
+    transform 0.5s var(--out),
+    visibility 0s linear 0.3s;
+}
+
+.v3h-agent-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #b9c3ff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+}
+
+.v3h-agent-name i {
+  order: 2;
+  margin-left: auto;
+  color: #6c7691;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.v3h-agent-line {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(38px, 4.4vw, 72px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+
+.v3h-root[data-step="1"] .v3h-agent[data-n="1"],
+.v3h-root[data-step="2"] .v3h-agent[data-n="2"],
+.v3h-root[data-step="3"] .v3h-agent[data-n="3"],
+.v3h-root[data-step="4"] .v3h-agent[data-n="4"],
+.v3h-root[data-step="5"] .v3h-agent[data-n="5"],
+.v3h-root[data-step="6"] .v3h-agent[data-n="6"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.6s var(--out) 0.12s,
+    transform 0.8s var(--out) 0.12s,
+    visibility 0s linear 0s;
+}
+
+.v3h-ticks {
+  position: absolute;
+  z-index: 4;
+  left: var(--pad-x);
+  bottom: 56px;
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.5s var(--out);
+}
+
+.v3h-root:not([data-step="0"]) .v3h-ticks {
+  opacity: 1;
+}
+
+.v3h-ticks span {
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background-color 0.5s var(--out);
+}
+
+.v3h-root[data-step="1"] .v3h-ticks span[data-n="1"],
+.v3h-root[data-step="2"] .v3h-ticks span[data-n="2"],
+.v3h-root[data-step="3"] .v3h-ticks span[data-n="3"],
+.v3h-root[data-step="4"] .v3h-ticks span[data-n="4"],
+.v3h-root[data-step="5"] .v3h-ticks span[data-n="5"],
+.v3h-root[data-step="6"] .v3h-ticks span[data-n="6"] {
+  background: #fff;
+}
+
+/* ───────────── Escena 3D ───────────── */
+
+.v3h-stage {
+  position: absolute;
+  z-index: 1;
+  left: var(--ox);
+  top: var(--oy);
+  width: 0;
+  height: 0;
+  perspective: 1500px;
+  transform: translate3d(var(--cx, 0px), var(--cy, 0px), 0);
+  pointer-events: none;
+}
+
+.v3h-cam,
+.v3h-tilt,
+.v3h-enter,
+.v3h-float,
+.v3h-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.v3h-cam {
+  transform: scale3d(var(--cs, 1), var(--cs, 1), var(--cs, 1)) rotateX(var(--crx, var(--rx))) rotateY(var(--cry, var(--ry)))
+    rotateZ(var(--crz, var(--rz)));
+}
+
+.v3h-tilt {
+  transform: rotateX(var(--px, 0deg)) rotateY(var(--py, 0deg));
+}
+
+.v3h-enter {
+  animation: v3h-enter 1.9s var(--out) both;
+}
+
+.v3h-float {
+  animation: v3h-float 9s ease-in-out 3.4s infinite;
+}
+
+.v3h-floor {
+  position: absolute;
+  left: calc(var(--u) * -380);
+  top: calc(var(--u) * -260);
+  width: calc(var(--u) * 760);
+  height: calc(var(--u) * 520);
+  background: radial-gradient(closest-side, rgba(170, 190, 255, 0.5), rgba(78, 104, 235, 0.16) 52%, transparent);
+  filter: blur(calc(var(--u) * 16));
+  transform: translateY(calc(var(--u) * 400)) rotateX(90deg);
+  animation: v3h-fade 1.8s var(--out) 0.3s both;
+}
+
+.v3h-sheet {
+  --w: 52em;
+  --h: 67.4em;
+  --pad: 3.6em;
+  --rows-top: 24.6em;
+  --row-h: 4.4em;
+  --row-step: 5.1em;
+  --row-x: 2.4em;
+  --lift: 6.4em;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  width: var(--w);
+  height: var(--h);
+  font-size: calc(var(--u) * 10);
+  color: var(--ink);
+}
+
+.v3h-sheet > * {
+  position: absolute;
+}
+
+/* Capa 1 · el papel, con grosor real */
+
+.v3h-paper {
+  inset: 0;
+  border-radius: 0.5em;
+  background: linear-gradient(172deg, #ffffff 0%, #fcfdff 38%, #eef1fb 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 9em rgba(110, 138, 255, 0.34),
+    0 0 26em rgba(78, 104, 235, 0.22);
+  overflow: hidden;
+  transition: filter 0.8s var(--out);
+  animation: v3h-materialize 0.45s ease-out 0.38s both;
+}
+
+.v3h-back {
+  inset: 0;
+  border-radius: 0.5em;
+  background: #0d1326;
+  transform: translateZ(-0.7em);
+  animation: v3h-outline 1.1s var(--out) both;
+}
+
+.v3h-edge {
+  animation: v3h-fade 0.7s var(--out) 0.45s both;
+}
+
+.v3h-edge--r {
+  top: 0.3em;
+  bottom: 0.3em;
+  left: 100%;
+  width: 0.7em;
+  background: linear-gradient(180deg, #f5f7ff, #c3cdee 60%, #9aa7d6);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+.v3h-edge--l {
+  top: 0.3em;
+  bottom: 0.3em;
+  right: 100%;
+  width: 0.7em;
+  background: linear-gradient(180deg, #c9d2f0, #8793c2);
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.v3h-edge--b {
+  left: 0.3em;
+  right: 0.3em;
+  top: 100%;
+  height: 0.7em;
+  background: linear-gradient(90deg, #7a87b8, #a9b5de);
+  transform-origin: center top;
+  transform: rotateX(-90deg);
+}
+
+.v3h-edge--t {
+  left: 0.3em;
+  right: 0.3em;
+  bottom: 100%;
+  height: 0.7em;
+  background: linear-gradient(90deg, #e9edff, #ffffff);
+  transform-origin: center bottom;
+  transform: rotateX(90deg);
+}
+
+.v3h-ink {
+  position: absolute;
+  inset: 0;
+  animation: v3h-read var(--td) linear var(--t0) both;
+}
+
+.v3h-ink > * {
+  position: absolute;
+}
+
+.v3h-parties {
+  left: var(--pad);
+  top: var(--pad);
+  display: flex;
+  flex-direction: column;
+  max-width: calc(var(--w) - var(--pad) * 2 - 20em);
+}
+
+.v3h-k {
+  color: var(--ink-3);
+  font-size: 1.12em;
+  line-height: 1.5;
+}
+
+.v3h-k--gap {
+  margin-top: 0.9em;
+}
+
+.v3h-issuer {
+  color: var(--brand);
+  font-size: 1.72em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+
+.v3h-receiver {
+  font-size: 1.5em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.v3h-rut {
+  color: var(--ink-2);
+  font-size: 1.18em;
+  line-height: 1.45;
+}
+
+.v3h-ink::after {
+  content: "";
+  position: absolute;
+  right: var(--pad);
+  top: var(--pad);
+  width: 18.6em;
+  height: 10.8em;
+  border: 1px solid rgba(179, 38, 30, 0.16);
+  background: rgba(179, 38, 30, 0.025);
+}
+
+.v3h-meta {
+  left: var(--pad);
+  top: 16.6em;
+  display: flex;
+  gap: 2.4em;
+  color: var(--ink-3);
+}
+
+.v3h-meta span {
+  font-size: 1.18em;
+}
+
+.v3h-meta b {
+  margin-left: 0.35em;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.v3h-thead {
+  left: var(--row-x);
+  right: var(--row-x);
+  top: 20.4em;
+  display: grid;
+  grid-template-columns: 1fr 5em 7.4em 8.6em;
+  padding: 0 1.4em 0 1.4em;
+  border-top: 1px solid var(--hair);
+  padding-top: 1em;
+  color: var(--ink-3);
+  font-size: 1em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.v3h-thead span:not(:first-child) {
+  text-align: right;
+}
+
+.v3h-slot {
+  left: var(--row-x);
+  right: var(--row-x);
+  top: calc(var(--rows-top) + var(--i) * var(--row-step));
+  height: var(--row-h);
+  border-radius: 0.7em;
+  background: #f3f5fb;
+  box-shadow: inset 0 0 0 1px #e8ebf4;
+}
+
+.v3h-totals {
+  right: var(--pad);
+  top: 46.2em;
+  width: 25.6em;
+  color: var(--ink-2);
+  line-height: 2.3em;
+}
+
+.v3h-totals span {
+  font-size: 1.22em;
+}
+
+.v3h-totals div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.v3h-totals div span:last-child {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.v3h-total {
+  left: var(--pad);
+  right: var(--pad);
+  top: 52.2em;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1.1em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--hair);
+}
+
+.v3h-total-k {
+  color: var(--ink-3);
+  font-size: 1.22em;
+}
+
+.v3h-total-v {
+  font-size: 2.5em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* «Revisión · Recepción · Pago»: the product's own panel at the foot of the invoice. */
+.v3h-status {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8.6em;
+  display: grid;
+  grid-template-columns: 11.4em 11.4em 1fr;
+  align-items: center;
+  padding: 0 var(--pad);
+  border-top: 1px solid #e3e7f1;
+  background: linear-gradient(180deg, #f4f6fc, #eceff9);
+}
+
+.v3h-status-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7em;
+}
+
+.v3h-status-k {
+  color: var(--ink-3);
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.v3h-status-chips {
+  display: grid;
+  justify-items: start;
+}
+
+.v3h-status-chips > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(0.5em);
+  transition:
+    opacity 0.35s var(--out),
+    transform 0.6s var(--out);
+}
+
+.v3h-root[data-step="0"] .v3h-status [data-on~="0"],
+.v3h-root[data-step="1"] .v3h-status [data-on~="1"],
+.v3h-root[data-step="2"] .v3h-status [data-on~="2"],
+.v3h-root[data-step="3"] .v3h-status [data-on~="3"],
+.v3h-root[data-step="4"] .v3h-status [data-on~="4"],
+.v3h-root[data-step="5"] .v3h-status [data-on~="5"],
+.v3h-root[data-step="6"] .v3h-status [data-on~="6"] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.18s;
+}
+
+/* «Negocio de ejemplo»: printed on the dark, just above the sheet. */
+.v3h-example {
+  right: 0.4em;
+  bottom: calc(100% + 1.3em);
+  color: #7c869e;
+  font-size: 1.15em;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transform: translateZ(1px);
+  animation: v3h-fade 1.2s var(--out) 1.2s both;
+}
+
+.v3h-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(140, 165, 255, 0.16) 48%, rgba(255, 255, 255, 0.5) 50%, rgba(140, 165, 255, 0.12) 52%, transparent 62%);
+  transform: translateX(-110%);
+  animation: v3h-sheen 11s var(--inout) 6s infinite;
+}
+
+/* Chips reales del producto */
+
+.v3h-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 5);
+  height: calc(var(--u) * 24);
+  padding: 0 calc(var(--u) * 10);
+  border-radius: 999px;
+  font-size: calc(var(--u) * 12);
+  font-weight: 600;
+  letter-spacing: -0.002em;
+  white-space: nowrap;
+}
+
+.v3h-chip svg {
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 13);
+}
+
+.v3h-chip i {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.v3h-chip--idle {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.v3h-chip--warn {
+  background: #fef3c7;
+  color: #854d0e;
+}
+
+.v3h-chip--danger {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.v3h-chip--ok {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+/* Recuadro fiscal del SII */
+
+.v3h-sii {
+  right: var(--pad);
+  top: var(--pad);
+  width: 18.6em;
+  height: 10.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  border: calc(var(--u) * 1.6) solid var(--sii);
+  background: #fff;
+  color: var(--sii);
+  transform: translateZ(var(--z, 1.6em));
+  transition:
+    transform 0.9s var(--out),
+    box-shadow 0.9s var(--out);
+  animation: v3h-sii 1s var(--out) calc(var(--t0) + var(--td) * 0.12) both;
+}
+
+.v3h-sii span {
+  font-size: 1.28em;
+  letter-spacing: 0.01em;
+}
+
+.v3h-sii strong {
+  font-size: 1.42em;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+.v3h-sii b {
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.v3h-root[data-step="1"] .v3h-sii {
+  --z: 9em;
+  box-shadow:
+    0 0 0 0.5em rgba(179, 38, 30, 0.06),
+    0 2em 5em rgba(179, 38, 30, 0.22);
+}
+
+/* Stage 1 · «Llega del SII»: the sheet is stamped as received, and more invoices come down the light
+   behind it on their own. */
+.v3h-arrival {
+  right: calc(var(--pad) - 2.4em);
+  top: calc(var(--pad) + 12.2em);
+  transform: translateZ(13em);
+  transform-style: preserve-3d;
+}
+
+.v3h-arrival .v3h-chip {
+  height: calc(var(--u) * 32);
+  padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 11);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(13, 148, 136, 0.35),
+    0 0 0 calc(var(--u) * 5) rgba(13, 148, 136, 0.08),
+    0 calc(var(--u) * 12) calc(var(--u) * 34) rgba(7, 10, 19, 0.3);
+  font-size: calc(var(--u) * 14);
+  opacity: 0;
+  transform: translateY(calc(var(--u) * 10)) scale(0.94);
+  transition:
+    opacity 0.4s var(--out),
+    transform 0.7s var(--out);
+}
+
+.v3h-root[data-step="1"] .v3h-arrival .v3h-chip {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.35s;
+}
+
+.v3h-queue {
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.v3h-ghost {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.5em;
+  background: linear-gradient(172deg, #dfe6ff 0%, #b9c5f2 100%);
+  box-shadow: 0 0 6em rgba(110, 138, 255, 0.25);
+  opacity: 0;
+  transform: translate3d(calc((var(--i) + 1) * 5em), calc((var(--i) + 1) * -34em), calc((var(--i) + 1) * -46em));
+  transition:
+    opacity 0.5s var(--out),
+    transform 1.2s var(--out);
+}
+
+/* A hint of print on each waiting sheet: issuer lines, the red box, the rows. */
+.v3h-ghost i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(#b3261e, #b3261e) calc(100% - 3.6em) 3.6em / 18.6em 0.3em no-repeat,
+    linear-gradient(#b3261e, #b3261e) calc(100% - 3.6em) 14.1em / 18.6em 0.3em no-repeat,
+    linear-gradient(#4e68eb, #4e68eb) 3.6em 5.4em / 17em 1.1em no-repeat,
+    linear-gradient(#8f9bc4, #8f9bc4) 3.6em 8em / 11em 0.8em no-repeat,
+    linear-gradient(#8f9bc4, #8f9bc4) 3.6em 11.6em / 14em 0.8em no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 0.7em, #a3aed6 0.7em 4.4em, transparent 4.4em 5.1em) 2.4em 24.6em / calc(100% - 4.8em) 20.4em no-repeat;
+  opacity: 0.55;
+}
+
+.v3h-root[data-step="1"] .v3h-ghost {
+  opacity: calc(0.5 - var(--i) * 0.15);
+  transform: translate3d(calc((var(--i) + 1) * 2.6em), calc((var(--i) + 1) * -8.5em), calc((var(--i) + 1) * -17em));
+  transition-delay: calc(var(--i) * 110ms + 80ms);
+}
+
+/* Stage 6: the invoices of the payroll, squared in a pile behind it. */
+.v3h-root[data-step="6"] .v3h-ghost {
+  opacity: calc(0.6 - var(--i) * 0.14);
+  transform: translate3d(calc((var(--i) + 1) * 1.6em), calc((var(--i) + 1) * -1.6em), calc((var(--i) + 1) * -5em));
+  transition-delay: calc(var(--i) * 90ms + 150ms);
+}
+
+/* Reflejo en el piso: la hoja continúa, tenue, bajo la línea de contacto */
+
+.v3h-mirror {
+  left: 0;
+  right: 0;
+  top: calc(100% + 1.6em);
+  height: 26em;
+  border-radius: 0.5em;
+  background: linear-gradient(to bottom, rgba(214, 224, 255, 0.2), rgba(150, 172, 255, 0.05) 45%, transparent 85%);
+  filter: blur(0.25em);
+  animation: v3h-fade 1.6s var(--out) 0.5s both;
+}
+
+/* Capa 2 · líneas de producto */
+
+.v3h-row {
+  --z: var(--lift);
+  left: var(--row-x);
+  right: var(--row-x);
+  top: calc(var(--rows-top) + var(--i) * var(--row-step));
+  height: var(--row-h);
+  display: flex;
+  align-items: center;
+  padding: 0 1.4em;
+  border-radius: 0.7em;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #e3e7f1,
+    0 1px 0 rgba(17, 24, 39, 0.04);
+  transform: translateZ(var(--z));
+  transition:
+    transform 0.9s var(--out) calc(var(--i) * 40ms),
+    opacity 0.6s var(--out),
+    box-shadow 0.6s var(--out);
+  animation: v3h-lift 1s cubic-bezier(0.2, 1.18, 0.3, 1) calc(var(--t0) + var(--td) * (0.36 + var(--i) * 0.071)) both;
+}
+
+.v3h-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v3h-row-sub {
+  display: none;
+}
+
+.v3h-row-name {
+  overflow: hidden;
+  font-size: 1.3em;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v3h-row-data,
+.v3h-row-supply {
+  transition:
+    opacity 0.45s var(--out),
+    transform 0.6s var(--out);
+}
+
+.v3h-row-data {
+  display: grid;
+  grid-template-columns: 5em 7.4em 8.6em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3h-row-qty,
+.v3h-row-price {
+  color: var(--ink-2);
+  font-size: 1.24em;
+}
+
+.v3h-row-price {
+  transition: color 0.5s var(--out);
+}
+
+.v3h-row-total {
+  font-size: 1.3em;
+  font-weight: 600;
+}
+
+.v3h-row-supply {
+  position: absolute;
+  right: 1.4em;
+  display: flex;
+  gap: 0.8em;
+  opacity: 0;
+  transform: translateX(1em);
+  font-size: 1.24em;
+}
+
+.v3h-row-supply em {
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+.v3h-row-supply u {
+  color: var(--brand);
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.v3h-rowshadow {
+  left: calc(var(--row-x) + 0.6em);
+  right: calc(var(--row-x) - 1em);
+  top: calc(var(--rows-top) + var(--i) * var(--row-step) + 1.3em);
+  height: var(--row-h);
+  border-radius: 0.7em;
+  background: rgba(40, 58, 130, 0.2);
+  filter: blur(0.8em);
+  transform: translateZ(1px);
+  transition: opacity 0.7s var(--out);
+  animation: v3h-fade 1s var(--out) calc(var(--t0) + var(--td) * (0.42 + var(--i) * 0.071)) both;
+}
+
+.v3h-row--price .v3h-row-price {
+  color: var(--mag);
+  font-weight: 600;
+  animation: v3h-flag 0.6s var(--out) 2.2s both;
+}
+
+/* Paso 1: la factura recién llega; las líneas aún son papel. */
+.v3h-root[data-step="1"] .v3h-row {
+  --z: 0.1em;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+.v3h-root[data-step="1"] .v3h-rowshadow {
+  opacity: 0;
+}
+
+.v3h-root:is([data-step="1"], [data-step="2"]) .v3h-row--price .v3h-row-price {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+/* Paso 2: cada línea queda vinculada a su insumo. */
+.v3h-root[data-step="2"] .v3h-row {
+  --z: 7.4em;
+}
+
+.v3h-root[data-step="2"] .v3h-row-data {
+  opacity: 0;
+  transform: translateX(-1em);
+}
+
+.v3h-root[data-step="2"] .v3h-row-supply {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 60ms + 120ms);
+}
+
+/* Pasos 3 y 4: una línea pasa al frente. */
+.v3h-root[data-step="3"] .v3h-row--price,
+.v3h-root[data-step="4"] .v3h-row--reception {
+  --z: 10.5em;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 24, 93, 0.35),
+    0 0.8em 2.4em rgba(190, 24, 93, 0.16);
+}
+
+/* The lines that are not being worked go back to the paper: flat, white, no shadow left behind. */
+.v3h-root[data-step="3"] .v3h-row:not(.v3h-row--price),
+.v3h-root[data-step="4"] .v3h-row:not(.v3h-row--reception),
+.v3h-root:is([data-step="5"], [data-step="6"]) .v3h-row {
+  --z: 0.1em;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+.v3h-root[data-step="5"] .v3h-row--price {
+  --z: 5em;
+  box-shadow:
+    inset 0 0 0 1px rgba(78, 104, 235, 0.4),
+    0 0.8em 2.4em rgba(78, 104, 235, 0.16);
+}
+
+.v3h-root:is([data-step="3"], [data-step="4"], [data-step="5"], [data-step="6"]) .v3h-rowshadow {
+  opacity: 0;
+}
+
+/* Lectura: plano de luz */
+
+.v3h-scan {
+  left: -3em;
+  right: -3em;
+  top: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(0, var(--h), 0);
+  animation: v3h-scan var(--td) linear var(--t0) both;
+}
+
+.v3h-scan > * {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.v3h-scan-line {
+  top: -0.15em;
+  height: 0.3em;
+  background: linear-gradient(90deg, transparent, #6f86ff 12%, #eef2ff 50%, #6f86ff 88%, transparent);
+  box-shadow: 0 0 2.4em 0.5em rgba(96, 122, 255, 0.6);
+  transform: translateZ(2px);
+  opacity: 0;
+  animation: v3h-scan-on var(--td) linear var(--t0) both;
+}
+
+.v3h-scan-plane {
+  top: 0;
+  height: 26em;
+  background: linear-gradient(to bottom, rgba(150, 172, 255, 0.55), rgba(96, 122, 255, 0.16) 45%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  transform-origin: center top;
+  transform: rotateX(90deg);
+  opacity: 0;
+  animation: v3h-scan-on var(--td) linear var(--t0) both;
+}
+
+/* Capas 3 y 4 · hallazgos */
+
+.v3h-tag {
+  --z: 15em;
+  top: calc(var(--rows-top) + var(--i) * var(--row-step) - 1.7em);
+  transform-style: preserve-3d;
+  transform: translateZ(var(--z));
+  transition: transform 0.9s var(--out);
+}
+
+/* Both findings hang outside the right edge of the sheet, tied to their line by a thread: they cover nothing. */
+.v3h-tag--price {
+  left: calc(var(--w) - 1.6em);
+  top: calc(var(--rows-top) + var(--i) * var(--row-step) + 0.5em);
+}
+
+.v3h-tag--reception {
+  --z: 12.5em;
+  top: calc(var(--rows-top) + var(--i) * var(--row-step) + 0.5em);
+  left: calc(var(--w) - 1.6em);
+}
+
+.v3h-tag-body {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  height: calc(var(--u) * 34);
+  padding: 0 calc(var(--u) * 15) 0 calc(var(--u) * 12);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 24, 93, 0.3),
+    0 0 0 calc(var(--u) * 5) rgba(190, 24, 93, 0.08),
+    0 calc(var(--u) * 12) calc(var(--u) * 34) rgba(7, 10, 19, 0.3);
+  color: var(--mag);
+  font-size: calc(var(--u) * 14.5);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  transition:
+    opacity 0.5s var(--out),
+    transform 0.7s var(--out);
+}
+
+.v3h-tag-body i {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-radius: 50%;
+  background: var(--mag);
+  box-shadow: 0 0 0 calc(var(--u) * 3) rgba(190, 24, 93, 0.16);
+}
+
+.v3h-tag--price .v3h-tag-body {
+  animation: v3h-pop 0.8s cubic-bezier(0.2, 1.3, 0.3, 1) 2.15s both;
+}
+
+.v3h-tag--reception .v3h-tag-body {
+  animation: v3h-pop 0.8s cubic-bezier(0.2, 1.3, 0.3, 1) 2.5s both;
+}
+
+.v3h-leader {
+  position: absolute;
+  left: calc(var(--u) * 15);
+  top: 50%;
+  width: calc(var(--z) - var(--to, var(--lift)));
+  height: 1px;
+  background: linear-gradient(90deg, rgba(190, 24, 93, 0.9), rgba(190, 24, 93, 0.25));
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  transition: opacity 0.5s var(--out);
+}
+
+.v3h-tag--price .v3h-leader {
+  animation: v3h-fade 0.6s var(--out) 2.3s both;
+}
+
+.v3h-tag--reception .v3h-leader {
+  animation: v3h-fade 0.6s var(--out) 2.65s both;
+}
+
+.v3h-tag-more {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--u) * 10);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 14) calc(var(--u) * 16);
+  border-radius: calc(var(--u) * 12);
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #e3e7f1,
+    0 calc(var(--u) * 14) calc(var(--u) * 40) rgba(7, 10, 19, 0.28);
+  color: var(--ink-3);
+  font-size: calc(var(--u) * 13);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(calc(var(--u) * -8));
+  transition:
+    opacity 0.4s var(--out),
+    transform 0.6s var(--out);
+}
+
+.v3h-tag-more > span {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u) * 28);
+  min-width: calc(var(--u) * 176);
+}
+
+.v3h-tag-more b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3h-root:is([data-step="1"], [data-step="2"], [data-step="6"]) .v3h-tag-body,
+.v3h-root:is([data-step="1"], [data-step="2"], [data-step="6"]) .v3h-leader,
+.v3h-root[data-step="3"] .v3h-tag--reception > * {
+  opacity: 0;
+}
+
+.v3h-root:is([data-step="1"], [data-step="2"], [data-step="6"]) .v3h-tag-body,
+.v3h-root[data-step="3"] .v3h-tag--reception .v3h-tag-body {
+  transform: translateY(calc(var(--u) * 10)) scale(0.94);
+}
+
+.v3h-root[data-step="3"] .v3h-tag--price,
+.v3h-root[data-step="4"] .v3h-tag--reception {
+  --z: 19em;
+  --to: 10.5em;
+}
+
+.v3h-root[data-step="3"] .v3h-tag--price .v3h-tag-more,
+.v3h-root[data-step="4"] .v3h-tag--reception .v3h-tag-more {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s;
+}
+
+.v3h-root[data-step="4"] .v3h-tag--price > *,
+.v3h-root[data-step="5"] .v3h-tag > * {
+  opacity: 0;
+}
+
+/* The reception detail opens clear of the sheet, under its own tag. */
+.v3h-tag--reception .v3h-tag-more {
+  left: 2.6em;
+}
+
+/* Capa 5 · costos */
+
+.v3h-cost {
+  left: -9em;
+  top: 31.6em;
+  width: 24em;
+  display: flex;
+  flex-direction: column;
+  padding: 1.8em 2em 1.7em;
+  border-radius: 1.4em;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #e3e7f1,
+    0 2.4em 6em rgba(7, 10, 19, 0.42);
+  opacity: 0;
+  transform: translateZ(14em) translateY(2em);
+  transition:
+    opacity 0.45s var(--out),
+    transform 0.9s var(--out);
+}
+
+.v3h-cost-k {
+  color: var(--ink-3);
+  font-size: 1.15em;
+}
+
+.v3h-cost-name {
+  margin-top: 0.2em;
+  font-size: 1.45em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.v3h-cost-unit {
+  margin-top: 1.2em;
+  color: var(--ink-3);
+  font-size: 1.15em;
+}
+
+.v3h-cost-v {
+  font-size: 3em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3h-cost-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1em;
+  color: var(--ink-3);
+  font-size: 1.18em;
+}
+
+.v3h-cost-foot b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.v3h-cost-foot .v3h-chip {
+  font-size: calc(var(--u) * 12);
+}
+
+.v3h-root[data-step="5"] .v3h-cost {
+  opacity: 1;
+  transform: translateZ(22em);
+}
+
+/* Capa 6 · nómina del banco */
+
+.v3h-payroll {
+  left: 3em;
+  top: 20em;
+  width: 46em;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2em 2.4em 2.2em;
+  border-radius: 1.4em;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #e3e7f1,
+    0 3em 8em rgba(7, 10, 19, 0.5),
+    0 0 12em rgba(96, 122, 255, 0.25);
+  opacity: 0;
+  transform: translateZ(14em) translateY(3em);
+  transition:
+    opacity 0.45s var(--out),
+    transform 1s var(--out);
+}
+
+.v3h-payroll-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding-bottom: 1.2em;
+  color: var(--ink-3);
+  font-size: 1.3em;
+}
+
+.v3h-payroll-head b {
+  color: var(--ink);
+  font-size: 1.25em;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.v3h-payroll-row {
+  display: grid;
+  grid-template-columns: 1fr 5em 8em;
+  align-items: center;
+  height: 3.3em;
+  padding: 0 0.9em;
+  margin: 0 -0.9em;
+  border-radius: 0.6em;
+  color: var(--ink-2);
+  font-size: 1.28em;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3h-payroll-row b {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.v3h-payroll-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 1.3em;
+  padding-top: 1.3em;
+  border-top: 1px solid var(--hair);
+  color: var(--ink-3);
+  font-size: 1.28em;
+}
+
+.v3h-payroll-total b {
+  color: var(--ink);
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.v3h-payroll-file {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  margin-top: 1.5em;
+  color: var(--ink-3);
+  font-size: 1.15em;
+}
+
+.v3h-payroll-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 2.9em;
+  padding: 0 1.2em;
+  border-radius: 0.7em;
+  background: #eef1fe;
+  box-shadow: inset 0 0 0 1px rgba(78, 104, 235, 0.35);
+  color: #3447b8;
+  font-weight: 600;
+}
+
+.v3h-root[data-step="6"] .v3h-payroll {
+  opacity: 1;
+  transform: translateZ(20em);
+}
+
+/* ───────────── Coreografía de entrada ───────────── */
+
+@keyframes v3h-enter {
+  from {
+    transform: translate3d(0, 5em, -46em) rotateX(26deg) rotateY(20deg);
+  }
+}
+
+@keyframes v3h-materialize {
+  from {
+    opacity: 0;
+  }
+}
+
+/* First frames: the sheet is only its outline, drawn in light; then the paper fills it. */
+@keyframes v3h-outline {
+  from,
+  45% {
+    background: rgba(13, 19, 38, 0);
+    box-shadow:
+      0 0 0 1px rgba(190, 203, 255, 0.95),
+      0 0 3em rgba(110, 138, 255, 0.7),
+      inset 0 0 4em rgba(110, 138, 255, 0.22);
+  }
+  to {
+    background: #0d1326;
+    box-shadow: 0 0 0 1px rgba(190, 203, 255, 0);
+  }
+}
+
+@keyframes v3h-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes v3h-read {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes v3h-scan {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--h), 0);
+  }
+}
+
+@keyframes v3h-scan-on {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes v3h-sii {
+  from {
+    opacity: 0;
+    transform: translateZ(0.1em);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes v3h-lift {
+  from {
+    opacity: 0;
+    transform: translateZ(0.1em);
+  }
+  22% {
+    opacity: 1;
+  }
+}
+
+@keyframes v3h-flag {
+  from {
+    color: var(--ink-2);
+  }
+}
+
+@keyframes v3h-pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 14)) scale(0.86);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes v3h-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+  }
+  50% {
+    transform: translate3d(0, -1em, 0) rotateX(-1.2deg) rotateY(1.6deg);
+  }
+}
+
+@keyframes v3h-sheen {
+  0%,
+  72% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+/* Con la entrada terminada (o al primer scroll) mandan los estados por paso. */
+.v3h-root.is-settled .v3h-sheet *,
+.v3h-root.is-settled .v3h-enter,
+.v3h-root.is-settled .v3h-floor {
+  animation: none;
+}
+
+.v3h-root.is-settled .v3h-sheen {
+  animation: v3h-sheen 11s var(--inout) 2.5s infinite;
+}
+
+.v3h-root.is-scrolling .v3h-float {
+  animation-play-state: paused;
+}
+
+/* Out of view: the looping animations stop. */
+.v3h-root.is-away .v3h-float,
+.v3h-root.is-away .v3h-sheen {
+  animation-play-state: paused;
+}
+
+/* ───────────── Teléfono ───────────── */
+
+@media (max-width: 860px) {
+  .v3h-root {
+    --pad-x: 20px;
+    --ox: 50vw;
+    --oy: max(500px, calc(100svh - 344px));
+    --rx: 14deg;
+    --ry: -13deg;
+    --rz: 1deg;
+    --u: clamp(0.8px, 0.236vw, 1.3px);
+  }
+
+  .v3h-copy {
+    top: calc(var(--head) + 20px);
+    width: auto;
+    right: var(--pad-x);
+    transform: none;
+  }
+
+  .v3h-root:not([data-step="0"]) .v3h-copy {
+    transform: translateY(-20px);
+  }
+
+  .v3h-h1 {
+    font-size: clamp(36px, 10.8vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.036em;
+  }
+
+  .v3h-sub {
+    margin-top: 14px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .v3h-action {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .v3h-action .v3-btn {
+    width: 100%;
+  }
+
+  .v3h-offer {
+    text-align: center;
+    font-size: 14.5px;
+  }
+
+  .v3h-proof {
+    margin-top: 4px;
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .v3h-agents {
+    top: calc(var(--head) + 28px);
+    width: auto;
+    right: var(--pad-x);
+  }
+
+  .v3h-agent {
+    gap: 12px;
+    transform: translateY(18px);
+  }
+
+  .v3h-root[data-step="1"] .v3h-agent[data-n="1"],
+  .v3h-root[data-step="2"] .v3h-agent[data-n="2"],
+  .v3h-root[data-step="3"] .v3h-agent[data-n="3"],
+  .v3h-root[data-step="4"] .v3h-agent[data-n="4"],
+  .v3h-root[data-step="5"] .v3h-agent[data-n="5"],
+  .v3h-root[data-step="6"] .v3h-agent[data-n="6"] {
+    transform: none;
+  }
+
+  .v3h-agent-name {
+    font-size: 14px;
+  }
+
+  .v3h-agent-line {
+    font-size: clamp(30px, 8.6vw, 44px);
+    line-height: 1.06;
+  }
+
+  /* The fixed action bar of phones owns the foot of the screen: the progress sits beside the agent's name. */
+  .v3h-ticks {
+    top: calc(var(--head) + 36px);
+    bottom: auto;
+    left: auto;
+    right: var(--pad-x);
+    gap: 5px;
+  }
+
+  .v3h-ticks {
+    display: none;
+  }
+
+  .v3h-pin::after {
+    height: 12svh;
+  }
+
+  .v3h-stage {
+    perspective: 1100px;
+  }
+
+  .v3h-sheet {
+    --w: 36em;
+    --h: 72.4em;
+    --pad: 2.4em;
+    --rows-top: 20.8em;
+    --row-h: 5.7em;
+    --row-step: 6.4em;
+    --row-x: 1.5em;
+    --lift: 5em;
+    top: -6em;
+  }
+
+  .v3h-parties {
+    max-width: 15.6em;
+  }
+
+  .v3h-issuer {
+    font-size: 1.3em;
+    white-space: nowrap;
+  }
+
+  .v3h-receiver {
+    font-size: 1.4em;
+  }
+
+  .v3h-k--gap {
+    margin-top: 0.6em;
+  }
+
+  .v3h-ink::after,
+  .v3h-sii {
+    width: 14.6em;
+    height: 9.6em;
+  }
+
+  .v3h-sii span {
+    font-size: 1.1em;
+  }
+
+  .v3h-sii strong {
+    font-size: 1.12em;
+  }
+
+  .v3h-sii b {
+    font-size: 1.6em;
+  }
+
+  .v3h-meta {
+    display: none;
+  }
+
+  .v3h-thead {
+    top: 17.4em;
+    grid-template-columns: 1fr 8.6em;
+    padding-inline: 1.2em;
+  }
+
+  .v3h-thead span:nth-child(2),
+  .v3h-thead span:nth-child(3),
+  .v3h-row-qty,
+  .v3h-row-price {
+    display: none;
+  }
+
+  .v3h-row {
+    padding: 0 1.2em;
+  }
+
+  .v3h-row-data {
+    grid-template-columns: 7em;
+  }
+
+  .v3h-row-supply {
+    padding-left: 1em;
+    background: #fff;
+    box-shadow: -1em 0 0.8em #fff;
+  }
+
+  .v3h-row-supply em {
+    display: none;
+  }
+
+  .v3h-row-sub {
+    display: block;
+    color: var(--ink-3);
+    font-size: 1.1em;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .v3h-row-sub b {
+    font-weight: 500;
+  }
+
+  .v3h-row--price .v3h-row-sub b {
+    color: var(--mag);
+    font-weight: 600;
+  }
+
+  .v3h-root:is([data-step="1"], [data-step="2"]) .v3h-row--price .v3h-row-sub b {
+    color: inherit;
+    font-weight: 500;
+  }
+
+  .v3h-scan {
+    left: 0;
+    right: 0;
+  }
+
+  .v3h-totals {
+    top: 47.4em;
+    width: 21em;
+  }
+
+  .v3h-total {
+    top: 53.6em;
+  }
+
+  .v3h-total-v {
+    font-size: 2.2em;
+  }
+
+  .v3h-status {
+    height: 12.4em;
+    grid-template-columns: 13.6em 1fr;
+    row-gap: 1.1em;
+    align-content: center;
+  }
+
+  .v3h-status-cell {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.8em;
+  }
+
+  .v3h-status-cell:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* No margin to hang from on a phone: each finding sits on the lower right corner of its own line. */
+  .v3h-tag--price,
+  .v3h-tag--reception {
+    left: auto;
+    right: 0.4em;
+    top: calc(var(--rows-top) + var(--i) * var(--row-step) + 4.5em);
+  }
+
+  .v3h-tag--price {
+    --z: 11em;
+  }
+
+  .v3h-tag--reception {
+    --z: 9.5em;
+  }
+
+  .v3h-tag-more,
+  .v3h-tag--reception .v3h-tag-more {
+    left: auto;
+    right: 0;
+  }
+
+  /* On a phone the detail cards open over the sheet: what lies under them steps back. */
+  .v3h-totals,
+  .v3h-total {
+    transition: opacity 0.5s var(--out);
+  }
+
+  .v3h-root[data-step="4"] .v3h-totals,
+  .v3h-root[data-step="4"] .v3h-total {
+    opacity: 0.12;
+  }
+
+  .v3h-cost {
+    left: 1em;
+    top: 27em;
+  }
+
+  .v3h-payroll {
+    left: 0;
+    top: 9em;
+    width: 36em;
+    padding: 1.8em 1.8em 1.9em;
+  }
+
+  .v3h-root[data-step="6"] .v3h-payroll {
+    transform: translateZ(9em);
+  }
+
+  .v3h-root[data-step="5"] .v3h-cost {
+    transform: translateZ(12em);
+  }
+
+  .v3h-payroll-file {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8em;
+  }
+}
+
+/* ───────────── Movimiento reducido: un cuadro final, compuesto y quieto ───────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .v3h-root *,
+  .v3h-root *::before,
+  .v3h-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .v3h-sheen,
+  .v3h-scan {
+    display: none;
+  }
+}
+
+/* On phones the invoice sits right under the copy: the industry switch lives at the head of the tasks instead. */
+@media (max-width: 860px) {
+  .v3h-industry {
+    display: none;
+  }
+}

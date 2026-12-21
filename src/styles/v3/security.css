@@ -1,0 +1,339 @@
+/*
+ * Ruka V3 landing · section «seguridad».
+ * A quiet room: one beam from above, one object (the access card of the SII key) and very little text.
+ * Rules of this section only. Tokens and shared classes live in base.css; never redefine them here.
+ */
+
+.v3-sec {
+  --v3-sec-t: 1100ms;
+  overflow: clip;
+}
+
+.v3-sec__room {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ The object under the light */
+
+.v3-sec__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: clamp(380px, 34vw, 460px);
+  perspective: 1600px;
+  user-select: none;
+}
+
+/* The only light of the room: a narrow cone that starts above the section and dies on the floor. */
+.v3-sec__beam {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--v3-sec) * -1);
+  width: min(1100px, 150vw);
+  max-width: none;
+  height: calc(100% + var(--v3-sec) + 120px);
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 168deg at 50% -30%,
+    transparent 0deg,
+    rgb(78 104 235 / 0.16) 6deg,
+    rgb(176 192 255 / 0.4) 12deg,
+    rgb(78 104 235 / 0.16) 18deg,
+    transparent 24deg
+  );
+  filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 62%, transparent 100%);
+  pointer-events: none;
+}
+
+.v3-sec__object {
+  position: relative;
+  width: min(520px, 100%);
+  transform-style: preserve-3d;
+}
+
+/* The reveal owns opacity/transform of .v3-sec__object; the pose lives on the card. */
+.v3-sec__card {
+  position: relative;
+  padding: 26px 28px 20px;
+  border-radius: 20px;
+  background: linear-gradient(172deg, #ffffff 0%, #fbfcff 46%, #eceffa 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0 80px rgb(110 138 255 / 0.32),
+    0 0 220px rgb(78 104 235 / 0.2),
+    0 44px 70px -40px rgb(2 4 14 / 0.95);
+  color: #111827;
+  font-family: var(--app-font);
+  text-align: left;
+  transform: rotateX(12deg) rotateY(-14deg) rotateZ(1deg);
+}
+.v3-sec__card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e3e7f1;
+}
+.v3-sec__shield {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--app-ok-bg);
+  color: var(--app-ok);
+}
+.v3-sec__shield > svg {
+  width: 20px;
+  height: 20px;
+}
+.v3-sec__card-titles {
+  display: grid;
+  gap: 2px;
+}
+.v3-sec__card-titles strong {
+  color: #0f1629;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.v3-sec__card-titles span {
+  color: #6b7387;
+  font-size: 13.5px;
+}
+.v3-sec__rows {
+  display: grid;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+.v3-sec__rows > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  border-bottom: 1px solid #eef1f7;
+  color: #1f2638;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.v3-sec__rows > li > svg {
+  width: 18px;
+  height: 18px;
+  color: #69728a;
+}
+.v3-sec__rows b {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.v3-sec__rows [data-tone="ok"] b {
+  background: var(--app-ok-bg);
+  color: var(--app-ok);
+}
+.v3-sec__rows [data-tone="no"] b {
+  background: #fdecec;
+  color: #b42318;
+}
+.v3-sec__card-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  color: #4a556b;
+  font-size: 13.5px;
+}
+.v3-sec__card-foot > svg {
+  width: 16px;
+  height: 16px;
+}
+/* Rows settle one by one once the card has arrived. */
+.v3-root[data-v3-motion="on"] .v3-sec__object:not([data-v3-in]) .v3-sec__rows > li {
+  opacity: 0;
+}
+.v3-root[data-v3-motion="on"] .v3-sec__object[data-v3-in] .v3-sec__rows > li {
+  animation: v3-sec-row 640ms var(--v3-ease-out) calc(380ms + var(--v3-r) * 110ms) both;
+}
+@keyframes v3-sec-row {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Where the beam lands. */
+.v3-sec__floor {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: calc(100% + 30px);
+  height: 70px;
+  max-width: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(150 172 255 / 0.34), rgb(78 104 235 / 0.1) 58%, transparent);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ The words */
+
+.v3-sec__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--v3-s-5);
+  margin-top: var(--v3-s-7);
+}
+
+.v3-sec__title {
+  max-width: 16ch;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.034em;
+}
+
+.v3-sec__lead {
+  max-width: 44ch;
+}
+
+.v3-sec__when {
+  margin: 0 0 var(--v3-s-4);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-lead);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ Facts and alternatives: two quiet lists */
+
+.v3-sec__ledger {
+  display: grid;
+  gap: var(--v3-s-7);
+  max-width: 1040px;
+  margin: var(--v3-s-9) auto 0;
+}
+
+.v3-sec__label {
+  margin: 0 0 var(--v3-s-3);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.v3-sec__facts,
+.v3-sec__alts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v3-sec__facts > li,
+.v3-sec__alts > li {
+  display: grid;
+  align-items: center;
+  min-height: 68px;
+  padding-block: var(--v3-s-3);
+  border-top: 1px solid var(--v3-line);
+}
+
+.v3-sec__facts > li {
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: var(--v3-s-4);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-lead);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+}
+
+.v3-sec__facts svg {
+  width: 20px;
+  height: 20px;
+  color: var(--v3-brand-soft);
+}
+
+.v3-sec__alts > li {
+  gap: 2px;
+  align-content: center;
+}
+
+.v3-sec__alts strong {
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-lead);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+}
+
+.v3-sec__alts span {
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: 1.45;
+}
+
+
+.v3-sec__advice {
+  max-width: 62ch;
+  margin: 0 0 var(--v3-s-5);
+  color: var(--v3-fg-muted);
+  font-size: var(--v3-fs-small);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.v3-sec__link {
+  font-size: var(--v3-fs-body);
+}
+
+@media (min-width: 900px) {
+  .v3-sec__ledger {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--v3-s-9);
+  }
+
+}
+
+/* ------------------------------------------------------------------ Phone: the same card, flatter and closer */
+@media (max-width: 767px) {
+  .v3-sec__stage {
+    min-height: 0;
+    padding-block: var(--v3-s-5);
+  }
+  .v3-sec__card {
+    padding: 20px 18px 16px;
+    transform: rotateX(7deg) rotateY(-6deg) rotateZ(0.6deg);
+  }
+  .v3-sec__rows > li {
+    gap: 10px;
+    min-height: 50px;
+    font-size: 14.5px;
+  }
+  .v3-sec__head {
+    margin-top: var(--v3-s-5);
+  }
+  .v3-sec__ledger {
+    margin-top: var(--v3-s-8);
+  }
+  .v3-sec__alts > li {
+    min-height: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-sec__rows > li {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
