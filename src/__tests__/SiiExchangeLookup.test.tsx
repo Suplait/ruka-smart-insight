@@ -116,6 +116,16 @@ describe("correo de intercambio SII", () => {
     expect(reset).toHaveBeenCalledWith("widget");
   });
 
+  it("shows the failure stage and a safe support reference", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(
+      { error: "sii_legal_name_failed", requestId: "trace-123" }, { status: 503 },
+    )));
+    render(<LookupForm />);
+    fireEvent.change(screen.getByRole("textbox", { name: "RUT del contribuyente" }), { target: { value: rut } });
+    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+    expect(await screen.findByText(/No pudimos confirmar la razón social.*Referencia: trace-123/)).toBeTruthy();
+  });
+
   it("offers K with the numeric keyboard", () => {
     render(<LookupForm />);
     const field = screen.getByRole("textbox", { name: "RUT del contribuyente" });

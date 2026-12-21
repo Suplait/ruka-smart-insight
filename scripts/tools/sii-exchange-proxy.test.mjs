@@ -75,3 +75,14 @@ test("forwards a third-party RUT and returns the matching Biller record", async 
   } });
   assert.deepEqual(await lookup("visitor", "768337209", "token"), { status: 200, body: other });
 });
+
+test("forwards only recognized Biller diagnostics and a safe request reference", async () => {
+  const lookup = createSiteLookup({ env, fetcher: async (url) => (
+    String(url) === env.BILLER_SII_EXCHANGE_URL
+      ? Response.json({ error: "sii_legal_name_failed", requestId: "trace-123", internal: "never forward" }, { status: 503 })
+      : json(challenge)
+  ) });
+  assert.deepEqual(await lookup("client", rut, "token"), {
+    status: 503, body: { error: "sii_legal_name_failed", requestId: "trace-123" },
+  });
+});

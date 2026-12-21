@@ -192,6 +192,12 @@ consultado. Biller gestiona el cierre y la caché cifrada de 72 horas.
    `CF-Connecting-IP` solo desde proxies Cloudflare de confianza. Publica
    el sitio y verifica el trayecto público, tokens ausentes o vencidos,
    RUT inválido, casilla de Suplait y de un tercero, y caché con un segundo token.
+Si falla una consulta, la vista muestra un mensaje y, cuando Biller recibió
+la petición, una referencia. Busca esa referencia en el log de
+`ruka-biller-web`, en el mensaje `SII exchange lookup failed`. El log
+incluye el código, la fase y el estado del cliente SII cuando corresponden.
+La respuesta pública solo incluye el código y la referencia.
+
 El diagnóstico directo del SII se retiró del sitio. Si existe una reserva
 histórica `sii-directory-session` en Azure, consérvala hasta que se confirme
 el cierre o expiración de aquella sesión. El proxy de Biller no usa esa reserva.
