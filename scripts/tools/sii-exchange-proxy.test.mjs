@@ -88,9 +88,13 @@ test("forwards only recognized Biller diagnostics and a safe request reference",
 });
 
 test("returns a verified exchange email even when SII omits the legal name", async () => {
-  const unnamed = { ...record, name: null };
-  const lookup = createSiteLookup({ env, fetcher: async (url) =>
-    json(String(url) === env.BILLER_SII_EXCHANGE_URL ? unnamed : challenge)
-  });
-  assert.deepEqual(await lookup("client", rut, "token"), { status: 200, body: unnamed });
+  const expected = { ...record, name: null };
+  const omitted = { ...record };
+  delete omitted.name;
+  for (const upstream of [expected, omitted]) {
+    const lookup = createSiteLookup({ env, fetcher: async (url) =>
+      json(String(url) === env.BILLER_SII_EXCHANGE_URL ? upstream : challenge)
+    });
+    assert.deepEqual(await lookup("client", rut, "token"), { status: 200, body: expected });
+  }
 });
