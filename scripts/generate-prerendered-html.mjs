@@ -33,7 +33,12 @@ const assetTags = (pathName) => {
   return routeAssetTags(manifest, routeEntries[pathName], baseHtml);
 };
 
-const renderDocument = (pathName) => composeDocument(baseHtml, renderPrerenderedPage(pathName), assetTags(pathName));
+const renderDocument = (pathName) => {
+  const template = pathName === "/herramientas/consultar-correo-intercambio-sii"
+    ? baseHtml.replace(/<!-- Google Tag Manager \(noscript\) -->[\s\S]*?<!-- End Google Tag Manager \(noscript\) -->/, "")
+    : baseHtml;
+  return composeDocument(template, renderPrerenderedPage(pathName), assetTags(pathName));
+};
 
 for (const pathName of prerenderPaths) {
   const html = preservePublicEmails(renderDocument(pathName), pathName);
@@ -60,7 +65,8 @@ let sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${Object.entries({ ...Object.fromEntries(discoveryEntries.map(entry => [entry.path, entry.lastmod])), ...pageModified }).map(([routePath, lastmod]) => {
   if (!prerenderPaths.includes(routePath)) throw new Error(`Unrendered sitemap route: ${routePath}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) throw new Error(`Invalid lastmod: ${routePath}`);
-  return `  <url>\n    <loc>https://www.ruka.ai${escapeXml(routePath)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`;
+  const priority = discoveryEntries.find(({ path }) => path === routePath)?.priority;
+  return `  <url>\n    <loc>https://www.ruka.ai${escapeXml(routePath)}</loc>\n    <lastmod>${lastmod}</lastmod>${priority ? `\n    <priority>${priority}</priority>` : ""}\n  </url>`;
 }).join("\n")}
 </urlset>`;
 sitemap = sitemap.replace(/\s*<!-- BLOG:START -->[\s\S]*?<!-- BLOG:END -->\s*/, "\n");

@@ -1,4 +1,5 @@
 {
+  "/herramientas/consultar-correo-intercambio-sii": { "label": "Directorio DTE", "lines": ["Consulta el correo", "de intercambio SII"], "detail": "Por RUT, gratis y sin registro.", "logos": ["sii.jpg"] },
   "/productos/registro-de-compras": {
     "label": "Registro de compras",
     "lines": [

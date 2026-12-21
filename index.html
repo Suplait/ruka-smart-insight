@@ -5,6 +5,16 @@
     <meta charset="UTF-8" />
     <script>
       (() => {
+        const path = window.location.pathname.replace(/\/$/, '');
+        if (path === '/herramientas/consultar-correo-intercambio-sii' || path === '/herramientas/correo-tributario-sii') {
+          const url = new URL(window.location.href);
+          const rut = url.searchParams.get('rut');
+          if (rut !== null) {
+            url.searchParams.delete('rut');
+            window.history.replaceState({ ...window.history.state, siiExchangeRut: rut }, '', url);
+          }
+          return;
+        }
         const queue = window.dataLayer = window.dataLayer || [];
         queue.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
         const interactions = ['pointerdown', 'keydown', 'wheel'];

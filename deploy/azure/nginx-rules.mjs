@@ -27,7 +27,7 @@ ${entries.join("\n")}
 }`);
 }
 
-if (config.redirects.some(({ permanent }) => !permanent)) throw new Error("Update redirect status mapping");
+if (config.redirects.some(({ permanent, statusCode }) => !permanent && statusCode !== 301)) throw new Error("Update redirect status mapping");
 const redirects = config.redirects.map(({ source, destination }) => {
   const regex = pattern(source);
   const target = destination.replace(/\/:\w+\*$/, "$1");

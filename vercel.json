@@ -2,6 +2,13 @@
   "framework": "vite",
   "functions": { "api/supplier-poc.js": { "includeFiles": ".supplier-poc/**" } },
   "headers": [
+    {
+      "source": "/herramientas/consultar-correo-intercambio-sii",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com" }
+      ]
+    },
     { "source": "/supplier-data/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nosnippet" }, { "key": "Content-Type", "value": "application/json; charset=utf-8" }] },
     {
       "source": "/expedientes/registrar-compras-toteat.pdf",
@@ -173,6 +180,8 @@
     }
   ],
   "redirects": [
+    { "source": "/herramientas/correo-tributario-sii", "destination": "/herramientas/consultar-correo-intercambio-sii", "statusCode": 301 },
+    { "source": "/herramientas/correo-tributario-sii/", "destination": "/herramientas/consultar-correo-intercambio-sii", "statusCode": 301 },
     {
       "source": "/works",
       "destination": "/one",
@@ -205,6 +214,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/herramientas/consultar-correo-intercambio-sii", "destination": "/herramientas/consultar-correo-intercambio-sii/index.html" },
+    { "source": "/herramientas/consultar-correo-intercambio-sii/", "destination": "/herramientas/consultar-correo-intercambio-sii/index.html" },
     { "source": "/proveedores-poc/:slug", "destination": "/api/supplier-poc?slug=:slug" },
     { "source": "/novedades", "destination": "/novedades/index.html" },
     { "source": "/novedades/", "destination": "/novedades/index.html" },

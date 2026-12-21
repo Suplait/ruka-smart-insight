@@ -1,0 +1,8 @@
+{
+  "name": "Consulta de correo de intercambio SII · Ruka",
+  "short_name": "Directorio DTE",
+  "lang": "es-CL",
+  "start_url": "/herramientas/consultar-correo-intercambio-sii",
+  "display": "browser",
+  "icons": [{ "src": "/sii-exchange.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

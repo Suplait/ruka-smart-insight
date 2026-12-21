@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 
 const current = process.env.RUKA_CURRENT ?? "/var/www/ruka-smart-insight/current";
 const routes = new Map([
+  ["/api/tools/sii-exchange-lookup", "tools/sii-exchange-lookup.ts"],
   ["/api/webinar", "webinar.js"],
   ["/webinar", "webinar.js"],
   ["/api/suppliers/search", "suppliers/search.js"],
