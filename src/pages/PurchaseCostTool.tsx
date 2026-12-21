@@ -12,8 +12,11 @@ import {
   CopyResult,
   ResultAnnouncement,
   toolButton,
+  toolHeading,
   WorkingState,
 } from "@/components/resources/ToolActions";
+import { ToolSelect } from "@/components/resources/ToolSelect";
+import { V3Disclosure, V3Prose } from "@/components/v3/ds/V3Reading";
 import { ToolDecision } from "@/components/resources/ToolDecision";
 import { ResourceNextStep } from "@/components/resources/ResourceNextStep";
 import {
@@ -33,8 +36,6 @@ import {
   type PurchaseCostInput,
 } from "@/utils/purchaseCost";
 
-const control =
-  "mt-2 min-h-12 min-w-0 w-full rounded-lg border border-[#808ca2] bg-white px-3 py-2 text-base tabular-nums text-[#171827] outline-none transition-[border-color,box-shadow] duration-150 focus:border-primary focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-red-600";
 const number = (value: number, digits = 2) =>
   new Intl.NumberFormat("es-CL", { maximumFractionDigits: digits }).format(
     value,
@@ -83,12 +84,15 @@ function PurchaseFields({
   value,
   onChange,
   resetVersion,
+  badge,
 }: {
   id: string;
   title: string;
   value: PurchaseCostInput;
   onChange: (value: PurchaseCostInput) => void;
   resetVersion: number;
+  /** Letter that tells two purchases apart. */
+  badge?: string;
 }) {
   const [visited, setVisited] = useState<Partial<Record<CostField, boolean>>>(
     {},
@@ -100,7 +104,7 @@ function PurchaseFields({
       visited[key] && result.ok === false ? result.errors[key] : undefined;
     return (
       <div className="min-w-0">
-        <label htmlFor={id + "-" + key} className="block text-sm font-medium">
+        <label htmlFor={id + "-" + key} className="v3-label">
           {label}
         </label>
         <input
@@ -112,7 +116,7 @@ function PurchaseFields({
           value={value[key]}
           onChange={(e) => onChange({ ...value, [key]: e.target.value })}
           onBlur={() => setVisited((v) => ({ ...v, [key]: true }))}
-          className={control}
+          className="v3-input !px-3 tabular-nums"
           aria-invalid={!!error}
           aria-describedby={
             error || hint ? id + "-" + key + "-hint" : undefined
@@ -121,10 +125,8 @@ function PurchaseFields({
         {(error || hint) && (
           <p
             id={id + "-" + key + "-hint"}
-            className={
-              "mt-2 text-xs leading-5 " +
-              (error ? "text-red-700" : "text-[#60687a]")
-            }
+            data-tone={error ? "danger" : undefined}
+            className="v3-hint"
           >
             {error || hint}
           </p>
@@ -141,34 +143,32 @@ function PurchaseFields({
   };
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-6 flex items-center gap-3 text-lg font-semibold">
-        <span
-          aria-hidden="true"
-          className={
-            "flex h-7 w-7 items-center justify-center rounded-md text-xs " +
-            (id === "current"
-              ? "bg-primary text-white"
-              : "bg-[#e9edf5] text-[#505b70]")
-          }
-        >
-          {id === "current" ? "B" : "A"}
-        </span>
+      <legend className="v3-h3 mb-6 flex items-center gap-3">
+        {badge && (
+          <span
+            aria-hidden="true"
+            className={
+              "flex size-8 items-center justify-center rounded-v3-sm text-sm " +
+              (id === "current"
+                ? "bg-v3-brand text-white"
+                : "bg-v3-wash text-v3-accent")
+            }
+          >
+            {badge}
+          </span>
+        )}
         {title}
       </legend>
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <div className="grid grid-cols-[minmax(0,1fr)_88px] items-start gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_104px] items-start gap-2">
             {field("price", "Total de la compra")}
             <div>
-              <label
-                htmlFor={id + "-currency"}
-                className="block text-sm font-medium"
-              >
+              <label htmlFor={id + "-currency"} className="v3-label">
                 Moneda
               </label>
-              <select
+              <ToolSelect
                 id={id + "-currency"}
-                className={control}
                 value={value.currency}
                 onChange={(e) =>
                   onChange({
@@ -179,30 +179,26 @@ function PurchaseFields({
               >
                 <option value="CLP">CLP</option>
                 <option value="USD">USD</option>
-              </select>
+              </ToolSelect>
             </div>
           </div>
-          <p className="mt-2 text-xs leading-5 text-[#60687a]">
+          <p className="v3-hint">
             Solo este insumo, sumando todos sus envases. Antes del descuento.
           </p>
         </div>
-        <div className="border-t border-[#e1e5ec] pt-5">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#60687a]">
+        <div className="border-t border-v3-line pt-6">
+          <p className="mb-4 text-[15px] font-semibold text-v3-accent">
             El formato que compraste
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-end gap-3">
             {field("packs", "Cantidad de envases")}
             {field("content", "Contenido por envase")}
           </div>
-          <label
-            htmlFor={id + "-unit"}
-            className="mt-4 block text-sm font-medium"
-          >
+          <label htmlFor={id + "-unit"} className="v3-label mt-5">
             Unidad del contenido
           </label>
-          <select
+          <ToolSelect
             id={id + "-unit"}
-            className={control}
             value={value.unit}
             onChange={(e) =>
               onChange({ ...value, unit: e.target.value as CostUnit })
@@ -213,14 +209,14 @@ function PurchaseFields({
                 {unitLabels[key as CostUnit]}
               </option>
             ))}
-          </select>
-          <p className="mt-2 text-xs leading-5 text-[#60687a]">
+          </ToolSelect>
+          <p className="v3-hint">
             6 bolsas de 500 g: envases 6, contenido 500, unidad gramos.
           </p>
         </div>
-        <div className="rounded-lg bg-[#f2f4fa] px-4 py-3">
+        <div className="rounded-v3-md bg-v3-sunk px-4 py-3.5">
           <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="text-[#60687a]">Cantidad total</span>
+            <span className="text-v3-soft">Cantidad total</span>
             <strong className="tabular-nums">
               {result.ok
                 ? number(result.value.quantity, 6) + " " + result.value.unit
@@ -228,7 +224,7 @@ function PurchaseFields({
             </strong>
           </p>
           {result.ok && (
-            <p className="mt-1 text-xs leading-5 tabular-nums text-[#60687a]">
+            <p className="mt-1 text-[13px] leading-5 tabular-nums text-v3-muted">
               {value.packs} envases × {value.content} {value.unit}
               {value.unit === "g" || value.unit === "ml"
                 ? " ÷ 1.000"
@@ -236,16 +232,8 @@ function PurchaseFields({
             </p>
           )}
         </div>
-        <details className="group border-t border-[#e1e5ec] pt-1">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded text-sm font-medium focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-            Descuento e IVA
-            <ChevronDown
-              size={16}
-              className="shrink-0 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
-              aria-hidden="true"
-            />
-          </summary>
-          <div className="space-y-4 pb-2 pt-3">
+        <V3Disclosure summary="Descuento e IVA" className="border-b">
+          <div className="space-y-4">
             {field(
               "discount",
               "Descuento (%)",
@@ -258,7 +246,7 @@ function PurchaseFields({
               <input
                 id={id + "-tax"}
                 type="checkbox"
-                className="h-5 w-5 shrink-0 accent-[#515fee]"
+                className="size-5 shrink-0 accent-v3-brand [color-scheme:dark]"
                 checked={value.taxIncluded}
                 onChange={(e) =>
                   onChange({ ...value, taxIncluded: e.target.checked })
@@ -273,8 +261,8 @@ function PurchaseFields({
                 "Separamos el impuesto con esta tasa.",
               )}
           </div>
-        </details>
-        <p className="text-xs leading-5 text-[#60687a]">
+        </V3Disclosure>
+        <p className="text-[13px] leading-5 text-v3-muted">
           {value.taxIncluded
             ? "IVA incluido: " + value.taxRate + "%."
             : "Precio ingresado sin IVA."}{" "}
@@ -284,7 +272,7 @@ function PurchaseFields({
         </p>
         {result.ok === false &&
           (result.errors.discount || result.errors.taxRate) && (
-            <p role="alert" className="text-sm leading-6 text-red-700">
+            <p role="alert" className="text-sm leading-6 text-v3-danger">
               Abre «Descuento e IVA»:{" "}
               {result.errors.discount || result.errors.taxRate}
             </p>
@@ -440,14 +428,22 @@ export default function PurchaseCostTool({
             onClick={() => setSettingsOpen(!settingsOpen)}
             className={toolButton}
           >
-            Opciones <ChevronDown size={15} aria-hidden="true" />
+            Opciones{" "}
+            <ChevronDown
+              size={15}
+              aria-hidden="true"
+              className={settingsOpen ? "rotate-180" : undefined}
+            />
           </button>
         </div>
-        <p className="mt-2 text-xs text-[#60687a]">
+        <p className="v3-hint">
           Cálculo local · Sin registro. Cambia los datos del ejemplo.
         </p>
         {!comparison && (
-          <a href="#resultado" className={resourceLinkClass + " mt-1 text-sm"}>
+          <a
+            href="#resultado"
+            className={resourceLinkClass + " mt-1 tabular-nums"}
+          >
             {a.ok
               ? money(a.value.unitCost, a.value.currency) + " / " + a.value.unit
               : "Ver resultado"}{" "}
@@ -459,18 +455,25 @@ export default function PurchaseCostTool({
         id="purchase-options"
         className={settingsOpen ? "" : "hidden md:block"}
       >
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-xs text-[#60687a]">
-            <ShieldCheck size={16} aria-hidden="true" /> Cálculo local · Sin
-            registro
-          </p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="hidden md:block">
+              <WorkingState example={scenario !== null} />
+            </span>
+            <p className="flex items-center gap-2 text-[13px] text-v3-muted">
+              <ShieldCheck size={16} aria-hidden="true" /> Cálculo local · Sin
+              registro
+            </p>
+          </div>
           <div className="flex flex-wrap gap-2">
-            <a
-              href="#resultado"
-              className={resourceLinkClass + " px-2 text-sm lg:hidden"}
-            >
-              Ver resultado ↓
-            </a>
+            <span className="lg:hidden">
+              <a
+                href="#resultado"
+                className={resourceLinkClass + " px-2 text-sm"}
+              >
+                Ver resultado ↓
+              </a>
+            </span>
             <button type="button" onClick={reset} className={toolButton}>
               <RotateCcw size={15} aria-hidden="true" /> Restablecer ejemplo
             </button>
@@ -492,14 +495,14 @@ export default function PurchaseCostTool({
         </div>
         <section
           aria-label="Ejemplos de compra"
-          className="mb-6 flex flex-col gap-3 rounded-lg bg-[#f6f7fc] px-5 py-4 xl:flex-row xl:items-center xl:gap-6"
+          className="v3-card mb-4 flex flex-col gap-x-6 gap-y-3 !p-4 sm:!px-5 xl:flex-row xl:items-center"
         >
           <p className="shrink-0 text-sm font-semibold">Prueba con un caso</p>
-          <select
+          <ToolSelect
             aria-label="Cargar un ejemplo"
             value={scenario ?? ""}
             onChange={(event) => chooseScenario(Number(event.target.value))}
-            className="min-h-11 w-full rounded-lg border border-[#808ca2] bg-white px-3 text-base focus-visible:outline-primary md:hidden"
+            className="md:hidden"
           >
             <option value="" disabled>
               Tus propios datos
@@ -509,21 +512,23 @@ export default function PurchaseCostTool({
                 {item.label}
               </option>
             ))}
-          </select>
-          <div className="hidden flex-wrap gap-2 md:flex">
-            {scenarios.map((item, index) => (
-              <button
-                type="button"
-                key={item.label}
-                aria-pressed={scenario === index}
-                onClick={() => chooseScenario(index)}
-                className={`min-h-11 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${scenario === index ? "border-[#424ec0] bg-white text-[#343fad]" : "border-transparent text-[#505b70] hover:bg-white"}`}
-              >
-                {item.label}
-              </button>
-            ))}
+          </ToolSelect>
+          <div className="hidden shrink-0 md:block">
+            <div className="v3-seg">
+              {scenarios.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.label}
+                  aria-pressed={scenario === index}
+                  onClick={() => chooseScenario(index)}
+                  className="v3-seg__item"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <p className="max-w-lg text-sm leading-6 text-[#505b70]">
+          <p className="max-w-xl text-sm leading-6 text-v3-soft">
             {scenario === null
               ? "Estás usando tus propios datos. El resultado se actualiza al editar."
               : scenarios[scenario].explanation}
@@ -534,20 +539,20 @@ export default function PurchaseCostTool({
         <div className="mb-4 md:hidden">
           <a
             href="#resultado"
-            className="flex min-h-14 items-center justify-between gap-4 rounded-lg bg-[#eef0ff] px-4 py-3 text-sm font-medium text-[#343fad] focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex min-h-14 items-center justify-between gap-4 rounded-v3-md bg-v3-wash px-4 py-3 text-sm font-semibold text-v3-accent"
           >
-            <span>
+            <span className="tabular-nums">
               {delta?.ok
                 ? `${delta.percent > 0 ? "+" : ""}${number(delta.percent)}% por unidad`
                 : "Completa ambas compras"}
             </span>
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex shrink-0 items-center gap-2">
               Ver detalle
               <ArrowRight size={16} aria-hidden="true" />
             </span>
           </a>
           <div
-            className="mt-4 grid grid-cols-2 gap-2"
+            className="v3-seg v3-seg--block mt-4"
             aria-label="Compra a editar"
           >
             {(
@@ -561,7 +566,7 @@ export default function PurchaseCostTool({
                 type="button"
                 aria-pressed={mobilePurchase === item.id}
                 onClick={() => setMobilePurchase(item.id)}
-                className="min-h-12 rounded-lg border border-[#dce2ed] px-3 text-sm font-semibold text-[#505b70] focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-[#424ec0] aria-pressed:text-[#343fad]"
+                className="v3-seg__item"
               >
                 {item.label}
               </button>
@@ -570,20 +575,21 @@ export default function PurchaseCostTool({
         </div>
       )}
       <div
-        className={`grid items-start gap-6 ${comparison ? "lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]" : "lg:grid-cols-[1fr_1fr]"}`}
+        className={`v3-card v3-card--panel v3-card--flush grid ${comparison ? "lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px]" : "lg:grid-cols-2"}`}
       >
-        <div className="overflow-hidden rounded-xl border border-[#dce2ed] bg-white">
+        <div className="flex min-w-0 flex-col">
           <div
-            className={`grid divide-[#dce2ed] ${comparison ? "md:grid-cols-2 md:divide-x" : ""}`}
+            className={`grid flex-1 divide-v3-line ${comparison ? "md:grid-cols-2 md:divide-x" : ""}`}
           >
             <div
-              className={`min-w-0 p-5 sm:p-6 ${comparison && mobilePurchase !== "previous" ? "hidden md:block" : ""}`}
+              className={`min-w-0 p-5 xl:p-8 ${comparison && mobilePurchase !== "previous" ? "hidden md:block" : ""}`}
             >
               <PurchaseFields
                 id="previous"
                 title={
                   comparison ? "Compra anterior" : "Los datos de tu compra"
                 }
+                badge={comparison ? "A" : undefined}
                 value={previous}
                 onChange={(value) => changePurchase("previous", value)}
                 resetVersion={resetVersion}
@@ -591,11 +597,12 @@ export default function PurchaseCostTool({
             </div>
             {comparison && (
               <div
-                className={`min-w-0 bg-[#fafbff] p-5 sm:p-6 ${mobilePurchase !== "current" ? "hidden md:block" : ""}`}
+                className={`min-w-0 p-5 xl:p-8 ${mobilePurchase !== "current" ? "hidden md:block" : ""}`}
               >
                 <PurchaseFields
                   id="current"
                   title="Compra actual"
+                  badge="B"
                   value={current}
                   onChange={(value) => changePurchase("current", value)}
                   resetVersion={resetVersion}
@@ -603,199 +610,206 @@ export default function PurchaseCostTool({
               </div>
             )}
           </div>
-          <details className="border-t border-[#dce2ed] bg-white px-5 sm:px-6">
-            <summary className="cursor-pointer py-4 text-sm text-[#505b70] focus-visible:outline-primary">
-              ¿Qué datos tengo que ingresar?
-            </summary>
-            <p className="pb-5 text-sm leading-6 text-[#505b70]">
+          <V3Disclosure
+            summary="¿Qué datos tengo que ingresar?"
+            className="px-5 xl:px-8"
+          >
+            <p className="text-[15px]">
               Envases son las cajas, bolsas o bidones comprados. Para seis
               bolsas de un kilo, ingresa 6 envases y contenido 1 kg. Para una
               bolsa de 500 gramos, ingresa contenido 500 g. Usa números sin
               separador de miles; se admite coma o punto decimal. Si ingresas un
               total neto, no marques IVA incluido.
             </p>
-          </details>
+          </V3Disclosure>
         </div>
         <section
           id="resultado"
           tabIndex={-1}
           aria-label="Resultado del cálculo"
-          className="scroll-mt-28 overflow-hidden rounded-xl border border-[#cdd3f4] bg-white p-6 shadow-[0_12px_40px_-28px_#17182750] focus-visible:outline-primary lg:sticky lg:top-28"
+          className="scroll-mt-24 border-t border-v3-line bg-v3-sunk p-5 focus-visible:!-outline-offset-2 lg:border-l lg:border-t-0 lg:px-6 xl:p-8"
         >
-          <div className="-mx-6 -mt-6 mb-6 flex max-w-none items-center justify-between gap-2 bg-[#171827] px-6 py-4 text-white">
-            <p className="text-sm font-medium">
-              {comparison
-                ? "La diferencia real por unidad"
-                : "Costo neto por unidad"}
-            </p>
-            <span className="text-[11px] text-[#c7ceff]">RESULTADO</span>
-          </div>
-          <WorkingState example={scenario !== null} />
-          <div className="mt-6">
-            {!a.ok || (comparison && !b.ok) ? (
-              <div className="py-4">
-                <p className="text-lg font-semibold">
-                  Aquí aparecerá tu resultado.
-                </p>
-                <p className="mt-3 text-sm leading-7 text-[#505b70]">
-                  Completa precio, envases y contenido con valores mayores que
-                  cero. No calculamos sobre una compra incompleta.
-                </p>
-                <a
-                  href="#previous-price"
-                  className={resourceLinkClass + " mt-3 text-sm"}
-                  onClick={() => setMobilePurchase("previous")}
-                >
-                  Ir a los datos de la compra ↑
-                </a>
-              </div>
-            ) : comparison ? (
-              delta?.ok ? (
-                <>
-                  <p className="break-words text-5xl font-semibold tracking-tight tabular-nums">
-                    {delta.percent > 0 ? "+" : ""}
-                    {number(delta.percent)}
-                    <span className="text-3xl">%</span>
+          <div className="lg:sticky lg:top-28">
+            <div className="flex items-start justify-between gap-3">
+              <p className="v3-h3">
+                {comparison
+                  ? "La diferencia real por unidad"
+                  : "Costo neto por unidad"}
+              </p>
+              <span className="mt-1 text-[13px] font-medium text-v3-muted">
+                RESULTADO
+              </span>
+            </div>
+            <div className="mt-6">
+              {!a.ok || (comparison && !b.ok) ? (
+                <div className="rounded-v3-md border border-dashed border-v3-line-strong p-5">
+                  <p className="text-lg font-semibold">
+                    Aquí aparecerá tu resultado.
                   </p>
-                  <p className="mt-3 leading-7">
-                    {Math.abs(delta.percent) < 0.005
-                      ? "El costo se mantiene."
-                      : delta.percent > 0
-                        ? "La compra actual cuesta más por unidad."
-                        : "La compra actual cuesta menos por unidad."}
+                  <p className="mt-3 text-sm leading-7 text-v3-soft">
+                    Completa precio, envases y contenido con valores mayores que
+                    cero. No calculamos sobre una compra incompleta.
                   </p>
-                  <dl className="mt-6 space-y-5 text-sm">
-                    {b.ok && (
-                      <>
-                        {[
-                          {
-                            label: "Anterior",
-                            cost: a.value.unitCost,
-                            color: "bg-[#8790a3]",
-                          },
-                          {
-                            label: "Actual",
-                            cost: b.value.unitCost,
-                            color: "bg-primary",
-                          },
-                        ].map((item) => (
-                          <div key={item.label}>
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                              <dt className="text-[#505b70]">{item.label}</dt>
-                              <dd className="font-semibold tabular-nums">
-                                {money(item.cost, a.value.currency)} /{" "}
-                                {a.value.unit}
-                              </dd>
-                            </div>
-                            <div
-                              aria-hidden="true"
-                              className="mt-2 h-2 overflow-hidden rounded-full bg-[#f0f2f7]"
-                            >
+                  <a
+                    href="#previous-price"
+                    className={resourceLinkClass + " mt-3 text-sm"}
+                    onClick={() => setMobilePurchase("previous")}
+                  >
+                    Ir a los datos de la compra ↑
+                  </a>
+                </div>
+              ) : comparison ? (
+                delta?.ok ? (
+                  <>
+                    <p className="v3-figure break-words !text-[clamp(2.75rem,1.8rem+3vw,4rem)]">
+                      {delta.percent > 0 ? "+" : ""}
+                      {number(delta.percent)}
+                      <span className="text-[.55em]">%</span>
+                    </p>
+                    <p className="mt-4 leading-7 text-v3-soft">
+                      {Math.abs(delta.percent) < 0.005
+                        ? "El costo se mantiene."
+                        : delta.percent > 0
+                          ? "La compra actual cuesta más por unidad."
+                          : "La compra actual cuesta menos por unidad."}
+                    </p>
+                    <dl className="mt-6 space-y-5 text-sm">
+                      {b.ok && (
+                        <>
+                          {[
+                            {
+                              label: "Anterior",
+                              cost: a.value.unitCost,
+                              color: "bg-v3-control",
+                            },
+                            {
+                              label: "Actual",
+                              cost: b.value.unitCost,
+                              color: "bg-v3-brand",
+                            },
+                          ].map((item) => (
+                            <div key={item.label}>
+                              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <dt className="text-v3-soft">{item.label}</dt>
+                                <dd className="font-semibold tabular-nums">
+                                  {money(item.cost, a.value.currency)} /{" "}
+                                  {a.value.unit}
+                                </dd>
+                              </div>
                               <div
-                                className={`h-full origin-left rounded-full ${item.color} transition-transform duration-200 motion-reduce:transition-none`}
-                                style={{
-                                  transform: `scaleX(${item.cost / Math.max(a.value.unitCost, b.value.unitCost)})`,
-                                }}
-                              />
+                                aria-hidden="true"
+                                className="mt-2 h-2 overflow-hidden rounded-full bg-v3-wash"
+                              >
+                                <div
+                                  className={`h-full origin-left rounded-full ${item.color} transition-transform duration-200 motion-reduce:transition-none`}
+                                  style={{
+                                    transform: `scaleX(${item.cost / Math.max(a.value.unitCost, b.value.unitCost)})`,
+                                  }}
+                                />
+                              </div>
                             </div>
+                          ))}
+                          <div className="flex flex-wrap justify-between gap-2 border-t border-v3-line pt-4">
+                            <dt className="text-v3-soft">
+                              Diferencia por {a.value.unit}
+                            </dt>
+                            <dd className="font-semibold tabular-nums">
+                              {money(delta.difference, a.value.currency)}
+                            </dd>
                           </div>
-                        ))}
-                        <div className="flex flex-wrap justify-between gap-2 border-t border-[#e1e5ec] pt-4">
-                          <dt className="text-[#505b70]">
-                            Diferencia por {a.value.unit}
-                          </dt>
-                          <dd className="font-semibold tabular-nums">
-                            {money(delta.difference, a.value.currency)}
-                          </dd>
-                        </div>
-                      </>
-                    )}
+                        </>
+                      )}
+                    </dl>
+                  </>
+                ) : (
+                  <p className="v3-body rounded-v3-md border border-dashed border-v3-line-strong p-5">
+                    {delta?.error}
+                  </p>
+                )
+              ) : (
+                <>
+                  <p className="v3-figure break-words">
+                    {money(a.value.unitCost, a.value.currency)}
+                  </p>
+                  <p className="mt-3 text-lg text-v3-soft">
+                    por {a.value.unit}
+                  </p>
+                  <dl className="mt-8 space-y-4 border-t border-v3-line pt-6 text-sm">
+                    <div>
+                      <dt className="text-v3-soft">Cantidad total</dt>
+                      <dd className="mt-1 font-semibold tabular-nums">
+                        {number(a.value.quantity, 6)} {a.value.unit}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-v3-soft">
+                        Total sin IVA, con descuento aplicado
+                      </dt>
+                      <dd className="mt-1 font-semibold tabular-nums">
+                        {money(a.value.netTotal, a.value.currency)}
+                      </dd>
+                    </div>
                   </dl>
                 </>
-              ) : (
-                <p className="leading-7">{delta?.error}</p>
-              )
-            ) : (
-              <>
-                <p className="break-words text-[clamp(2rem,4vw,3rem)] font-semibold tracking-tight tabular-nums">
-                  {money(a.value.unitCost, a.value.currency)}
-                </p>
-                <p className="mt-1 text-lg">por {a.value.unit}</p>
-                <dl className="mt-8 space-y-4 border-t border-[#cbd0ef] pt-6 text-sm">
-                  <div>
-                    <dt className="text-[#505b70]">Cantidad total</dt>
-                    <dd className="mt-1 font-semibold tabular-nums">
-                      {number(a.value.quantity, 6)} {a.value.unit}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#505b70]">
-                      Total sin IVA, con descuento aplicado
-                    </dt>
-                    <dd className="mt-1 font-semibold tabular-nums">
-                      {money(a.value.netTotal, a.value.currency)}
-                    </dd>
-                  </div>
-                </dl>
-              </>
-            )}
-          </div>
-          {comparison && delta?.ok && b.ok && (
-            <div className="mt-5 border-t border-[#cdd3f4] pt-5">
-              <p className="text-sm font-medium">Impacto en esta compra</p>
-              <p className="mt-2 break-words text-2xl font-semibold tabular-nums">
-                {money(
-                  Math.abs(delta.difference * b.value.quantity),
-                  b.value.currency,
-                )}{" "}
-                {delta.difference > 0
-                  ? "más"
-                  : delta.difference < 0
-                    ? "menos"
-                    : "de diferencia"}
-              </p>
-              <p className="mt-2 text-xs leading-5 text-[#505b70]">
-                Para los {number(b.value.quantity, 6)} {b.value.unit} actuales,
-                frente al costo por unidad de la compra anterior.
-              </p>
+              )}
             </div>
-          )}
-          <button
-            type="button"
-            onClick={download}
-            disabled={!a.ok || (comparison && (!b.ok || !delta?.ok))}
-            className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#424ec0] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#343fa7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download size={16} aria-hidden="true" /> Descargar resultado CSV
-          </button>
-          <div className="mt-2">
-            <ResultAnnouncement
-              text={summary || "Completa los datos para calcular."}
-            />
-            <CopyResult text={summary} disabled={!summary} />
-          </div>
-          <p role="status" className="mt-2 text-xs text-[#24573c]">
-            {downloaded ? "CSV preparado. Revisa tus descargas." : ""}
-          </p>
-          {downloadError && (
-            <p role="alert" className="mt-3 text-sm leading-6 text-red-700">
-              {downloadError}
+            {comparison && delta?.ok && b.ok && (
+              <div className="mt-5 border-t border-v3-line pt-5">
+                <p className="text-sm font-medium">Impacto en esta compra</p>
+                <p className="mt-2 break-words text-2xl font-semibold tabular-nums">
+                  {money(
+                    Math.abs(delta.difference * b.value.quantity),
+                    b.value.currency,
+                  )}{" "}
+                  {delta.difference > 0
+                    ? "más"
+                    : delta.difference < 0
+                      ? "menos"
+                      : "de diferencia"}
+                </p>
+                <p className="mt-2 text-[13px] leading-5 text-v3-soft">
+                  Para los {number(b.value.quantity, 6)} {b.value.unit}{" "}
+                  actuales, frente al costo por unidad de la compra anterior.
+                </p>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={download}
+              disabled={!a.ok || (comparison && (!b.ok || !delta?.ok))}
+              className="v3-btn v3-btn--block mt-7"
+            >
+              <Download size={16} aria-hidden="true" /> Descargar resultado CSV
+            </button>
+            <div className="mt-3">
+              <ResultAnnouncement
+                text={summary || "Completa los datos para calcular."}
+              />
+              <CopyResult text={summary} disabled={!summary} />
+            </div>
+            <p role="status" className="mt-2 text-[13px] text-v3-ok">
+              {downloaded ? "CSV preparado. Revisa tus descargas." : ""}
             </p>
-          )}
-          <p className="mt-4 text-xs leading-5 text-[#60687a]">
-            Cálculo orientativo. No incluye flete, merma ni otros gastos. No
-            calcula crédito fiscal ni reemplaza una revisión contable.
-          </p>
+            {downloadError && (
+              <p role="alert" className="mt-3 text-sm leading-6 text-v3-danger">
+                {downloadError}
+              </p>
+            )}
+            <p className="mt-4 text-[13px] leading-5 text-v3-muted">
+              Cálculo orientativo. No incluye flete, merma ni otros gastos. No
+              calcula crédito fiscal ni reemplaza una revisión contable.
+            </p>
+          </div>
         </section>
       </div>
       {a.ok && (
         <section
           aria-label="Desglose del cálculo"
-          className="mt-7 grid gap-5 border-y border-[#dce2ed] py-6 md:grid-cols-[.7fr_1.3fr]"
+          className="v3-card mt-6 max-md:!p-5 grid gap-x-12 gap-y-6 lg:grid-cols-[.7fr_1.3fr] lg:items-center"
         >
           <div>
-            <h2 className="text-lg font-semibold">Sigue la cuenta.</h2>
-            <p className="mt-2 text-sm leading-6 text-[#505b70]">
+            <h2 className="v3-h3">Sigue la cuenta.</h2>
+            <p className="mt-2 text-[15px] leading-6 text-v3-soft">
               {comparison
                 ? "La misma fórmula en ambas compras."
                 : "Del envase al costo que puedes comparar."}{" "}
@@ -813,19 +827,19 @@ export default function PurchaseCostTool({
                     key={label}
                     className="flex flex-wrap items-baseline gap-x-3 gap-y-2 text-lg tabular-nums"
                   >
-                    <span className="w-20 text-sm font-medium text-[#505b70]">
+                    <span className="w-full text-sm font-medium text-v3-muted sm:w-20">
                       {label}
                     </span>
                     <span>
                       {money(result.value.netTotal, result.value.currency)}{" "}
-                      <span className="text-sm text-[#505b70]">netos</span>
+                      <span className="text-sm text-v3-soft">netos</span>
                     </span>
                     <span aria-label="dividido por">÷</span>
                     <span>
                       {number(result.value.quantity, 6)} {result.value.unit}
                     </span>
                     <span>=</span>
-                    <strong className="text-[#343fad]">
+                    <strong className="text-v3-accent">
                       {money(result.value.unitCost, result.value.currency)} /{" "}
                       {result.value.unit}
                     </strong>
@@ -837,13 +851,11 @@ export default function PurchaseCostTool({
       )}
       <ToolDecision kind={comparison ? "variation" : "cost"} />
       <ResourceNextStep path={path} />
-      <section className="mt-16 grid gap-8 border-t border-[#dce2ed] pt-10 md:grid-cols-[0.8fr_1.2fr]">
-        <h2 className="text-2xl font-semibold tracking-tight">
-          La cuenta, sin letra chica.
-        </h2>
-        <div className="space-y-5 leading-7 text-[#505b70]">
+      <section className="v3-block grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
+        <h2 className={toolHeading}>La cuenta, sin letra chica.</h2>
+        <V3Prose>
           <p>
-            <strong className="text-[#171827]">
+            <strong>
               Costo unitario = total neto con descuento ÷ cantidad total.
             </strong>{" "}
             Multiplicamos envases por contenido y convertimos gramos a kilos o
@@ -877,7 +889,7 @@ export default function PurchaseCostTool({
             {comparison ? "Calcular una sola compra" : "Comparar dos compras"}
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
-        </div>
+        </V3Prose>
       </section>
       <ToolQuestions
         faqs={faqs}

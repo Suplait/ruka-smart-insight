@@ -1,3 +1,4 @@
+// No v3 stylesheet here: importing base.css alone splits it into a chunk that loads after the sections' styles.
 import { Helmet } from "react-helmet";
 import { webinarBody, webinarDescription, webinarStyles, webinarTitle } from "@/content/retiredWebinar.mjs";
 

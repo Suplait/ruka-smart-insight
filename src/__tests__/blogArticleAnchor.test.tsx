@@ -4,8 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import BlogArticle from "@/pages/BlogArticle";
 
-vi.mock("@/components/Navbar", () => ({ default: () => null }));
-vi.mock("@/components/Footer", () => ({ default: () => null }));
 vi.mock("@/components/blog/ReadingProgress", () => ({ ReadingProgress: () => null }));
 const originalScrollIntoView = Element.prototype.scrollIntoView;
 const scrollIntoView = vi.fn();
@@ -23,9 +21,12 @@ const open = (hash = "") => render(<MemoryRouter initialEntries={[`/blog/actuali
 describe("article deep links", () => {
   it("resolves the section after article rendering", () => {
     open("#presentacion-desconocida");
-    expect(scrollIntoView).toHaveBeenCalledOnce();
-    expect(scrollIntoView.mock.instances[0]).toBe(document.getElementById("presentacion-desconocida"));
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
+    // The page frame resolves the fragment too: both land on the section, and the article has the last word.
+    const section = document.getElementById("presentacion-desconocida");
+    expect(section).toBeTruthy();
+    expect(scrollIntoView).toHaveBeenCalled();
+    for (const target of scrollIntoView.mock.instances) expect(target).toBe(section);
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ block: "start", behavior: "instant" });
   });
   it("does not alter navigation to an article without a fragment", () => {
     open(); expect(scrollIntoView).not.toHaveBeenCalled();

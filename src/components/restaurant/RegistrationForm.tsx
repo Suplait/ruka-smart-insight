@@ -1,10 +1,8 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { ArrowRight, CreditCard, Clock4, ShieldCheck, Info, HelpCircle, Tag } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { createLeadSubmission, prepareClassicLead, persistClassicLead, finishClassicSlack, type LeadSubmission, type ClassicLeadInput } from "@/services/leadIntake";
@@ -193,115 +191,146 @@ export default function RegistrationForm({
       [name]: value
     }));
   };
-  return <motion.div initial={{
-    opacity: 0,
-    scale: 0.95
-  }} animate={{
-    opacity: 1,
-    scale: 1
-  }} className={`bg-white rounded-xl shadow-xl border p-4 sm:p-6 space-y-4 sm:space-y-6 transition-all duration-300 w-full ${highlightForm ? 'ring-4 ring-primary shadow-2xl scale-105' : ''}`}>
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-xl font-semibold">Agenda una llamada con nuestro equipo 📞</h2>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="cursor-help">
-                  <HelpCircle className="w-4 h-4 text-muted-foreground" />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="max-w-[200px] p-3">
-                <p>En 30 minutos revisamos tu proceso y cómo podría ayudarte Ruka.</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-        <p className="text-base text-muted-foreground font-medium">Cuéntanos tu proceso. En la llamada revisamos qué trabajo puede tomar Ruka y cómo partir.</p>
+  return (
+    <section
+      aria-labelledby="registration-title"
+      className={cn(
+        "v3-card v3-card--panel w-full !p-5 motion-safe:transition-[border-color,box-shadow] motion-safe:duration-300 sm:!p-7",
+        highlightForm && "!border-v3-accent shadow-[0_0_0_3px_var(--v3-brand-wash)]",
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <h2 id="registration-title" className="v3-h3">
+          Agenda una llamada con nuestro equipo
+        </h2>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Sobre la llamada"
+                className="-mr-3 -mt-2 grid h-11 w-11 shrink-0 cursor-help place-items-center rounded-full text-v3-muted hover:text-v3-fg"
+              >
+                <HelpCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-[240px] p-3">
+              <p>En 30 minutos revisamos tu proceso y cómo podría ayudarte Ruka.</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
+      <p className="mt-2 text-[15px] leading-6 text-v3-soft">
+        Cuéntanos tu proceso. En la llamada revisamos qué trabajo puede tomar Ruka y cómo partir.
+      </p>
 
-      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Input id="registration-first-name" name="firstName" placeholder="Nombre" value={formData.firstName} onChange={handleChange} required className="h-10" disabled={isSubmitting} />
-          <Input id="registration-last-name" name="lastName" placeholder="Apellido" value={formData.lastName} onChange={handleChange} required className="h-10" disabled={isSubmitting} />
-        </div>
-        <Input id="registration-email" name="email" type="email" placeholder="Email" value={formData.email} onChange={handleChange} required className="h-10" disabled={isSubmitting} />
-        <div className="relative">
+      <form onSubmit={handleSubmit} className="mt-5 grid gap-3.5 sm:grid-cols-2 sm:gap-x-3">
+        <Field id="registration-first-name" label="Nombre">
+          <input id="registration-first-name" name="firstName" placeholder="Nombre" value={formData.firstName} onChange={handleChange} required className={inputClass} disabled={isSubmitting} />
+        </Field>
+        <Field id="registration-last-name" label="Apellido">
+          <input id="registration-last-name" name="lastName" placeholder="Apellido" value={formData.lastName} onChange={handleChange} required className={inputClass} disabled={isSubmitting} />
+        </Field>
+        <Field id="registration-email" label="Email" wide>
+          <input id="registration-email" name="email" type="email" placeholder="Email" value={formData.email} onChange={handleChange} required className={inputClass} disabled={isSubmitting} />
+        </Field>
+        <Field id="registration-whatsapp" label="WhatsApp" wide>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="relative">
-                  <Input id="registration-whatsapp" name="whatsapp" placeholder="WhatsApp" value={formData.whatsapp} onChange={handleChange} className="h-10 pl-20 pr-10" disabled={isSubmitting} />
-                  <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-sm text-muted-foreground">
-                    <span aria-hidden="true">🇨🇱</span>
-                    <span>+56</span>
-                  </div>
-                  <Info className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <input id="registration-whatsapp" name="whatsapp" placeholder="WhatsApp" value={formData.whatsapp} onChange={handleChange} className={cn(inputClass, "!pl-14 !pr-11")} disabled={isSubmitting} />
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-v3-soft">+56</span>
+                  <Info className="pointer-events-none absolute right-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-v3-muted" aria-hidden="true" />
                 </div>
               </TooltipTrigger>
-              <TooltipContent>
+              <TooltipContent side="bottom">
                 <p>Déjanos tu WhatsApp para contactarte más rápido</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-        </div>
-        <Input id="registration-city" name="ciudad" placeholder="Ciudad" value={formData.ciudad} onChange={handleChange} required className="h-10" disabled={isSubmitting} />
-        <Input id="registration-restaurant-name" name="nombreRestaurante" placeholder="Nombre de tu Empresa" value={formData.nombreRestaurante} onChange={handleChange} required className="h-10" disabled={isSubmitting} />
-        
-        <div className="relative">
+        </Field>
+        <Field id="registration-city" label="Ciudad">
+          <input id="registration-city" name="ciudad" placeholder="Ciudad" value={formData.ciudad} onChange={handleChange} required className={inputClass} disabled={isSubmitting} />
+        </Field>
+        <Field id="registration-restaurant-name" label="Nombre de tu Empresa">
+          <input id="registration-restaurant-name" name="nombreRestaurante" placeholder="Nombre de tu Empresa" value={formData.nombreRestaurante} onChange={handleChange} required className={inputClass} disabled={isSubmitting} />
+        </Field>
+        <Field id="registration-promo-code" label="Código promocional (opcional)" wide>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="relative">
-                  <Input id="registration-promo-code" name="codigoPromocional" placeholder="Código promocional (opcional)" value={formData.codigoPromocional} onChange={handleChange} className="h-10 pl-12 pr-4" disabled={isSubmitting} />
-                  <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <input id="registration-promo-code" name="codigoPromocional" placeholder="Código promocional (opcional)" value={formData.codigoPromocional} onChange={handleChange} className={cn(inputClass, "!pl-11")} disabled={isSubmitting} />
+                  <Tag className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-v3-muted" aria-hidden="true" />
                 </div>
               </TooltipTrigger>
-              <TooltipContent>
+              <TooltipContent side="bottom">
                 <p>¿Tienes un código promocional? Ingrésalo aquí</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-        </div>
-        
-        <div className="flex items-start space-x-2">
-          <Checkbox id="registration-terms" checked={formData.acceptTerms} onCheckedChange={checked => setFormData(prev => ({
-          ...prev,
-          acceptTerms: checked as boolean
-        }))} disabled={isSubmitting} />
-          <label htmlFor="registration-terms" className="text-xs text-muted-foreground leading-relaxed">
-            Acepto los{" "}
-            <Link to="/terms" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
-              términos y condiciones
-            </Link>{" "}
-            y las{" "}
-            <Link to="/privacy" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
-              políticas de privacidad
-            </Link>
+        </Field>
+
+        <div className="flex items-center gap-3 sm:col-span-2">
+          <Checkbox
+            id="registration-terms"
+            checked={formData.acceptTerms}
+            onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, acceptTerms: checked as boolean }))}
+            disabled={isSubmitting}
+            className="relative h-6 w-6 rounded-md border-v3-control bg-v3-sunk before:absolute before:-inset-[11px] data-[state=checked]:border-v3-brand"
+          />
+          <label htmlFor="registration-terms" className="flex min-h-11 items-center text-[13px] leading-relaxed text-v3-soft">
+            <span>
+              Acepto los{" "}
+              <Link to="/terms" className="text-v3-accent underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+                términos y condiciones
+              </Link>{" "}
+              y las{" "}
+              <Link to="/privacy" className="text-v3-accent underline underline-offset-4" target="_blank" rel="noopener noreferrer">
+                políticas de privacidad
+              </Link>
+            </span>
           </label>
         </div>
-        
-        <div className="space-y-3">
-          <Button id="registration-submit" type="submit" className="w-full gap-2 h-10 text-base" disabled={!formData.acceptTerms || isSubmitting}>
+
+        <div className="sm:col-span-2">
+          <button id="registration-submit" type="submit" className="v3-btn v3-btn--block" disabled={!formData.acceptTerms || isSubmitting}>
             {isSubmitting ? <>Procesando...</> : <>
-                Agendar Llamada <ArrowRight className="w-4 h-4" />
+                Agendar Llamada <ArrowRight className="v3-btn__icon" strokeWidth={2.25} aria-hidden="true" />
               </>}
-          </Button>
-          
-          <div className="flex items-center justify-center gap-3 flex-wrap">
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Datos seguros</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-              <Clock4 className="w-3.5 h-3.5" />
-              <span>Sin compromiso</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-gray-500">
-              <CreditCard className="w-3.5 h-3.5" />
-              <span>Sin tarjeta</span>
-            </div>
-          </div>
+          </button>
+
+          <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-v3-muted">
+            <li className="flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              Datos seguros
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Clock4 className="h-4 w-4" aria-hidden="true" />
+              Sin compromiso
+            </li>
+            <li className="flex items-center gap-1.5">
+              <CreditCard className="h-4 w-4" aria-hidden="true" />
+              Sin tarjeta
+            </li>
+          </ul>
         </div>
       </form>
-    </motion.div>;
+    </section>
+  );
+}
+
+/** The visible label says the same as the placeholder, which stays in the markup without being drawn twice. */
+const inputClass = "v3-input placeholder:!text-transparent";
+
+function Field({ id, label, wide = false, children }: { id: string; label: string; wide?: boolean; children: ReactNode }) {
+  return (
+    <div className={wide ? "sm:col-span-2" : undefined}>
+      <label className="v3-label !mb-1.5" htmlFor={id}>
+        {label}
+      </label>
+      {children}
+    </div>
+  );
 }

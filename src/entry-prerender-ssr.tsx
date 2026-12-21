@@ -172,11 +172,54 @@ for (const [routePath, metadata] of Object.entries(internalRoutes)) {
   );
 }
 
+/** Page module of each prerendered route, most specific first. Ruka One and the archived home keep their own delivery. */
+const routeModules: readonly (readonly [route: RegExp, page: string])[] = [
+  [/^\/$/, "V3"],
+  [/^\/about$/, "AboutUs"],
+  [/^\/register$/, "Register"],
+  [/^\/restaurantes$/, "Restaurantes"],
+  [/^\/hoteles$/, "Hoteles"],
+  [/^\/retail$/, "Retail"],
+  [/^\/productos\/ejemplo$/, "ProductoEjemplo"],
+  [/^\/productos\/panel-control$/, "PanelControl"],
+  [/^\/productos\/cuentas-por-pagar$/, "CuentasPorPagar"],
+  [/^\/productos\/registro-de-compras$/, "RegistroDeCompras"],
+  [/^\/productos\/conciliacion-automatica$/, "ConciliacionAutomatica"],
+  [/^\/productos\/stock$/, "Stock"],
+  [/^\/productos\/facturacion-electronica$/, "FacturacionElectronica"],
+  [/^\/integraciones$/, "Integraciones"],
+  [/^\/integraciones\//, "IntegrationGuide"],
+  [/^\/procesos\/registrar-compras-toteat$/, "PurchaseProcessDossier"],
+  [/^\/privacy$/, "PrivacyPolicy"],
+  [/^\/terms$/, "TermsAndConditions"],
+  [/^\/blog$/, "BlogIndex"],
+  [/^\/blog\//, "BlogArticle"],
+  [/^\/casos-de-exito$/, "CaseStudiesIndex"],
+  [/^\/casos-de-exito\//, "CaseStudyDetail"],
+  [/^\/partners$/, "Partners"],
+  [/^\/recursos$/, "Resources"],
+  [/^\/novedades$/, "Updates"],
+  [/^\/proveedores(\/|$)/, "Suppliers"],
+  [/^\/ayuda(\/|$)/, "Help"],
+  [/^\/seguridad$/, "Security"],
+  [/^\/contadores$/, "Accountants"],
+  [/^\/comparar(\/|$)/, "Compare"],
+  [/^\/guias\/compras(\/|$)/, "PurchaseGuides"],
+  [/^\/desarrolladores$/, "Developers"],
+  [/^\/desarrolladores\/guias\//, "ApiGuide"],
+  [/^\/herramientas\/consultar-correo-intercambio-sii$/, "SiiExchangeLookupTool"],
+  [/^\/herramientas\/margen-markup$/, "MarginTool"],
+  [/^\/herramientas\/(costo-unitario|variacion-costos)$/, "PurchaseCostTool"],
+  [/^\/herramientas\/conciliar-factura-orden-recepcion$/, "ReconciliationExample"],
+];
+
 /** Prerendered routes whose lazy chunk and stylesheets are linked in the head: route → key of the Vite manifest. */
-export const routeEntries: Record<string, string> = {
-  "/": "src/pages/V3.tsx",
-  [siiExchangePath]: "src/pages/SiiExchangeLookupTool.tsx",
-};
+export const routeEntries: Record<string, string> = Object.fromEntries(
+  Object.keys(pages).flatMap((route) => {
+    const page = routeModules.find(([pattern]) => pattern.test(route))?.[1];
+    return page ? [[route, `src/pages/${page}.tsx`]] : [];
+  }),
+);
 
 export const prerenderPaths = Object.keys(pages);
 export const blogSitemapEntries = [

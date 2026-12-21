@@ -13,12 +13,12 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
     <section
       id="contrastar-rut"
       aria-labelledby="rut-check-title"
-      className="mt-6 scroll-mt-32 rounded-xl border border-[#dce2ed] p-5 sm:p-7"
+      className="v3-card mt-4 scroll-mt-4"
     >
-      <h3 id="rut-check-title" className="text-lg font-semibold">
+      <h3 id="rut-check-title" className="v3-h3">
         ¿Es el mismo emisor de tu factura?
       </h3>
-      <p className="mt-2 max-w-xl text-sm leading-6 text-[#505b70]">
+      <p className="mt-2 max-w-xl leading-7 text-v3-soft">
         Pega solo el RUT del documento. Lo comparamos con esta ficha, sin subir
         la factura.
       </p>
@@ -31,14 +31,14 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
       >
         <label
           htmlFor="document-rut"
-          className="mb-2 block text-sm font-medium"
+          className="v3-label"
         >
           RUT que aparece en tu documento
         </label>
         <div className="flex flex-wrap gap-2">
           <input
             id="document-rut"
-            className={`${supplierInput} flex-1 basis-48`}
+            className={`${supplierInput} !w-auto min-w-0 flex-1 basis-48`}
             autoComplete="off"
             spellCheck={false}
             maxLength={24}
@@ -51,14 +51,14 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
             aria-invalid={result === "invalid"}
             aria-describedby="rut-check-help rut-check-result"
           />
-          <button className={supplierButton} type="submit">
+          <button className={`${supplierButton} !min-h-12`} type="submit">
             <Search size={16} aria-hidden="true" />
             Comparar RUT
           </button>
           {value && (
             <button
               type="button"
-              className={supplierButton}
+              className={`${supplierButton} !min-h-12`}
               onClick={() => {
                 setValue("");
                 setSubmitted(false);
@@ -72,7 +72,7 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
         </div>
         <p
           id="rut-check-help"
-          className="mt-2 text-xs leading-5 text-[#60687a]"
+          className="v3-hint"
         >
           Con o sin puntos y guion. Comparación local, sin consultar al SII.
           Solo se usa en la búsqueda del directorio si eliges buscarlo.
@@ -84,7 +84,7 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
         aria-atomic="true"
         className={
           submitted
-            ? "mt-4 border-t border-[#d3d9e8] pt-4 text-sm leading-6"
+            ? "mt-5 rounded-v3-md border border-v3-line bg-v3-sunk p-4 text-sm leading-6"
             : "sr-only"
         }
       >
@@ -92,18 +92,18 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
           <p>Escribe el RUT del documento para compararlo.</p>
         )}
         {result === "invalid" && (
-          <p className="text-[#923b25]">
+          <p className="text-v3-danger">
             Revisa el RUT y su dígito verificador. No pudimos reconocer un RUT
             válido.
           </p>
         )}
         {result === "match" && (
           <>
-            <p className="flex items-center gap-2 font-semibold text-[#24573c]">
+            <p className="flex items-center gap-2 font-semibold text-v3-ok">
               <Check size={18} aria-hidden="true" />
               El RUT coincide con esta ficha.
             </p>
-            <p className="mt-1 text-[#505b70]">
+            <p className="mt-1 text-v3-soft">
               Comprueba también la razón social. Esta coincidencia no valida la
               factura ni los datos de pago.
             </p>
@@ -111,15 +111,15 @@ export function SupplierRutCheck({ profile }: { profile: SupplierProfile }) {
         )}
         {result === "different" && (
           <>
-            <p className="font-semibold text-[#923b25]">
+            <p className="font-semibold text-v3-danger">
               Es un RUT distinto al de esta ficha.
             </p>
-            <p className="mt-1 text-[#505b70]">
+            <p className="mt-1 text-v3-soft">
               Puede corresponder a otra razón social. No unas los registros solo
               porque los nombres se parecen.
             </p>
             <Link
-              className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#424ec0] underline underline-offset-4 focus-visible:outline-primary"
+              className="v3-text-link mt-1"
               to={`/proveedores?q=${encodeURIComponent(value.trim())}`}
             >
               Buscar ese RUT en el directorio

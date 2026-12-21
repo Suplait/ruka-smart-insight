@@ -76,6 +76,8 @@ const PurchaseGuide = lazyPage(() => import('./pages/PurchaseGuides'));
 const ApiGuide = lazyPage(() => import('./pages/ApiGuide'));
 const Comparison = lazyPage(() => import('./pages/Compare'));
 const CompareIndex = lazyPage(() => import('./pages/Compare').then(module => ({ default: module.CompareIndex })));
+// The living reference of docs/design-system.md. Only in development: production builds drop the route and its code.
+const DesignSystem = import.meta.env.DEV ? lazyPage(() => import('./pages/DesignSystem')) : null;
 const PurchaseGuidesIndex = lazyPage(() => import('./pages/PurchaseGuides').then(module => ({ default: module.PurchaseGuidesIndex })));
 
 const resetPageScroll = () => {
@@ -200,6 +202,7 @@ const routes = createRoutesFromElements(
     <Route path="/casos-de-exito" element={<CaseStudiesIndex />} />
     <Route path="/casos-de-exito/:slug" element={<CaseStudyDetail />} />
     <Route path="/works/*" element={<LegacyOneRedirect />} />
+    {DesignSystem && <Route path="/design-system" element={<DesignSystem />} />}
     <Route path="*" element={<NotFound />} />
   </>,
 );

@@ -318,10 +318,10 @@ export function V3PageFaq({ faqs, title = "Preguntas frecuentes.", lead }: { faq
   );
 }
 
-/** A light band for real captures and guides: the one paper surface of the page. */
-export function V3PaperBand({ id, children, label }: { id: string; children: ReactNode; label?: string }) {
+/** Groups the guides or the tour of a product under one anchor. Each child brings its own `.v3-section`. */
+export function V3Band({ id, children, label }: { id: string; children: ReactNode; label?: string }) {
   return (
-    <section id={id} data-v3-section={id} aria-label={label} className="v3-section v3-section--paper v3-mkt-paper">
+    <section id={id} data-v3-section={id} aria-label={label} className="v3-mkt-band">
       {children}
     </section>
   );
@@ -329,7 +329,7 @@ export function V3PaperBand({ id, children, label }: { id: string; children: Rea
 
 type V3ProductPageProps = {
   content: V3ProductPageContent;
-  /** Real captures or a guided tour, on the paper band after «Cómo funciona». */
+  /** Real captures or a guided tour, after «Cómo funciona». */
   demo?: ReactNode;
 };
 

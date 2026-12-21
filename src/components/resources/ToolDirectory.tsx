@@ -1,13 +1,15 @@
 import { useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowRight,
   Calculator,
   ArrowLeftRight,
   Percent,
   Files,
   ShieldCheck,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { V3CardLink } from "@/components/v3/ds/V3Surface";
+import { cn } from "@/lib/utils";
+import { toolHeading } from "./ToolActions";
 
 const tools = [
   {
@@ -82,39 +84,40 @@ export function ToolDirectory({ paths }: { paths: string[] }) {
   return (
     <section
       id="calcular"
-      className="mb-16 scroll-mt-28"
+      className="scroll-mt-28"
       aria-labelledby="tools-directory-title"
     >
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <div>
-          <h2
-            id="tools-directory-title"
-            className="text-2xl font-semibold tracking-tight"
-          >
+          <h2 id="tools-directory-title" className={toolHeading}>
             Una pregunta. Una herramienta.
           </h2>
-          <p className="mt-2 text-sm leading-7 text-[#505b70]">
+          <p className="v3-body mt-2">
             Sin cuenta, sin esperar una llamada. Abre una y empieza.
           </p>
         </div>
-        <p className="flex items-center gap-2 text-xs text-[#505b70]">
+        <p className="flex items-center gap-2 text-[13px] text-v3-muted">
           <ShieldCheck size={17} aria-hidden="true" />
           Gratis · Datos procesados en tu navegador
         </p>
       </div>
       {visible.length > 1 && (
-        <div className="mb-6 rounded-xl border border-[#dce2ed] bg-[#f8f9fc] p-4 sm:p-5">
-          <p className="mb-3 text-sm font-semibold">
-            ¿Qué necesitas resolver hoy?
-          </p>
-          <div className="flex flex-wrap gap-2" aria-label="Elegir una tarea">
+        <div className="mb-6">
+          <p className="v3-label">¿Qué necesitas resolver hoy?</p>
+          <div
+            className={cn(
+              "v3-seg",
+              visible.length === tools.length && "v3-seg--tools",
+            )}
+            aria-label="Elegir una tarea"
+          >
             {visible.map((tool) => (
               <button
                 type="button"
                 key={tool.slug}
                 aria-pressed={task === tool.slug}
                 onClick={() => setTask(task === tool.slug ? null : tool.slug)}
-                className="min-h-11 rounded-lg border border-[#d8deea] bg-white px-3 text-sm text-[#505b70] transition-colors duration-150 hover:border-[#a3ade9] focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-[#424ec0] aria-pressed:bg-[#eef0ff] aria-pressed:text-[#343fad] motion-reduce:transition-none"
+                className="v3-seg__item"
               >
                 {tool.task}
               </button>
@@ -122,7 +125,7 @@ export function ToolDirectory({ paths }: { paths: string[] }) {
           </div>
           <p
             role="status"
-            className="mt-3 min-h-6 text-sm leading-6 text-[#505b70]"
+            className="mt-3 min-h-6 text-sm leading-6 text-v3-soft"
           >
             {selected
               ? `${selected.title}: ${selected.tip}`
@@ -130,80 +133,64 @@ export function ToolDirectory({ paths }: { paths: string[] }) {
           </p>
         </div>
       )}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
         {visible.map((tool, index) => (
-          <Link
+          <V3CardLink
             key={tool.slug}
             to={`/herramientas/${tool.slug}`}
-            className={`group flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white transition-[border-color,box-shadow] duration-150 hover:border-[#929fe3] hover:shadow-[0_8px_24px_-16px_#515fee80] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 motion-reduce:transition-none ${selected?.slug === tool.slug ? "border-[#515fee] ring-1 ring-[#515fee]" : "border-[#dce2ed]"}`}
+            className={cn(
+              "v3-card--panel v3-card--flush !flex flex-col",
+              selected?.slug === tool.slug && "!border-v3-accent",
+            )}
           >
-            <div className="flex flex-1 flex-col p-5 sm:p-7">
-              <div className="mb-5 flex items-center justify-between">
-                <tool.icon
-                  size={24}
-                  className="text-[#424ec0]"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <span className="text-xs font-medium tabular-nums text-[#697386]">
+            <div className="flex flex-1 flex-col p-5 sm:p-8">
+              <div className="mb-6 flex items-center justify-between gap-4">
+                <span className="grid size-11 place-items-center rounded-v3-md bg-v3-wash text-v3-accent">
+                  <tool.icon size={22} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="text-[13px] font-medium tabular-nums text-v3-muted">
                   0{index + 1} /{" "}
                   {tool.slug.includes("conciliar")
                     ? "ARCHIVOS CSV"
                     : "CALCULADORA"}
                 </span>
               </div>
-              <h3 className="text-2xl font-semibold leading-tight tracking-tight">
-                {tool.title}
-              </h3>
-              <p className="mt-2 text-sm font-medium text-[#424ec0]">
-                {tool.question}
-              </p>
-              <p className="mt-3 max-w-lg text-sm leading-6 text-[#505b70]">
+              <h3 className="v3-h3">{tool.title}</h3>
+              <p className="mt-2 font-medium text-v3-accent">{tool.question}</p>
+              <p className="mt-3 max-w-lg text-[15px] leading-6 text-v3-soft">
                 {tool.text}
               </p>
-              <dl className="my-6 grid gap-4 border-y border-[#e3e7ef] py-4 sm:grid-cols-2">
+              <dl className="mb-4 mt-6 grid gap-4 border-t border-v3-line pt-5 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs text-[#60687a]">Qué necesitas</dt>
+                  <dt className="text-[13px] text-v3-muted">Qué necesitas</dt>
                   <dd className="mt-1 text-sm font-medium">{tool.needs}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#60687a]">Qué te llevas</dt>
+                  <dt className="text-[13px] text-v3-muted">Qué te llevas</dt>
                   <dd className="mt-1 text-sm font-medium">{tool.output}</dd>
                 </div>
               </dl>
               <div className="mt-auto flex items-center justify-between gap-3">
-                <span className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#424ec0]">
+                <span className="inline-flex min-h-11 items-center gap-2 font-semibold text-v3-accent">
                   {tool.action}
-                  <ArrowUpRight size={18} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </span>
-                <span className="text-xs text-[#60687a]">Sin registro</span>
+                <span className="text-[13px] text-v3-muted">Sin registro</span>
               </div>
             </div>
-            <div
-              className={`flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-7 ${index === 0 ? "bg-[#171827] text-white" : "border-t border-[#e3e7ef] bg-[#f6f7fc]"}`}
-            >
-              <div>
-                <p
-                  className={`text-[11px] font-semibold uppercase tracking-wider ${index === 0 ? "text-[#c7ceff]" : "text-[#60687a]"}`}
-                >
-                  Ejemplo, no datos de un cliente
-                </p>
-                <p
-                  className={`mt-1 text-xs leading-5 ${index === 0 ? "text-[#d4d8e6]" : "text-[#60687a]"}`}
-                >
-                  {tool.context}
-                </p>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-v3-line bg-v3-sunk px-5 py-5 sm:px-8">
+              <div className="text-[13px] leading-5">
+                <p className="text-v3-muted">Ejemplo, no datos de un cliente</p>
+                <p className="mt-0.5 text-v3-soft">{tool.context}</p>
               </div>
-              <p className="text-2xl font-semibold tabular-nums tracking-tight">
+              <p className="text-3xl font-semibold tabular-nums tracking-[-0.03em]">
                 {tool.result}{" "}
-                <span
-                  className={`text-xs font-normal ${index === 0 ? "text-[#d4d8e6]" : "text-[#60687a]"}`}
-                >
+                <span className="text-sm font-normal tracking-normal text-v3-soft">
                   {tool.suffix}
                 </span>
               </p>
             </div>
-          </Link>
+          </V3CardLink>
         ))}
       </div>
     </section>

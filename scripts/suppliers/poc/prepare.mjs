@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { routeAssetTags } from "../../prerender-route-assets.mjs";
 import { auditDirectory, supplierDigest } from "../validate-directory.mjs";
 
 const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
@@ -15,4 +16,6 @@ await writeFile(".supplier-poc/sample.json", JSON.stringify(accepted.map((profil
   profile,
   revision: supplierDigest(profile),
 }))));
-await writeFile(".supplier-poc/template.html", template);
+// The profile's styles live in its lazy chunk: link them, or the server HTML would paint unstyled.
+const assetTags = routeAssetTags(await readJson("dist/.vite/manifest.json"), "src/pages/Suppliers.tsx", template);
+await writeFile(".supplier-poc/template.html", template.replace("</head>", () => `    ${assetTags}\n  </head>`));

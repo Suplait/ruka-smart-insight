@@ -1,103 +1,254 @@
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Info } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Info } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import { MarketingSeo } from "@/components/seo/MarketingSeo";
+import { V3ButtonLink, V3TextLink } from "@/components/v3/ds/V3Actions";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Disclosure } from "@/components/v3/ds/V3Reading";
+import { V3Card } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import guides from "@/content/integrationGuides.json";
+import { cn } from "@/lib/utils";
 import NotFound from "@/pages/NotFound";
+
+/** Heading on the left, its content on the right: the two columns every section of the guide shares. */
+const splitClass = "grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16";
+
+const anchors = [
+  { id: "flow-heading", label: "Recorrido" },
+  { id: "complement-heading", label: "Responsabilidades" },
+  { id: "example-heading", label: "Ejemplo" },
+  { id: "requisitos-conexion", label: "Requisitos y límites" },
+] as const;
 
 export default function IntegrationGuide({ guide: supplied }: { guide?: typeof guides[number] }) {
   const { slug } = useParams();
   const guide = supplied ?? guides.find((item) => item.slug === slug);
   if (!guide) return <NotFound />;
+  const exampleFlow = [guide.example.input, guide.example.action, guide.example.output];
   return (
-    <div className="min-h-screen bg-white text-[#171827]">
-      <MarketingSeo path={`/integraciones/${guide.slug}`} name={`Ruka y ${guide.name}`} title={guide.title} description={guide.description} faqs={guide.faq} />
-      <Navbar />
-      <main>
-        <header className="bg-[#f7f8fc] px-5 pb-14 pt-28 sm:px-8 sm:pb-12 sm:pt-36">
-          <div className="mx-auto max-w-6xl">
-            <Link to="/integraciones" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#505b70] hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"><ArrowLeft size={16} /> Todas las integraciones</Link>
-            <div className="mt-8 grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start lg:gap-12">
-              <div>
-                <div className="mb-7 flex items-center gap-5"><img src={guide.logo} alt={guide.name} className={`h-10 max-w-36 object-contain${guide.slug === "idtecloud" ? " rounded-md bg-[#171827] px-3 py-2" : ""}`} /><span className="border-l border-[#cbd2e2] pl-5 text-sm font-medium text-[#505b70]">Ruka + {guide.name}</span></div>
-                <h1 className="max-w-3xl text-balance text-[clamp(2.1rem,4vw,3.25rem)] font-semibold leading-[1.05] tracking-[-0.04em]">{guide.headline}</h1>
-                <p className="mt-6 max-w-2xl text-lg leading-8 text-[#505b70]">{guide.lead}</p>
-              </div>
-              <div className="rounded-xl bg-[#171827] p-7 text-white sm:p-8">
-                <p className="text-sm font-semibold text-[#c4cbff]">Alcance de esta conexión</p>
-                <p className="mt-4 text-2xl font-semibold">{guide.direction}</p>
-                <p className="mt-4 text-base leading-7 text-[#e0e3ee]">{guide.scope}</p>
-                <p className="mt-6 border-t border-white/20 pt-5 text-sm leading-6 text-[#c4cadb]">Confirmamos los accesos y el alcance para tu empresa antes de implementarlo.</p>
-              </div>
-            </div>
-          </div>
-        </header>
+    <V3PageShell
+      stickyAction={false}
+      seo={<MarketingSeo path={`/integraciones/${guide.slug}`} name={`Ruka y ${guide.name}`} title={guide.title} description={guide.description} faqs={guide.faq} />}
+    >
+      <div className="v3-page">
+        <div className="v3-container">
+          <V3PageHead
+            className="!mb-10"
+            trail={<V3Trail parents={[{ label: "Ruka", to: "/" }, { label: "Integraciones", to: "/integraciones" }]} current={guide.name} />}
+            eyebrow={
+              <span className="mb-3 flex flex-wrap items-center gap-4">
+                {/* The iDTECloud wordmark is half white: it stays on the ink. */}
+                <span className={cn("v3-tile h-14 !px-4", guide.slug === "idtecloud" ? "border border-v3-line !bg-v3-sunk" : "!bg-white")}>
+                  <img src={guide.logo} alt={guide.name} className="h-8 max-w-36 object-contain" />
+                </span>
+                Ruka + {guide.name}
+              </span>
+            }
+            title={guide.headline}
+            lead={guide.lead}
+            aside={
+              <V3Card variant="panel">
+                <p className="v3-small font-semibold text-v3-muted">Alcance de esta conexión</p>
+                <p className="v3-h2 mt-3">{guide.direction}</p>
+                <p className="v3-body mt-4">{guide.scope}</p>
+                <p className="v3-small mt-6 border-t border-v3-line pt-5 text-v3-soft">Confirmamos los accesos y el alcance para tu empresa antes de implementarlo.</p>
+              </V3Card>
+            }
+          />
 
-        <nav aria-label="En esta integración" className="mx-auto flex max-w-6xl flex-wrap gap-x-6 border-b border-[#dce2ed] px-5 py-4 text-sm font-semibold text-[#424ec0] sm:px-0">{[["flow-heading", "Recorrido"], ["complement-heading", "Responsabilidades"], ["example-heading", "Ejemplo"], ["requisitos-conexion", "Requisitos y límites"]].map(([id,label]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center rounded hover:underline focus-visible:outline-primary">{label}</a>)}</nav>
-        <section className="px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="flow-heading">
-          <div className="mx-auto max-w-6xl">
-            <h2 id="flow-heading" className="scroll-mt-28 text-3xl font-semibold tracking-[-0.03em] sm:text-3xl">Qué pasa con la información.</h2>
-            <div className="mt-8 grid overflow-hidden rounded-xl border border-[#dce2ed] sm:grid-cols-2">
-              <div className="p-6 sm:p-8"><h3 className="text-sm font-semibold text-[#60687a]">Qué entra</h3><p className="mt-2 text-lg leading-8 text-[#505b70]">{guide.input}</p></div>
-              <div className="border-t border-[#dce2ed] bg-[#f7f8ff] p-6 sm:border-l sm:border-t-0 sm:p-8"><h3 className="text-sm font-semibold text-primary">Qué queda al final</h3><p className="mt-2 text-lg leading-8 text-[#505b70]">{guide.output}</p></div>
+          <nav aria-label="En esta integración" className="flex flex-wrap gap-x-7 border-t border-v3-line pt-3 text-sm">
+            {anchors.map(({ id, label }) => (
+              <a key={id} href={`#${id}`} className="v3-text-link">
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <section className="pt-14 lg:pt-20" aria-labelledby="flow-heading">
+            <h2 id="flow-heading" className="v3-h2">Qué pasa con la información.</h2>
+            <div className="mt-8 grid items-stretch gap-3 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-5">
+              <V3Card>
+                <h3 className="v3-small font-semibold text-v3-muted">Qué entra</h3>
+                <p className="v3-lead mt-2">{guide.input}</p>
+              </V3Card>
+              <span aria-hidden="true" className="grid place-items-center text-v3-accent">
+                <ArrowDown size={22} className="lg:hidden" />
+                <ArrowRight size={24} className="hidden lg:block" />
+              </span>
+              <V3Card variant="panel">
+                <h3 className="v3-small font-semibold text-v3-accent">Qué queda al final</h3>
+                <p className="v3-lead mt-2 !text-v3-fg">{guide.output}</p>
+              </V3Card>
             </div>
-            <ol className="mt-12 grid gap-9 md:grid-cols-3">
-              {guide.steps.map((step, index) => <li key={step.title}><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eef0ff] text-sm font-semibold text-primary">{index + 1}</span><h3 className="mt-4 text-xl font-semibold">{step.title}</h3><p className="mt-3 text-base leading-7 text-[#505b70]">{step.text}</p></li>)}
+            <ol className="mt-12 grid gap-8 md:grid-cols-3 lg:mt-14 lg:gap-12">
+              {guide.steps.map((step, index) => (
+                <li key={step.title} className="border-t border-v3-line pt-6">
+                  <span className="v3-num text-sm font-semibold text-v3-accent">{index + 1}</span>
+                  <h3 className="v3-h3 mt-3">{step.title}</h3>
+                  <p className="v3-body mt-3">{step.text}</p>
+                </li>
+              ))}
             </ol>
-          </div>
-        </section>
+          </section>
 
-        <section className="border-t border-[#dce2ed] px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="complement-heading">
-          <div className="mx-auto max-w-6xl"><h2 id="complement-heading" className="scroll-mt-28 text-3xl font-semibold tracking-tight sm:text-4xl">Tu sistema sigue en su lugar.</h2><div className="mt-8 grid gap-9 md:grid-cols-2 md:gap-16"><div><h3 className="text-lg font-semibold">Qué permanece en {guide.name}</h3><p className="mt-4 leading-8 text-[#505b70]">{guide.operating.stays}</p></div><div><h3 className="text-lg font-semibold text-[#424ec0]">Qué hace Ruka entre medio</h3><p className="mt-4 leading-8 text-[#505b70]">{guide.operating.ruka}</p></div></div><div className="mt-8 divide-y divide-[#dce2ed] border-y border-[#dce2ed]">{[["Cómo se conecta",guide.operating.method],["Cuándo se actualiza",guide.operating.frequency],["Si algo queda pendiente",guide.operating.failure]].map(([title,text], index) => <details key={title} open={index === 0} className="group"><summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold focus-visible:outline-primary [&::-webkit-details-marker]:hidden">{title}<ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[#60687a] transition-transform group-open:rotate-180 motion-reduce:transition-none" /></summary><p className="max-w-3xl pb-6 leading-7 text-[#505b70]">{text}</p></details>)}</div><p className="mt-6 text-sm leading-7 text-[#505b70]">Un logo no implica que todos los módulos estén conectados. Confirmamos las funciones y permisos de tu cuenta antes de activar el proceso.</p></div>
-        </section>
-
-        <section className="bg-[#eef0ff] px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="example-heading">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-16">
-            <div><p className="text-sm font-semibold text-[#424ec0]">Un ejemplo de uso</p><h2 id="example-heading" className="scroll-mt-28 mt-4 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{guide.example.title}</h2><p className="mt-5 text-base leading-8 text-[#505b70]">{guide.example.text}</p></div>
-            <div className="flex flex-col justify-center gap-5" aria-label="Flujo del ejemplo">
-              {[guide.example.input, guide.example.action, guide.example.output].map((text, index) => <div key={text} className="flex items-center gap-4 border-b border-[#c9cfee] pb-5"><span aria-hidden="true" className="text-[#424ec0]">{index === 2 ? <Check size={24} /> : <ArrowRight size={24} />}</span><p className="text-lg font-medium">{text}</p></div>)}
-              <Link to={guide.guide.href} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#424ec0] underline underline-offset-4">{guide.guide.label}<ArrowRight size={16} /></Link>
+          <section className={cn("v3-block", splitClass)} aria-labelledby="complement-heading">
+            <div>
+              <h2 id="complement-heading" className="v3-h2">Tu sistema sigue en su lugar.</h2>
+              <p className="v3-small mt-5 max-w-[52ch] text-v3-soft">Un logo no implica que todos los módulos estén conectados. Confirmamos las funciones y permisos de tu cuenta antes de activar el proceso.</p>
             </div>
-          </div>
-        </section>
-
-        <section id="requisitos-conexion" className="scroll-mt-28 px-5 py-16 sm:px-8 sm:py-20">
-          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-20">
-            <div><h2 className="text-2xl font-semibold">Lo que necesitamos para partir.</h2><ul className="mt-6 space-y-5">{guide.requirements.map((text) => <li key={text} className="flex gap-3 text-base leading-7 text-[#505b70]"><Check className="mt-1 shrink-0 text-primary" size={19} />{text}</li>)}</ul></div>
-            <div><h2 className="text-2xl font-semibold">Lo que esta conexión no implica.</h2><ul className="mt-6 space-y-5">{guide.limits.map((text) => <li key={text} className="flex gap-3 text-base leading-7 text-[#505b70]"><Info className="mt-1 shrink-0 text-[#68738a]" size={19} />{text}</li>)}</ul></div>
-          </div>
-        </section>
-
-        {guide.slug === "sii" && <section className="border-t border-[#dce2ed] px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="missing-detail-title">
-          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-            <div><p className="text-sm font-semibold text-[#424ec0]">Cuando falta información</p><h2 id="missing-detail-title" className="mt-4 scroll-mt-28 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">La factura aparece. Los productos, no.</h2><p className="mt-5 text-base leading-8 text-[#505b70]">Tener folio, proveedor y monto permite identificar la compra. No significa que tengas sus cantidades, unidades y precios por línea para actualizar costos o stock.</p></div>
-            <div className="space-y-6 text-base leading-8 text-[#505b70]">
-              <ol className="space-y-6">
-                <li><h3 className="font-semibold text-[#171827]">1. Identifica qué falta.</h3><p>Compara el documento con lo que necesita el siguiente paso: nombre del producto, cantidad, unidad y precio. Marca lo desconocido como pendiente; no como cero.</p></li>
-                <li><h3 className="font-semibold text-[#171827]">2. Busca una fuente que contenga las líneas.</h3><p>Revisa si tienes el XML o un PDF legible. Si ninguno trae el detalle, pídelo al proveedor indicando el folio. Un comprobante de pago no reemplaza la descripción de lo comprado.</p></li>
-                <li><h3 className="font-semibold text-[#171827]">3. Confirma antes de continuar.</h3><p>Compras confirma el detalle; operación, las unidades y lo recibido. Solo entonces puedes definir qué información está lista para alimentar otro sistema.</p></li>
-              </ol>
-              <blockquote className="rounded-xl bg-[#f7f8fc] p-6"><p className="text-sm font-semibold text-[#171827]">Un mensaje que puedes adaptar</p><p className="mt-2">«Tenemos registrada la factura [folio], pero nos falta el detalle de productos, cantidades y unidades. ¿Nos puedes enviar su XML o el documento donde figuren esas líneas?»</p></blockquote>
-              <p className="text-sm leading-7">No compartas credenciales del SII para resolverlo. <Link to="/blog/actualizar-costos-precios-proveedores#presentacion-desconocida" className="font-semibold text-[#424ec0] underline underline-offset-4">Si el detalle llegó pero la unidad no está clara, revisa cómo tratar cajas y kilos.</Link></p>
+            <div>
+              <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+                <div>
+                  <h3 className="font-semibold text-v3-fg">Qué permanece en {guide.name}</h3>
+                  <p className="v3-body mt-3">{guide.operating.stays}</p>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-v3-accent">Qué hace Ruka entre medio</h3>
+                  <p className="v3-body mt-3">{guide.operating.ruka}</p>
+                </div>
+              </div>
+              <div className="v3-disclosures mt-10">
+                {[["Cómo se conecta", guide.operating.method], ["Cuándo se actualiza", guide.operating.frequency], ["Si algo queda pendiente", guide.operating.failure]].map(([title, text], index) => (
+                  <V3Disclosure key={title} summary={title} open={index === 0}>
+                    <p>{text}</p>
+                  </V3Disclosure>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>}
+          </section>
 
-        {guide.slug === "toteat" && <section className="border-t border-[#dce2ed] px-5 py-14 sm:px-8" aria-labelledby="dossier-title">
-          <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-center md:justify-between"><div className="max-w-2xl"><p className="text-sm font-semibold text-[#424ec0]">Para trabajar con tu equipo</p><h2 id="dossier-title" className="mt-3 text-3xl font-semibold tracking-[-0.03em]">Una compra, desde el origen hasta el resultado.</h2><p className="mt-4 text-base leading-8 text-[#505b70]">Qué datos reunir y qué revisar para registrar tus compras en Toteat. Incluye una hoja práctica para organizar el proceso con tu equipo.</p></div><Link to="/procesos/registrar-compras-toteat" className="inline-flex min-h-12 shrink-0 items-center gap-3 rounded-full border border-[#cbd2e2] px-6 font-semibold text-[#424ec0] hover:bg-[#f7f8fc] focus-visible:ring-2 focus-visible:ring-primary">Ver la guía <ArrowRight size={18} /></Link></div>
-        </section>}
+          <section className="mt-16 lg:mt-24" aria-labelledby="example-heading">
+            <V3Card variant="panel" className="grid gap-10 lg:grid-cols-2 lg:gap-16 lg:!p-12">
+              <div>
+                <p className="v3-page-head__eyebrow">Un ejemplo de uso</p>
+                <h2 id="example-heading" className="v3-h2">{guide.example.title}</h2>
+                <p className="v3-body mt-5">{guide.example.text}</p>
+              </div>
+              <div className="flex flex-col justify-center" aria-label="Flujo del ejemplo">
+                {exampleFlow.map((text, index) => {
+                  const done = index === exampleFlow.length - 1;
+                  return (
+                    <div key={text} className="flex items-center gap-4 border-b border-v3-line py-5 first:pt-0">
+                      <span aria-hidden="true" className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", done ? "bg-v3-ok-wash text-v3-ok" : "bg-v3-wash text-v3-accent")}>
+                        {done ? <Check size={18} /> : <ArrowDown size={18} />}
+                      </span>
+                      <p className="font-medium text-v3-fg md:text-lg">{text}</p>
+                    </div>
+                  );
+                })}
+                <V3TextLink to={guide.guide.href} className="mt-5 self-start">
+                  {guide.guide.label}
+                </V3TextLink>
+              </div>
+            </V3Card>
+          </section>
 
-        <section className="border-t border-[#dce2ed] px-5 py-14 sm:px-8">
-          <div className="mx-auto max-w-6xl"><h2 className="text-3xl font-semibold tracking-[-0.03em]">Antes de conectarlo.</h2><div className="mt-7 divide-y divide-[#dce2ed]">{guide.faq.map((faq) => <details key={faq.question} className="py-5"><summary className="cursor-pointer text-lg font-semibold focus-visible:ring-2 focus-visible:ring-primary">{faq.question}</summary><p className="max-w-3xl pt-4 text-base leading-7 text-[#505b70]">{faq.answer}</p></details>)}</div>
-            <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-[#505b70]">{guide.sources.map((source) => <a key={source.url} href={source.url} className="underline underline-offset-4 hover:text-primary">{source.label}</a>)}</div>
-          </div>
-        </section>
-        <section className="px-5 pb-20 pt-5 sm:px-8">
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-7 rounded-xl bg-[#171827] p-7 text-white sm:p-10 md:flex-row md:items-center"><div><h2 className="text-2xl font-semibold">¿Cómo sería con tu operación?</h2><p className="mt-3 max-w-xl text-base leading-7 text-[#c4cadb]">Revisamos el proceso, los accesos y qué trabajo puede hacer Ruka.</p></div><div className="flex shrink-0 flex-col gap-4"><Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-primary px-6 font-semibold focus-visible:ring-2 focus-visible:ring-white">Agendar 30 min <ArrowRight size={18} /></Link><Link to={guide.product.href} className="text-center text-sm text-[#d1d6ed] underline underline-offset-4">{guide.product.label}</Link></div></div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+          <section id="requisitos-conexion" className="mt-16 grid gap-4 lg:mt-24 lg:grid-cols-2 lg:gap-6">
+            <V3Card>
+              <h2 className="v3-h3">Lo que necesitamos para partir.</h2>
+              <ul className="mt-6 grid gap-4">
+                {guide.requirements.map((text) => (
+                  <li key={text} className="flex gap-3 leading-relaxed text-v3-soft">
+                    <Check className="mt-1 shrink-0 text-v3-ok" size={18} aria-hidden="true" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </V3Card>
+            <V3Card variant="dashed">
+              <h2 className="v3-h3">Lo que esta conexión no implica.</h2>
+              <ul className="mt-6 grid gap-4">
+                {guide.limits.map((text) => (
+                  <li key={text} className="flex gap-3 leading-relaxed text-v3-soft">
+                    <Info className="mt-1 shrink-0 text-v3-muted" size={18} aria-hidden="true" />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+            </V3Card>
+          </section>
+
+          {guide.slug === "sii" && (
+            <section className={cn("v3-block", splitClass)} aria-labelledby="missing-detail-title">
+              <div>
+                <p className="v3-page-head__eyebrow">Cuando falta información</p>
+                <h2 id="missing-detail-title" className="v3-h2">La factura aparece. Los productos, no.</h2>
+                <p className="v3-body mt-5">Tener folio, proveedor y monto permite identificar la compra. No significa que tengas sus cantidades, unidades y precios por línea para actualizar costos o stock.</p>
+              </div>
+              <div>
+                <ol>
+                  <li className="border-b border-v3-line pb-6">
+                    <h3 className="font-semibold text-v3-fg">1. Identifica qué falta.</h3>
+                    <p className="v3-body mt-2">Compara el documento con lo que necesita el siguiente paso: nombre del producto, cantidad, unidad y precio. Marca lo desconocido como pendiente; no como cero.</p>
+                  </li>
+                  <li className="border-b border-v3-line py-6">
+                    <h3 className="font-semibold text-v3-fg">2. Busca una fuente que contenga las líneas.</h3>
+                    <p className="v3-body mt-2">Revisa si tienes el XML o un PDF legible. Si ninguno trae el detalle, pídelo al proveedor indicando el folio. Un comprobante de pago no reemplaza la descripción de lo comprado.</p>
+                  </li>
+                  <li className="py-6">
+                    <h3 className="font-semibold text-v3-fg">3. Confirma antes de continuar.</h3>
+                    <p className="v3-body mt-2">Compras confirma el detalle; operación, las unidades y lo recibido. Solo entonces puedes definir qué información está lista para alimentar otro sistema.</p>
+                  </li>
+                </ol>
+                <blockquote className="v3-card v3-card--sunk">
+                  <p className="v3-small font-semibold text-v3-accent">Un mensaje que puedes adaptar</p>
+                  <p className="v3-body mt-2">«Tenemos registrada la factura [folio], pero nos falta el detalle de productos, cantidades y unidades. ¿Nos puedes enviar su XML o el documento donde figuren esas líneas?»</p>
+                </blockquote>
+                <p className="v3-small mt-6 max-w-[66ch] leading-relaxed text-v3-soft">
+                  No compartas credenciales del SII para resolverlo.{" "}
+                  <Link to="/blog/actualizar-costos-precios-proveedores#presentacion-desconocida" className="font-semibold text-v3-accent underline underline-offset-4">
+                    Si el detalle llegó pero la unidad no está clara, revisa cómo tratar cajas y kilos.
+                  </Link>
+                </p>
+              </div>
+            </section>
+          )}
+
+          {guide.slug === "toteat" && (
+            <section className="v3-block flex flex-col items-start gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16" aria-labelledby="dossier-title">
+              <div>
+                <p className="v3-page-head__eyebrow">Para trabajar con tu equipo</p>
+                <h2 id="dossier-title" className="v3-h2">Una compra, desde el origen hasta el resultado.</h2>
+                <p className="v3-body mt-5">Qué datos reunir y qué revisar para registrar tus compras en Toteat. Incluye una hoja práctica para organizar el proceso con tu equipo.</p>
+              </div>
+              <V3ButtonLink to="/procesos/registrar-compras-toteat" variant="ghost" className="shrink-0">
+                Ver la guía
+              </V3ButtonLink>
+            </section>
+          )}
+
+          <section className={cn("v3-block", splitClass)}>
+            <h2 className="v3-h2">Antes de conectarlo.</h2>
+            <div>
+              <div className="v3-disclosures">
+                {guide.faq.map((faq) => (
+                  <V3Disclosure key={faq.question} summary={faq.question}>
+                    <p>{faq.answer}</p>
+                  </V3Disclosure>
+                ))}
+              </div>
+              <div className="mt-5 flex flex-wrap gap-x-7 text-sm">
+                {guide.sources.map((source) => (
+                  <a key={source.url} href={source.url} className="inline-flex min-h-11 items-center text-v3-soft underline decoration-v3-control underline-offset-4 hover:text-v3-accent">
+                    {source.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="v3-next flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+            <div>
+              <h2 className="v3-h2">¿Cómo sería con tu operación?</h2>
+              <p className="v3-body mt-4">Revisamos el proceso, los accesos y qué trabajo puede hacer Ruka.</p>
+            </div>
+            <div className="flex shrink-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
+              <V3ButtonLink to="/register">Agendar 30 min</V3ButtonLink>
+              <V3TextLink to={guide.product.href}>{guide.product.label}</V3TextLink>
+            </div>
+          </section>
+        </div>
+      </div>
+    </V3PageShell>
   );
 }

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Download } from "lucide-react";
-import { Link } from "react-router-dom";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { ArrowRight, Check, Copy, Download } from "lucide-react";
 import { MarketingSeo } from "@/components/seo/MarketingSeo";
+import { V3ButtonLink } from "@/components/v3/ds/V3Actions";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Card } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 
 export const purchaseDossierPath = "/procesos/registrar-compras-toteat";
 export const purchaseDossierTitle = "Registrar compras en Toteat: guía para tu equipo | Ruka";
@@ -33,6 +34,36 @@ const decisionFields = [
   "Primer paso y responsable",
 ];
 
+const splitClass = "grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16";
+
+/** On paper the guide switches to the light tokens of the system and leaves out everything that only works on screen. */
+const printStyles = `@media print {
+  html:has(.process-dossier), .v3-root:has(.process-dossier) {
+    --v3-bg: white; --v3-bg-raise: white; --v3-bg-sunk: white;
+    --v3-fg: var(--v3-paper-ink); --v3-fg-soft: var(--v3-paper-soft); --v3-fg-muted: var(--v3-paper-soft);
+    --v3-line: var(--v3-paper-line); --v3-line-strong: var(--v3-paper-line-strong); --v3-control: var(--v3-paper-line-strong);
+    --v3-brand-soft: var(--v3-paper-accent); --v3-window-shadow: none;
+    color-scheme: light;
+  }
+  html:has(.process-dossier), html:has(.process-dossier) body { background: white !important; }
+  body:has(.process-dossier) #root > :not(:has(.process-dossier)) { display: none !important; }
+  .v3-root:has(.process-dossier) > :not(.v3-main), .process-dossier .dossier-screen { display: none !important; }
+  .process-dossier.v3-page { padding: 0 !important; }
+  .process-dossier.v3-page::before, .process-dossier.v3-page::after { display: none; }
+  .process-dossier > .v3-container { max-width: none; padding: 0; font-size: 10pt; }
+  .process-dossier header { margin: 0 !important; padding: 0 0 18pt !important; }
+  .process-dossier h1 { font-size: 28pt !important; }
+  .process-dossier h2 { font-size: 19pt !important; break-after: avoid; }
+  .process-dossier section { margin: 0 !important; padding: 18pt 0 !important; }
+  .process-dossier p { font-size: 10pt !important; line-height: 1.55 !important; }
+  .process-dossier .v3-card { padding: 12pt; background: none; }
+  .process-dossier ol { grid-template-columns: 1fr 1fr; }
+  .process-dossier figure, .process-dossier li, .process-dossier tr, .process-dossier .v3-card { break-inside: avoid; }
+  .process-dossier .decision-sheet { break-before: page; }
+  .process-dossier .decision-field { min-height: 48pt; }
+  .process-dossier .dossier-print-url { display: block !important; overflow-wrap: anywhere; }
+}`;
+
 export default function PurchaseProcessDossier() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "fallback">("idle");
   async function copyLink() {
@@ -44,102 +75,130 @@ export default function PurchaseProcessDossier() {
     }
   }
   return (
-    <div className="process-dossier bg-white text-[#171827]">
-      <MarketingSeo path={purchaseDossierPath} title={purchaseDossierTitle} description={purchaseDossierDescription} name="Registrar compras en Toteat" />
-      <style>{`@media print {
-        body:has(.process-dossier) { background: white !important; }
-        body:has(.process-dossier) #root > :not(:has(.process-dossier)) { display: none !important; }
-        .process-dossier .dossier-screen, .process-dossier nav, .process-dossier footer { display: none !important; }
-        .process-dossier header { padding: 0 0 18pt !important; background: white !important; }
-        .process-dossier main { font-size: 10pt; }
-        .process-dossier h1 { font-size: 28pt !important; }
-        .process-dossier h2 { font-size: 19pt !important; break-after: avoid; }
-        .process-dossier section { padding: 18pt 0 !important; }
-        .process-dossier p { font-size: 10pt !important; line-height: 1.55 !important; }
-        .process-dossier figure, .process-dossier li, .process-dossier tr { break-inside: avoid; }
-        .process-dossier .decision-sheet { break-before: page; }
-        .process-dossier .decision-field { min-height: 48pt; }
-        .process-dossier .dossier-print-url { display: block !important; overflow-wrap: anywhere; }
-      }`}</style>
-      <div className="dossier-screen"><Navbar /></div>
-      <main id="dossier-main">
-        <header className="bg-[#f7f8fc] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36">
-          <div className="mx-auto max-w-6xl">
-            <Link to="/integraciones/toteat" className="dossier-screen inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#505b70] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><ArrowLeft size={16} /> Ruka y Toteat</Link>
-            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_16rem] lg:gap-16">
-              <div>
-                <p className="text-sm font-semibold text-[#424ec0]">Guía de compras · Ruka y Toteat</p>
-                <h1 className="mt-5 max-w-4xl text-balance text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[1.08] tracking-[-0.04em]">Llevar una compra a Toteat sin volver a ingresarla a mano.</h1>
-                <p className="mt-6 max-w-2xl text-lg leading-8 text-[#505b70]">Si tu equipo vuelve a digitar cada compra en el POS, empieza por ordenar ese recorrido. Esta guía te ayuda a identificar los datos, las equivalencias y las revisiones que necesitas.</p>
-              </div>
-              <aside className="border-t border-[#dce2ed] pt-5 lg:self-end" aria-label="Qué encontrarás en esta guía">
-                <p className="text-sm font-semibold">Para trabajar con tu equipo</p>
-                <p className="mt-3 text-sm leading-6 text-[#505b70]">Qué preparar, qué revisar y una hoja para organizar tu proceso. Descárgala o compártela con quien lleva las compras.</p>
-              </aside>
+    <V3PageShell
+      stickyAction={false}
+      seo={<MarketingSeo path={purchaseDossierPath} title={purchaseDossierTitle} description={purchaseDossierDescription} name="Registrar compras en Toteat" />}
+    >
+      <style>{printStyles}</style>
+      <div className="process-dossier v3-page">
+        {/* scripts/generate-process-dossier-pdf.py reads this element: one header and four sections as direct children. */}
+        <div id="dossier-main" className="v3-container">
+          <V3PageHead
+            trail={
+              <V3Trail
+                className="dossier-screen"
+                parents={[{ label: "Ruka", to: "/" }, { label: "Integraciones", to: "/integraciones" }, { label: "Ruka y Toteat", to: "/integraciones/toteat" }]}
+                current="Registrar compras en Toteat"
+              />
+            }
+            eyebrow="Guía de compras · Ruka y Toteat"
+            title="Llevar una compra a Toteat sin volver a ingresarla a mano."
+            lead="Si tu equipo vuelve a digitar cada compra en el POS, empieza por ordenar ese recorrido. Esta guía te ayuda a identificar los datos, las equivalencias y las revisiones que necesitas."
+            aside={
+              <V3Card as="aside" variant="panel" className="lg:ml-auto lg:max-w-md" aria-label="Qué encontrarás en esta guía">
+                <p className="font-semibold text-v3-fg">Para trabajar con tu equipo</p>
+                <p className="v3-body mt-3">Qué preparar, qué revisar y una hoja para organizar tu proceso. Descárgala o compártela con quien lleva las compras.</p>
+              </V3Card>
+            }
+          >
+            <div className="dossier-screen v3-page-head__actions !gap-3">
+              <a href="#hoja-decision" className="v3-btn">
+                Ir a la hoja de decisión <ArrowRight className="v3-btn__icon" strokeWidth={2.25} aria-hidden="true" />
+              </a>
+              <button type="button" onClick={copyLink} className="v3-btn v3-btn--ghost">
+                {copyState === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {copyState === "copied" ? "Enlace copiado" : "Copiar enlace"}
+              </button>
+              <a href="/expedientes/registrar-compras-toteat.pdf" download className="v3-text-link sm:ml-3">
+                <Download size={16} aria-hidden="true" /> Descargar PDF
+              </a>
             </div>
-            <div className="dossier-screen mt-8 flex flex-wrap items-center gap-3">
-              <a href="#hoja-decision" className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#171827] px-6 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Ir a la hoja de decisión <ArrowRight size={17} /></a>
-              <button type="button" onClick={copyLink} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#cbd2e2] px-5 text-sm font-semibold hover:bg-white focus-visible:ring-2 focus-visible:ring-primary">{copyState === "copied" ? <Check size={16} /> : <Copy size={16} />} {copyState === "copied" ? "Enlace copiado" : "Copiar enlace"}</button>
-              <a href="/expedientes/registrar-compras-toteat.pdf" download className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold hover:bg-white focus-visible:ring-2 focus-visible:ring-primary"><Download size={16} /> Descargar PDF</a>
-            </div>
-            <p role="status" aria-live="polite" className="dossier-screen mt-3 text-sm text-[#505b70]">{copyState === "copied" ? "Puedes compartir la guía con tu equipo." : copyState === "fallback" ? "No pudimos copiarlo. Selecciona el enlace de abajo para compartirlo." : "Sin registro. Puedes compartirlo o imprimirlo."}</p>
-            {copyState === "fallback" && <input aria-label="Enlace para compartir" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} className="dossier-screen mt-3 min-h-11 w-full rounded border border-[#cbd2e2] bg-white p-3 text-sm" />}
+            <p role="status" aria-live="polite" className="dossier-screen v3-small mt-3 text-v3-muted">{copyState === "copied" ? "Puedes compartir la guía con tu equipo." : copyState === "fallback" ? "No pudimos copiarlo. Selecciona el enlace de abajo para compartirlo." : "Sin registro. Puedes compartirlo o imprimirlo."}</p>
+            {copyState === "fallback" && <input aria-label="Enlace para compartir" readOnly value={shareUrl} onFocus={(event) => event.currentTarget.select()} className="dossier-screen v3-input mt-3 max-w-xl" />}
             <p className="dossier-print-url hidden">{shareUrl}</p>
-          </div>
-        </header>
+          </V3PageHead>
 
-        <section className="px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="scope-title">
-          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[16rem_1fr] lg:gap-16">
-            <div><h2 id="scope-title" className="text-3xl font-semibold tracking-[-0.03em]">Empieza por una compra.</h2></div>
-            <div className="max-w-3xl space-y-5 text-base leading-8 text-[#505b70]">
-              <p>Toma una compra habitual y sigue su recorrido: dónde llega la factura, quién revisa lo recibido y cómo termina registrada en Toteat. Ahí aparecen los pasos que tu equipo repite a mano.</p>
-              <p className="font-medium text-[#171827]">La meta: que cada producto quede registrado con la cantidad, la unidad y el local que corresponden.</p>
-              <div className="grid gap-6 border-y border-[#dce2ed] py-6 sm:grid-cols-2">
-                <div><h3 className="font-semibold text-[#171827]">Lo que se repite</h3><p className="mt-2">Copiar productos, convertir unidades y volver a ingresar cantidades. Anota qué pasos podrías dejar de hacer una vez definidas las reglas.</p></div>
-                <div><h3 className="font-semibold text-[#171827]">Lo que necesita una decisión</h3><p className="mt-2">Un producto nuevo, una entrega incompleta o una unidad desconocida. Define quién lo resuelve antes de continuar.</p></div>
-              </div>
-              <p>Ruka puede enviar compras a Toteat en operaciones habilitadas. Revisamos contigo el acceso y la relación entre productos, unidades y locales para definir el alcance de tu operación.</p>
+          <section className={`v3-block ${splitClass}`} aria-labelledby="scope-title">
+            <div>
+              <h2 id="scope-title" className="v3-h2">Empieza por una compra.</h2>
             </div>
-          </div>
-        </section>
+            <div>
+              <p className="v3-body">Toma una compra habitual y sigue su recorrido: dónde llega la factura, quién revisa lo recibido y cómo termina registrada en Toteat. Ahí aparecen los pasos que tu equipo repite a mano.</p>
+              <p className="v3-lead mt-6 font-medium !text-v3-fg">La meta: que cada producto quede registrado con la cantidad, la unidad y el local que corresponden.</p>
+              <div className="mt-8 grid gap-4 md:grid-cols-2">
+                <V3Card>
+                  <h3 className="font-semibold text-v3-fg">Lo que se repite</h3>
+                  <p className="v3-body mt-2">Copiar productos, convertir unidades y volver a ingresar cantidades. Anota qué pasos podrías dejar de hacer una vez definidas las reglas.</p>
+                </V3Card>
+                <V3Card variant="dashed">
+                  <h3 className="font-semibold text-v3-fg">Lo que necesita una decisión</h3>
+                  <p className="v3-body mt-2">Un producto nuevo, una entrega incompleta o una unidad desconocida. Define quién lo resuelve antes de continuar.</p>
+                </V3Card>
+              </div>
+              <p className="v3-body mt-8">Ruka puede enviar compras a Toteat en operaciones habilitadas. Revisamos contigo el acceso y la relación entre productos, unidades y locales para definir el alcance de tu operación.</p>
+            </div>
+          </section>
 
-        <section className="border-y border-[#dce2ed] bg-[#f7f8fc] px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="detail-title">
-          <div className="mx-auto max-w-6xl">
-            <div className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:gap-16">
-              <div><h2 id="detail-title" className="text-3xl font-semibold tracking-[-0.03em]">La factura y lo que recibes no siempre coinciden.</h2><p className="mt-5 text-base leading-7 text-[#505b70]">Una entrega puede llegar incompleta o con otra cantidad. Conviene resolver esa diferencia antes de preparar el registro.</p></div>
+          <section className="v3-block" aria-labelledby="detail-title">
+            <div className={splitClass}>
+              <div>
+                <h2 id="detail-title" className="v3-h2">La factura y lo que recibes no siempre coinciden.</h2>
+                <p className="v3-body mt-5">Una entrega puede llegar incompleta o con otra cantidad. Conviene resolver esa diferencia antes de preparar el registro.</p>
+              </div>
               <figure>
-                <a href="/assets/process-evidence/recepcion-demo.jpg" className="block rounded-xl focus-visible:ring-2 focus-visible:ring-primary" aria-label="Abrir captura de recepción en tamaño completo"><img src="/assets/process-evidence/recepcion-demo.jpg" width="840" height="315" loading="lazy" alt="Demo de recepción: tomate cherry, esperado 16 kilos, y queso mantecoso, esperado 22 kilos, con campos de cantidad recibida e incidencia." className="h-auto w-full rounded-xl border border-[#dce2ed] bg-white" /></a>
-                <figcaption className="mt-4 text-sm leading-6 text-[#505b70]">Recepción de productos en <a href="https://prueba.ruka.ai" className="underline underline-offset-4">la demo de Ruka</a>, con datos de ejemplo. Puedes abrir la imagen para ver el detalle.</figcaption>
+                <a href="/assets/process-evidence/recepcion-demo.jpg" className="v3-shot block rounded-v3-lg" aria-label="Abrir captura de recepción en tamaño completo"><img src="/assets/process-evidence/recepcion-demo.jpg" width="840" height="315" loading="lazy" alt="Demo de recepción: tomate cherry, esperado 16 kilos, y queso mantecoso, esperado 22 kilos, con campos de cantidad recibida e incidencia." className="h-auto w-full" /></a>
+                <figcaption className="v3-small mt-4 text-v3-muted">Recepción de productos en <a href="https://prueba.ruka.ai" className="text-v3-accent underline underline-offset-4">la demo de Ruka</a>, con datos de ejemplo. Puedes abrir la imagen para ver el detalle.</figcaption>
               </figure>
             </div>
-            <dl className="mt-10 divide-y divide-[#dce2ed]">
-              {preparation.map(([title, detail, owner]) => <div key={title} className="grid gap-2 py-5 sm:grid-cols-[12rem_1fr] sm:gap-8 lg:grid-cols-[16rem_1fr_12rem] lg:gap-16"><dt className="font-semibold">{title}</dt><dd className="max-w-2xl text-base leading-7 text-[#505b70]">{detail}</dd><dd className="text-sm leading-7 text-[#505b70]">Confirma: {owner}</dd></div>)}
+            <dl className="mt-12 border-t border-v3-line lg:mt-16">
+              {preparation.map(([title, detail, owner]) => (
+                <div key={title} className="grid gap-2 border-b border-v3-line py-6 md:grid-cols-[13rem_minmax(0,1fr)_12rem] md:gap-8 lg:grid-cols-[16rem_minmax(0,1fr)_16rem] lg:gap-12">
+                  <dt className="font-semibold text-v3-fg">{title}</dt>
+                  <dd className="v3-body">{detail}</dd>
+                  <dd className="v3-small pt-0.5 text-v3-accent">Confirma: {owner}</dd>
+                </div>
+              ))}
             </dl>
-            <p className="mt-5 text-sm leading-6 text-[#505b70]">No envíes contraseñas ni facturas de clientes por un formulario público. La primera conversación puede hacerse sin ellas.</p>
-          </div>
-        </section>
+            <p className="v3-small mt-6 max-w-[70ch] text-v3-muted">No envíes contraseñas ni facturas de clientes por un formulario público. La primera conversación puede hacerse sin ellas.</p>
+          </section>
 
+          <section className="v3-block" aria-labelledby="acceptance-title">
+            <h2 id="acceptance-title" className="v3-h2">Antes de dar la compra por cerrada.</h2>
+            <p className="v3-body mt-5">Estas cuatro revisiones te ayudan a encontrar diferencias a tiempo y evitar que otra persona tenga que reconstruir la compra después.</p>
+            <ol className="mt-10 grid gap-4 md:grid-cols-2">
+              {acceptance.map(([title, text], index) => (
+                <V3Card as="li" key={title}>
+                  <span className="v3-num text-sm font-semibold text-v3-accent">0{index + 1}</span>
+                  <h3 className="v3-h3 mt-3">{title}</h3>
+                  <p className="v3-body mt-3">{text}</p>
+                </V3Card>
+              ))}
+            </ol>
+            <p className="v3-small mt-6 max-w-[70ch] text-v3-muted">Si queda una diferencia, conserva la referencia de la factura y deja una nota clara para quien la resolverá.</p>
+          </section>
 
-        <section className="border-t border-[#dce2ed] px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="acceptance-title">
-          <div className="mx-auto max-w-6xl">
-            <h2 id="acceptance-title" className="max-w-3xl text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Antes de dar la compra por cerrada.</h2>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-[#505b70]">Estas cuatro revisiones te ayudan a encontrar diferencias a tiempo y evitar que otra persona tenga que reconstruir la compra después.</p>
-            <ol className="mt-8 divide-y divide-[#dce2ed] border-y border-[#dce2ed]">{acceptance.map(([title, text], index) => <li key={title} className="grid gap-3 py-6 sm:grid-cols-[2rem_14rem_1fr] sm:gap-6"><span className="text-sm font-semibold text-[#424ec0]">0{index + 1}</span><h3 className="text-lg font-semibold">{title}</h3><p className="max-w-2xl text-base leading-7 text-[#505b70]">{text}</p></li>)}</ol>
-            <p className="mt-5 max-w-3xl text-sm leading-7 text-[#505b70]">Si queda una diferencia, conserva la referencia de la factura y deja una nota clara para quien la resolverá.</p>
-          </div>
-        </section>
-
-        <section id="hoja-decision" className="decision-sheet scroll-mt-28 bg-[#f7f8fc] px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="decision-title">
-          <div className="mx-auto max-w-6xl">
-            <h2 id="decision-title" className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">La hoja de decisión.</h2>
-            <p className="mt-5 max-w-2xl text-base leading-8 text-[#505b70]">Descarga la guía y completen esta hoja con una compra habitual. Les servirá para acordar qué trabajo quieren automatizar y qué necesitan resolver primero.</p>
-            <dl className="mt-8 grid gap-x-10 sm:grid-cols-2">{decisionFields.map((field) => <div key={field} className="decision-field min-h-28 border-b border-[#bcc5d7] py-5"><dt className="text-sm font-semibold">{field}</dt><dd className="sr-only">Por definir con el responsable del proceso.</dd></div>)}</dl>
-            <p className="mt-8 max-w-3xl text-lg font-medium leading-8">No necesitas tener todas las respuestas para conversar. Partimos por el trabajo que hoy hace tu equipo.</p>
-            <div className="dossier-screen mt-8 flex flex-col gap-5 border-t border-[#dce2ed] pt-8 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-xl text-base leading-7 text-[#505b70]">¿Quieres llevar este proceso a Ruka? Cuéntanos cómo registras tus compras y revisamos juntos el siguiente paso.</p><Link to="/register" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-primary px-6 font-semibold text-white focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">Agendar 30 min <ArrowRight size={18} /></Link></div>
-          </div>
-        </section>
-      </main>
-      <div className="dossier-screen"><Footer /></div>
-    </div>
+          <section id="hoja-decision" className="decision-sheet v3-block" aria-labelledby="decision-title">
+            <h2 id="decision-title" className="v3-h2">La hoja de decisión.</h2>
+            <p className="v3-body mt-5">Descarga la guía y completen esta hoja con una compra habitual. Les servirá para acordar qué trabajo quieren automatizar y qué necesitan resolver primero.</p>
+            <V3Card variant="panel" className="mt-10 !py-2">
+              <dl className="grid gap-x-12 sm:grid-cols-2">
+                {decisionFields.map((field) => (
+                  <div key={field} className="decision-field min-h-28 border-b border-v3-control py-5 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0">
+                    <dt className="v3-small font-semibold text-v3-fg">{field}</dt>
+                    <dd className="sr-only">Por definir con el responsable del proceso.</dd>
+                  </div>
+                ))}
+              </dl>
+            </V3Card>
+            <p className="v3-lead mt-10 font-medium !text-v3-fg">No necesitas tener todas las respuestas para conversar. Partimos por el trabajo que hoy hace tu equipo.</p>
+            <div className="dossier-screen v3-next !mt-12 flex flex-col items-start gap-7 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
+              <p className="v3-lead">¿Quieres llevar este proceso a Ruka? Cuéntanos cómo registras tus compras y revisamos juntos el siguiente paso.</p>
+              <V3ButtonLink to="/register" className="shrink-0">
+                Agendar 30 min
+              </V3ButtonLink>
+            </div>
+          </section>
+        </div>
+      </div>
+    </V3PageShell>
   );
 }

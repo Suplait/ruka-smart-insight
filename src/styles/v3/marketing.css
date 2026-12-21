@@ -530,32 +530,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ Paper band: real captures and guides */
-
-/* Content drawn for a light page (captures, guides) sits on the one paper surface, at its own width. */
-.v3-mkt-paper {
-  color: var(--v3-paper-ink);
-  font-family: var(--v3-font);
-}
-
-.v3-mkt-paper > section {
-  padding-block: var(--v3-s-8);
-  border: 0;
-  background: transparent;
-}
-
-.v3-mkt-paper > section:first-child {
-  padding-top: var(--v3-s-9);
-}
-
-.v3-mkt-paper > section:last-child {
-  padding-bottom: var(--v3-s-9);
-}
-
-.v3-mkt-paper :is(h2, h3) {
-  font-family: var(--v3-font);
-}
-
 /* ------------------------------------------------------------------ Small pieces */
 
 .v3-mkt-more {
@@ -1049,5 +1023,119 @@
   .v3-mkt-resources__kind {
     grid-column: auto;
     padding-top: 5px;
+  }
+}
+
+/* ------------------------------------------------------------------ Guides inside a product page */
+
+/* A checkbox of a personal checklist, drawn on the ink: the native one turns white with a light accent. */
+.v3-mkt-check {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--v3-control);
+  border-radius: 6px;
+  background: var(--v3-bg-sunk);
+  cursor: pointer;
+  transition:
+    background-color var(--v3-t-state) var(--v3-ease-out),
+    border-color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-mkt-check::before {
+  content: "";
+  width: 12px;
+  height: 7px;
+  border: solid var(--v3-on-brand);
+  border-width: 0 0 2px 2px;
+  opacity: 0;
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+.v3-mkt-check:checked {
+  border-color: var(--v3-brand);
+  background: var(--v3-brand);
+}
+
+.v3-mkt-check:checked::before {
+  opacity: 1;
+}
+
+.v3-mkt-check:focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: 3px;
+}
+
+/* The steps of the guided tour: a row that scrolls on phones and fills the panel from 1024px. */
+.v3-mkt-tour__tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(152px, 1fr);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--v3-line);
+}
+
+.v3-mkt-tour__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.v3-mkt-tour__tab {
+  display: flex;
+  align-items: center;
+  gap: var(--v3-s-3);
+  min-height: 72px;
+  padding: var(--v3-s-3) var(--v3-s-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--v3-fg-muted);
+  font-family: inherit;
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--v3-t-state) var(--v3-ease-out),
+    border-color var(--v3-t-state) var(--v3-ease-out),
+    color var(--v3-t-state) var(--v3-ease-out);
+}
+
+.v3-mkt-tour__tab > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.v3-mkt-tour__tab[aria-selected="true"] {
+  border-color: var(--v3-brand-soft);
+  background: var(--v3-brand-wash);
+  color: var(--v3-fg);
+}
+
+.v3-mkt-tour__tab[aria-selected="true"] > svg {
+  color: var(--v3-brand-soft);
+}
+
+.v3-mkt-tour__tab:focus-visible {
+  outline: 2px solid var(--v3-brand-soft);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .v3-mkt-tour__tab:hover:not([aria-selected="true"]) {
+    color: var(--v3-fg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-mkt-check,
+  .v3-mkt-tour__tab {
+    transition: none;
   }
 }

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Info } from 'lucide-react';
+import { V3Callout } from "@/components/v3/ds/V3Surface";
 import { Slider } from "@/components/ui/slider";
 
 interface InvoiceCountSelectorProps {
@@ -34,24 +34,14 @@ const InvoiceCountSelector = ({
   const displayIndex = currentRangeIndex >= 0 ? currentRangeIndex : 0;
 
   return (
-    <div className="space-y-6">
-      <div className="p-4 bg-blue-50 rounded-lg border border-blue-100">
-        <div className="flex gap-3">
-          <Info className="w-5 h-5 text-blue-500 flex-shrink-0 mt-1" />
-          <div>
-            <h4 className="font-medium text-blue-700 mb-1">¿Por qué necesitamos esto?</h4>
-            <p className="text-sm text-blue-600">
-              El volumen de facturas determina la configuración óptima de tu plataforma. 
-              Si no estás seguro del número exacto, puedes poner un aproximado.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="grid gap-8">
+      <V3Callout title="¿Por qué necesitamos esto?">
+        El volumen de facturas determina la configuración óptima de tu plataforma.{" "}
+        Si no estás seguro del número exacto, puedes poner un aproximado.
+      </V3Callout>
 
-      <div className="space-y-6">
-        <div className="text-center">
-          <h3 className="text-xl font-semibold mb-2">{ranges[displayIndex].label}</h3>
-        </div>
+      <div className="grid gap-6">
+        <h3 className="v3-h3 text-center">{ranges[displayIndex].label}</h3>
 
         <div className="px-4">
           <Slider 
@@ -62,7 +52,7 @@ const InvoiceCountSelector = ({
             step={1} 
             className="w-full" 
           />
-          <div className="flex justify-between text-xs text-muted-foreground mt-2">
+          <div className="mt-3 flex justify-between text-[13px] text-v3-soft">
             <span>&lt;150</span>
             <span>150-300</span>
             <span>300-600</span>

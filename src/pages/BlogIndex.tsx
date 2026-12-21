@@ -1,8 +1,9 @@
 import { ArrowRight, Clock3 } from "lucide-react";
-import { Link } from "react-router-dom";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 import { BlogIndexSeo } from "@/components/blog/BlogSeo";
+import { V3ButtonLink } from "@/components/v3/ds/V3Actions";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Badge, V3CardLink } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import { blogPosts, featuredBlogPost } from "@/content/blog/posts";
 import type { BlogPost } from "@/content/blog/types";
 
@@ -10,146 +11,96 @@ export default function BlogIndex() {
   const remainingPosts = blogPosts.filter((post) => post.slug !== featuredBlogPost.slug);
 
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-[#171827]">
-      <BlogIndexSeo />
-      <Navbar />
+    <V3PageShell stickyAction={false} seo={<BlogIndexSeo />}>
+      <div className="v3-page">
+        <div className="v3-container">
+          <V3PageHead
+            trail={<V3Trail parents={[{ label: "Ruka", to: "/" }]} current="Blog" />}
+            eyebrow="Ideas para operar mejor"
+            title={
+              <>
+                Menos tareas. <em className="v3-accent">Más operación.</em>
+              </>
+            }
+            lead="Guías prácticas para sacar trabajo manual de compras, finanzas y operaciones sin cambiar los sistemas que tu empresa ya usa."
+          />
 
-      <main>
-        <header className="border-b border-[#dfe3ed] px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-36 lg:pb-24">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(360px,0.58fr)] lg:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Ideas para operar mejor</p>
-              <h1 className="mt-5 max-w-4xl text-[clamp(2.9rem,7vw,6.5rem)] font-semibold leading-[0.92] tracking-[-0.065em]">
-                Menos tareas.<br />{" "}Más operación.
-              </h1>
-            </div>
-            <p className="max-w-xl text-lg leading-8 text-[#5d6475] lg:pb-2 lg:text-xl">
-              Guías prácticas para sacar trabajo manual de compras, finanzas y operaciones sin cambiar los sistemas que tu empresa ya usa.
-            </p>
-          </div>
-        </header>
-
-        <section aria-labelledby="featured-article" className="px-5 py-14 sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-7xl">
-            <Link
-              to={`/blog/${featuredBlogPost.slug}`}
-              className="group grid overflow-hidden border border-[#dfe3ed] bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 lg:grid-cols-[1.04fr_0.96fr]"
-            >
-              <div className="relative min-h-[280px] overflow-hidden bg-[#e8ebf4] sm:min-h-[420px] lg:min-h-[540px]">
-                <img
-                  src={featuredBlogPost.heroImage.src}
-                  alt={featuredBlogPost.heroImage.alt}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-                  style={{ objectPosition: featuredBlogPost.heroImage.position }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#171827]/25 via-transparent to-transparent" aria-hidden="true" />
+          <section aria-labelledby="featured-article">
+            <V3CardLink to={`/blog/${featuredBlogPost.slug}`} className="!grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:!p-12">
+              <div className="v3-shot !rounded-v3-md">
+                <img src={featuredBlogPost.heroImage.src} alt={featuredBlogPost.heroImage.alt} className="w-full" style={{ objectPosition: featuredBlogPost.heroImage.position }} />
               </div>
-              <div className="flex flex-col justify-between p-7 sm:p-10 lg:p-14">
-                <div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                    <span>Destacado</span>
-                    <span className="h-px w-6 bg-primary/30" aria-hidden="true" />
-                    <span className="text-[#6a7180]">{featuredBlogPost.category}</span>
-                  </div>
-                  <h2 id="featured-article" className="mt-7 text-4xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-5xl">
-                    {featuredBlogPost.title}
-                  </h2>
-                  <p className="mt-6 text-base leading-7 text-[#60687a] sm:text-lg sm:leading-8">
-                    {featuredBlogPost.excerpt}
-                  </p>
-                </div>
-                <div className="mt-12 flex items-center justify-between gap-4 border-t border-[#e3e6ee] pt-6">
-                  <ArticleMeta post={featuredBlogPost} />
-                  <span className="grid h-11 w-11 shrink-0 place-items-center border border-[#ccd4e4] text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white">
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </section>
-
-        <section aria-labelledby="latest-guides" className="border-t border-[#dfe3ed] bg-white px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <div className="grid gap-4 border-b border-[#dfe3ed] pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Biblioteca</p>
-                <h2 id="latest-guides" className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Guías para llevar a la práctica</h2>
+                <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-v3-muted">
+                  <V3Badge>Destacado</V3Badge>
+                  <span>{featuredBlogPost.category}</span>
+                </div>
+                <h2 id="featured-article" className="v3-h2 mt-5 !text-[clamp(1.75rem,2.6vw,2.5rem)]">
+                  {featuredBlogPost.title}
+                </h2>
+                <p className="v3-body mt-4">{featuredBlogPost.excerpt}</p>
+                <div className="mt-6 flex items-center justify-between gap-4 border-t border-v3-line pt-5">
+                  <ArticleMeta post={featuredBlogPost} />
+                  <ArrowRight className="h-5 w-5 shrink-0 text-v3-accent" aria-hidden="true" />
+                </div>
               </div>
-              <a href="/rss.xml" className="inline-flex min-h-11 items-center text-sm font-medium text-[#424ec0] underline underline-offset-4">Seguir nuevas guías por RSS</a>
+            </V3CardLink>
+          </section>
+
+          <section aria-labelledby="latest-guides" className="v3-block">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+              <div>
+                <p className="v3-page-head__eyebrow">Biblioteca</p>
+                <h2 id="latest-guides" className="v3-h2">Guías para llevar a la práctica</h2>
+              </div>
+              <a href="/rss.xml" className="v3-text-link">Seguir nuevas guías por RSS</a>
             </div>
 
-            <div>
-              {remainingPosts.map((post, index) => (
-                <ArticleRow key={post.slug} post={post} index={index + 1} />
+            <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6 lg:mt-10 lg:grid-cols-3">
+              {remainingPosts.map((post) => (
+                <ArticleCard key={post.slug} post={post} />
               ))}
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="bg-[#171827] px-5 py-16 text-white sm:px-8 sm:py-20">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8fa0ff]">Tu operación</p>
-              <h2 className="mt-4 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
-                ¿Qué trabajo sigue haciendo manualmente tu equipo?
-              </h2>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-[#bec4d3]">
-                Muéstranos el proceso. Te mostramos cómo podría operarlo Ruka.
-              </p>
-            </div>
-            <Link
-              to="/register"
-              className="inline-flex h-12 items-center justify-center gap-2 bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-[#4057d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#171827]"
-            >
-              Agendar 30 min <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
+          <section className="v3-next">
+            <p className="v3-page-head__eyebrow">Tu operación</p>
+            <h2 className="v3-h2">¿Qué trabajo sigue haciendo manualmente tu equipo?</h2>
+            <p className="v3-body mt-4">Muéstranos el proceso. Te mostramos cómo podría operarlo Ruka.</p>
+            <V3ButtonLink to="/register" className="mt-7">Agendar 30 min</V3ButtonLink>
+          </section>
+        </div>
+      </div>
+    </V3PageShell>
   );
 }
 
-function ArticleRow({ post, index }: { post: BlogPost; index: number }) {
+function ArticleCard({ post }: { post: BlogPost }) {
   return (
-    <article className="border-b border-[#dfe3ed]">
-      <Link
-        to={`/blog/${post.slug}`}
-        className="group grid gap-6 py-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 sm:grid-cols-[190px_minmax(0,1fr)_auto] sm:items-center lg:grid-cols-[260px_minmax(0,1fr)_auto] lg:py-10"
-      >
-        <div className="relative aspect-[16/10] overflow-hidden bg-[#edf0f6]">
-          <img
-            src={post.heroImage.src}
-            alt=""
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-            style={{ objectPosition: post.heroImage.position }}
-          />
-          <span className="absolute left-3 top-3 bg-white/90 px-2 py-1 text-[10px] font-semibold tabular-nums text-[#303241] backdrop-blur">0{index}</span>
+    <article>
+      <V3CardLink to={`/blog/${post.slug}`} className="v3-card--flush !flex h-full flex-col">
+        <div className="aspect-[1200/630] shrink-0 overflow-hidden bg-v3-fg">
+          <img src={post.heroImage.src} alt="" loading="lazy" className="h-full w-full object-cover object-left-top" style={{ objectPosition: post.heroImage.position }} />
         </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{post.category}</p>
-          <h3 className="mt-3 max-w-3xl text-2xl font-semibold leading-tight tracking-[-0.035em] text-[#171827] transition-colors group-hover:text-primary sm:text-3xl">
-            {post.title}
-          </h3>
-          <p className="mt-3 max-w-3xl text-sm leading-6 text-[#62697a] sm:text-base sm:leading-7">{post.excerpt}</p>
-          <div className="mt-5"><ArticleMeta post={post} /></div>
+        <div className="flex grow flex-col p-5 sm:p-6">
+          <p className="text-sm font-semibold text-v3-accent">{post.category}</p>
+          <h3 className="mt-2 text-balance text-xl font-semibold leading-snug tracking-tight text-v3-fg">{post.title}</h3>
+          <p className="mb-6 mt-3 leading-7 text-v3-soft">{post.excerpt}</p>
+          <div className="mt-auto flex items-center justify-between gap-4 border-t border-v3-line pt-4">
+            <ArticleMeta post={post} />
+            <ArrowRight className="h-[18px] w-[18px] shrink-0 text-v3-accent" aria-hidden="true" />
+          </div>
         </div>
-        <span className="hidden h-11 w-11 place-items-center border border-[#d5dae5] text-[#62697a] transition-[background-color,border-color,color,transform] group-hover:translate-x-1 group-hover:border-primary group-hover:bg-primary group-hover:text-white sm:grid">
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </span>
-      </Link>
+      </V3CardLink>
     </article>
   );
 }
 
 function ArticleMeta({ post }: { post: BlogPost }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#72798a]">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-v3-muted">
       <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
-      <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />{post.readingTimeMinutes} min</span>
+      <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4" aria-hidden="true" />{post.readingTimeMinutes} min</span>
     </div>
   );
 }

@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { supplierCsv } from "@/utils/supplierWorkspace";
 
-export const supplierButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#cbd2df] bg-white px-3 py-2 text-sm font-medium text-[#343fad] transition-colors duration-150 hover:border-[#424ec0] hover:bg-[#f1f3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#424ec0] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
-export const supplierInput =
-  "min-h-12 w-full min-w-0 rounded-lg border border-[#b8c2d5] bg-white px-3 text-base text-[#171827] placeholder:text-[#60687a] focus:border-[#424ec0] focus:outline-none focus:ring-2 focus:ring-[#424ec0]/20";
+/** The quiet button of the directory: the solid one is left to the page's next step. */
+export const supplierButton = "v3-btn v3-btn--ghost v3-btn--sm v3-btn--touch";
+export const supplierInput = "v3-input";
 
 export function SupplierCopy({
   text,
@@ -51,7 +50,7 @@ export function SupplierCopy({
       </span>
       {failed && (
         <div className="mt-3">
-          <p role="alert" className="text-xs leading-5 text-[#923b25]">
+          <p role="alert" data-tone="danger" className="v3-hint">
             No pudimos copiar. Selecciona el texto de abajo y cópialo
             manualmente.
           </p>
@@ -60,7 +59,7 @@ export function SupplierCopy({
             aria-label={`Texto para ${label.toLowerCase()}`}
             value={text}
             rows={Math.min(5, text.split("\n").length + 1)}
-            className={`${supplierInput} mt-2 py-2 text-sm`}
+            className={`${supplierInput} mt-2`}
           />
         </div>
       )}
@@ -111,9 +110,10 @@ export function SupplierDownload({
       </button>
       <p
         role={failed ? "alert" : "status"}
+        data-tone={failed ? "danger" : undefined}
         className={
           notice
-            ? `mt-2 text-xs leading-5 ${failed ? "text-[#923b25]" : "text-[#505b70]"}`
+            ? "v3-hint"
             : "sr-only"
         }
       >

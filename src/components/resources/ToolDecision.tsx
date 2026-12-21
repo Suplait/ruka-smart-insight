@@ -1,5 +1,5 @@
-import { ArrowRight, Check } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Check } from "lucide-react";
+import { V3TextLink } from "@/components/v3/ds/V3Actions";
 
 const decisions = {
   cost: {
@@ -42,30 +42,24 @@ export function ToolDecision({ kind }: { kind: keyof typeof decisions }) {
   return (
     <section
       aria-label="Cómo usar este resultado"
-      className="mt-10 grid gap-7 border-y border-[#dce2ed] py-8 md:grid-cols-[1.2fr_1fr]"
+      className="v3-card mt-6 max-md:!p-5 grid gap-x-12 gap-y-6 md:grid-cols-[1.2fr_1fr] md:items-center"
     >
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">{item.title}</h2>
-        <p className="mt-3 max-w-xl text-sm leading-7 text-[#505b70]">
-          {item.text}
-        </p>
-        <Link
-          to={item.path}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-[#424ec0] hover:underline focus-visible:ring-2 focus-visible:ring-primary"
-        >
+        <h2 className="v3-h3">{item.title}</h2>
+        <p className="v3-body mt-3 max-w-xl">{item.text}</p>
+        <V3TextLink to={item.path} className="mt-3">
           {item.action}
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        </V3TextLink>
       </div>
-      <ul className="space-y-3 self-center">
+      <ul className="divide-y divide-v3-line border-y border-v3-line md:border-y-0">
         {item.checks.map((check) => (
           <li
             key={check}
-            className="flex items-start gap-3 text-sm leading-6 text-[#505b70]"
+            className="flex items-center gap-3 py-3 text-[15px] leading-6 text-v3-soft"
           >
             <Check
               size={17}
-              className="mt-1 shrink-0 text-[#424ec0]"
+              className="shrink-0 text-v3-accent"
               aria-hidden="true"
             />
             {check}

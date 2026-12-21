@@ -19,6 +19,28 @@ export default {
 		},
 		extend: {
 			colors: {
+				// Ruka V3 design system. The values live in src/styles/v3/base.css; see docs/design-system.md.
+				v3: {
+					bg: 'var(--v3-bg)',
+					raise: 'var(--v3-bg-raise)',
+					sunk: 'var(--v3-bg-sunk)',
+					fg: 'var(--v3-fg)',
+					soft: 'var(--v3-fg-soft)',
+					muted: 'var(--v3-fg-muted)',
+					line: 'var(--v3-line)',
+					'line-strong': 'var(--v3-line-strong)',
+					control: 'var(--v3-control)',
+					brand: 'var(--v3-brand)',
+					'brand-hover': 'var(--v3-brand-hover)',
+					accent: 'var(--v3-brand-soft)',
+					wash: 'var(--v3-brand-wash)',
+					ok: 'var(--v3-ok)',
+					'ok-wash': 'var(--v3-ok-wash)',
+					warn: 'var(--v3-warn)',
+					'warn-wash': 'var(--v3-warn-wash)',
+					danger: 'var(--v3-danger)',
+					'danger-wash': 'var(--v3-danger-wash)'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -64,6 +86,10 @@ export default {
 				}
 			},
 			borderRadius: {
+				'v3-sm': 'var(--v3-r-sm)',
+				'v3-md': 'var(--v3-r-md)',
+				'v3-lg': 'var(--v3-r-lg)',
+				'v3-xl': 'var(--v3-r-xl)',
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'

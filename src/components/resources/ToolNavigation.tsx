@@ -16,7 +16,7 @@ export function ToolNavigation({ path }: { path: string }) {
   return (
     <nav
       aria-label="Herramientas"
-      className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-[#f1f3f8] p-1.5 sm:grid-cols-4"
+      className="v3-seg v3-seg--tools mb-6"
     >
       {tools.map((tool, index) => {
         const Icon = [Calculator, ArrowLeftRight, Percent, Files][index];
@@ -25,7 +25,7 @@ export function ToolNavigation({ path }: { path: string }) {
             key={tool.path}
             to={tool.path}
             aria-current={path === tool.path ? "page" : undefined}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-2 text-xs font-medium transition-[background-color,box-shadow] duration-150 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transition-none ${path === tool.path ? "bg-white text-[#343fad] shadow-sm ring-1 ring-[#dce2ed]" : "text-[#60687a] hover:bg-white/70 hover:text-[#171827]"}`}
+            className="v3-seg__item max-sm:!gap-1.5 max-sm:!px-1 max-sm:!tracking-tight"
           >
             <Icon size={16} className="shrink-0" aria-hidden="true" />
             {tool.label}

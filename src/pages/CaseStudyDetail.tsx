@@ -1,9 +1,10 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useLocation, useParams } from "react-router-dom";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import { useLocation, useParams } from "react-router-dom";
 import { MarketingSeo } from "@/components/seo/MarketingSeo";
-import { CaseStudyCta, CaseStudyFeatures, CaseStudyMetricsBar, CaseStudyQuote, CaseStudyStorySection, caseBorder, caseFocus, caseLabel, caseMuted, caseShell } from "@/components/case-studies/CaseStudyBlocks";
+import { CaseStudyCta, CaseStudyFeatures, CaseStudyMetricsBar, CaseStudyQuote, CaseStudyReadingBar, CaseStudyStorySection } from "@/components/case-studies/CaseStudyBlocks";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Prose } from "@/components/v3/ds/V3Reading";
+import { V3Card } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import { caseStudiesPath, caseStudyPath, getCaseStudy } from "@/content/caseStudies/studies";
 import { caseStudyLink } from "@/content/caseStudies/links";
 import type { CaseStudy } from "@/content/caseStudies/types";
@@ -19,55 +20,67 @@ export default function CaseStudyDetail({ study: prerendered }: { study?: CaseSt
   const path = caseStudyPath(study.slug);
   const canonical = `https://www.ruka.ai${path}`;
   return (
-    <div className={caseShell}>
-      <MarketingSeo path={path} title={study.metaTitle} description={study.metaDescription} name={study.clientName} parents={[{ path: caseStudiesPath, name: "Casos de éxito" }]} image={study.socialImage?.src} imageAlt={study.socialImage?.alt} primaryEntity={{
-        "@type": "Article", "@id": `${canonical}#article`, headline: study.title,
-        description: study.metaDescription, datePublished: study.datePublished, inLanguage: "es-CL",
-        about: { "@type": "Organization", name: study.clientLegalName },
-        mainEntityOfPage: { "@id": `${canonical}#webpage` },
-        publisher: { "@id": organizationId },
-      }} />
-      <Navbar primaryAction={{ label: "Agendar 30 min", path: caseStudyLink(study.cta.destination, search) }} />
-      <main id="main-content">
-        <article className="mx-auto max-w-7xl px-5 pb-12 pt-24 sm:px-8 sm:pb-16 sm:pt-32">
-          <header className="pb-8 sm:pb-10">
-            <Link to={caseStudyLink(caseStudiesPath, search)} className={`inline-flex min-h-11 scroll-mb-24 items-center gap-2 rounded-sm text-sm font-semibold hover:underline ${caseFocus}`}>
-              <ArrowLeft size={16} aria-hidden="true" /> Casos de éxito
-            </Link>
-            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 sm:mt-10">
-              {study.logoUrl && <img src={study.logoUrl} alt="" className="h-9 max-w-[9rem] object-contain" />}
-              <p className={caseLabel}>{study.clientName}</p>
-              <p className={`text-sm ${caseMuted}`}>{study.industry} · {study.location}</p>
-            </div>
-            <h1 className="mt-4 max-w-[21ch] text-balance text-[clamp(2.35rem,5.7vw,5.25rem)] font-semibold leading-[0.99] tracking-[-0.04em]">{study.title}</h1>
-            <p className={`mt-5 max-w-2xl text-pretty text-base leading-7 sm:text-xl sm:leading-8 ${caseMuted}`}>{study.subtitle}</p>
-          </header>
-          <div className="mb-10 sm:mb-16"><CaseStudyMetricsBar metrics={study.heroMetrics} /></div>
+    <V3PageShell
+      stickyAction={false}
+      action={{ label: "Agendar 30 min", to: caseStudyLink(study.cta.destination, search) }}
+      seo={
+        <MarketingSeo path={path} title={study.metaTitle} description={study.metaDescription} name={study.clientName} parents={[{ path: caseStudiesPath, name: "Casos de éxito" }]} image={study.socialImage?.src} imageAlt={study.socialImage?.alt} primaryEntity={{
+          "@type": "Article", "@id": `${canonical}#article`, headline: study.title,
+          description: study.metaDescription, datePublished: study.datePublished, inLanguage: "es-CL",
+          about: { "@type": "Organization", name: study.clientLegalName },
+          mainEntityOfPage: { "@id": `${canonical}#webpage` },
+          publisher: { "@id": organizationId },
+        }} />
+      }
+    >
+      <article className="v3-page">
+        <div className="v3-container">
+          <V3PageHead
+            trail={
+              <V3Trail
+                parents={[
+                  { label: "Ruka", to: "/" },
+                  { label: "Casos de éxito", to: caseStudyLink(caseStudiesPath, search) },
+                ]}
+                current={study.clientName}
+              />
+            }
+            eyebrow={
+              <span className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                {study.logoUrl && <span className="v3-tile"><img src={study.logoUrl} alt="" className="h-9 max-w-[9rem] object-contain" /></span>}
+                <span>{study.industry} · {study.location}</span>
+              </span>
+            }
+            title={study.title}
+            lead={study.subtitle}
+            aside={<CaseStudyMetricsBar metrics={study.heroMetrics} />}
+          />
           <CaseStudyStorySection number="01" label="El desafío" title={study.challenge.headline}>
-            {study.challenge.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <V3Prose className="md:!text-lg md:!leading-[1.7]">
+              {study.challenge.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </V3Prose>
           </CaseStudyStorySection>
           <CaseStudyStorySection number="02" label="La solución" title={study.solution.headline}>
-            {study.solution.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <V3Prose className="md:!text-lg md:!leading-[1.7]">
+              {study.solution.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </V3Prose>
             <CaseStudyFeatures items={study.solution.features} />
           </CaseStudyStorySection>
           <CaseStudyQuote testimonial={study.testimonial} />
-          <div className="mt-10 sm:mt-16">
-            <CaseStudyStorySection number="03" label="Los resultados" title={study.results.headline}>
-              <ul className="grid gap-4">
-                {study.results.items.map((item) => <li key={item.title}><strong className="block font-semibold text-[#171827] [html[data-theme=dark]_&]:text-[#f2f3fa]">{item.title}</strong>{item.detail}</li>)}
-              </ul>
-            </CaseStudyStorySection>
-          </div>
+          <CaseStudyStorySection number="03" label="Los resultados" title={study.results.headline}>
+            <ul className="grid gap-4 text-base lg:grid-cols-3 lg:gap-6">
+              {study.results.items.map((item) => (
+                <V3Card as="li" key={item.title} className="leading-7 !text-v3-soft md:!p-6">
+                  <strong className="mb-2 block text-lg font-semibold leading-snug text-v3-fg">{item.title}</strong>
+                  {item.detail}
+                </V3Card>
+              ))}
+            </ul>
+          </CaseStudyStorySection>
+          <CaseStudyReadingBar cta={study.cta} />
           <CaseStudyCta cta={study.cta} />
-        </article>
-        <aside aria-label="Demo de Ruka" className={`fixed inset-x-0 bottom-0 z-20 border-t bg-[#f7f8fc] px-5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] [html[data-theme=dark]_&]:bg-[#131521] sm:px-8 ${caseBorder}`}>
-          <div className="mx-auto flex max-w-[76rem] items-center justify-center gap-4 sm:justify-between">
-            <p className="hidden text-sm font-semibold sm:block">{study.cta.headline}</p>
-            <CaseStudyCta cta={study.cta} compact />
-          </div>
-        </aside>
-      </main>
-      <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] [&_a]:scroll-mb-24"><Footer /></div>
-    </div>
+        </div>
+      </article>
+    </V3PageShell>
   );
 }

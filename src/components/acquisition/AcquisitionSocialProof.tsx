@@ -1,38 +1,12 @@
-import { customerLogos } from "@/content/customerLogos";
-
-function LogoGroup({ decorative = false }: { decorative?: boolean }) {
-  return (
-    <div className="social-proof-logo-group" aria-hidden={decorative || undefined}>
-      {customerLogos.map((logo) => (
-        <div key={`${decorative ? "duplicate-" : ""}${logo.name}`} className="social-proof-logo" title={decorative ? undefined : logo.name}>
-          <img
-            src={logo.image}
-            alt={decorative ? "" : logo.name}
-            loading="eager"
-            className={`social-proof-logo-image ${logo.className}`}
-          />
-        </div>
-      ))}
-    </div>
-  );
-}
+import { V3ClientLogos } from "@/components/v3/ui/V3ClientLogos";
 
 export function AcquisitionSocialProof() {
   return (
-    <section aria-labelledby="acquisition-social-proof-title" className="border-y border-[#dce3f2] py-8 sm:py-9">
-      <h2
-        id="acquisition-social-proof-title"
-        className="max-w-2xl text-balance text-sm font-semibold leading-6 text-[#454c60] sm:text-base sm:leading-7"
-      >
+    <section aria-labelledby="acquisition-social-proof-title" className="border-y border-v3-line py-8 sm:py-10">
+      <h2 id="acquisition-social-proof-title" className="v3-body max-w-2xl text-balance !text-v3-soft">
         Ruka ya procesa millones de registros operativos para cientos de empresas.
       </h2>
-
-      <div className="social-proof-marquee mt-5">
-        <div className="social-proof-track">
-          <LogoGroup />
-          <LogoGroup decorative />
-        </div>
-      </div>
+      <V3ClientLogos className="!mt-7 !gap-x-8 !gap-y-6 [--v3-logo-h:22px] sm:!gap-x-10" />
     </section>
   );
 }

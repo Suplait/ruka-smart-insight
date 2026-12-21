@@ -456,6 +456,15 @@
     column-gap: 10px;
   }
 
+  /* Pages without «En esta página»: two zones, no empty third. */
+  .v3-panel--product:not(:has(.v3-panel__zone--page)) {
+    width: min(730px, calc(100% - 2 * var(--v3-gutter)));
+  }
+
+  .v3-panel--product:not(:has(.v3-panel__zone--page)) .v3-panel__sheet {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+
   .v3-panel__zone {
     padding: 18px 10px 12px;
   }

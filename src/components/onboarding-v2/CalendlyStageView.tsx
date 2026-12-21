@@ -1,7 +1,6 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Check, Clock3 } from "lucide-react";
-import { Link } from "react-router-dom";
-import { ReviewBanner } from "@/components/onboarding-v2/ReviewBanner";
+import { OnboardingFrame } from "@/components/onboarding-v2/OnboardingFrame";
 
 type CalendlyStageViewProps = {
   volumeLabel: string;
@@ -18,61 +17,41 @@ const meetingTopics = [
 ];
 
 export function CalendlyStageView({ volumeLabel, children, isReview = false, reviewDetail }: CalendlyStageViewProps) {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
-    <main className="min-h-[100dvh] bg-[#f7f8fc] text-[#171827]">
-      {isReview ? <ReviewBanner detail={reviewDetail} /> : null}
+    <OnboardingFrame isReview={isReview} reviewDetail={reviewDetail}>
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-14">
+        <aside className="lg:sticky lg:top-16">
+          <p className="v3-page-head__eyebrow">Último paso</p>
+          <h1 className="v3-h2">Elige una hora para revisar tu proceso.</h1>
+          <p className="v3-body mt-4">
+            Ya tenemos tu volumen. En 30 minutos revisamos qué trabajo manual quieres dejar de hacer, los sistemas que toca y qué plan tiene sentido para tu operación.
+          </p>
 
-      <div className="mx-auto max-w-[1480px] px-4 py-4 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
-        <header className="mb-5 lg:mb-8">
-          <Link to="/" aria-label="Ir al inicio de Ruka" className="inline-flex">
-            <img src="/logo.png" alt="Ruka.ai" className="h-8 w-auto sm:h-9" />
-          </Link>
-        </header>
+          <div className="mt-7 border-y border-v3-line py-5">
+            <p className="text-sm text-v3-muted">Tu volumen</p>
+            <p className="v3-h3 mt-1">{volumeLabel}</p>
+          </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(300px,0.72fr)_minmax(0,1.28fr)] lg:gap-8 xl:grid-cols-[minmax(340px,0.68fr)_minmax(0,1.32fr)] xl:gap-10">
-          <aside className="lg:sticky lg:top-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Último paso</p>
-            <h1 className="mt-4 max-w-xl text-balance text-3xl font-semibold leading-[1.05] tracking-[-0.035em] sm:text-4xl lg:text-[2.7rem]">
-              Elige una hora para revisar tu proceso.
-            </h1>
-            <p className="mt-5 max-w-xl text-pretty text-sm leading-6 text-[#555d72] sm:text-base sm:leading-7">
-              Ya tenemos tu volumen. En 30 minutos revisamos qué trabajo manual quieres dejar de hacer, los sistemas que toca y qué plan tiene sentido para tu operación.
-            </p>
-
-            <div className="mt-5 border-y border-[#dce3f2] py-4 sm:mt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#71798c]">Tu volumen</p>
-              <p className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-[#171827]">{volumeLabel}</p>
-            </div>
-
-            <section aria-labelledby="meeting-topics-title" className="mt-5 sm:mt-6">
-              <div className="flex items-center gap-2">
-                <Clock3 className="h-4 w-4 text-primary" aria-hidden="true" />
-                <h2 id="meeting-topics-title" className="text-sm font-semibold text-[#171827]">
-                  Qué revisamos
-                </h2>
-              </div>
-              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2.5 lg:grid-cols-1">
-                {meetingTopics.map((topic) => (
-                  <li key={topic} className="flex items-start gap-2 text-xs leading-5 text-[#596177] sm:text-sm">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#edf0ff] text-primary" aria-hidden="true">
-                      <Check className="h-3 w-3" strokeWidth={2.5} />
-                    </span>
-                    {topic}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </aside>
-
-          <section aria-label="Calendario para agendar" className="min-w-0 overflow-hidden rounded-2xl border border-[#dce3f2] bg-white">
-            {children}
+          <section aria-labelledby="meeting-topics-title" className="mt-6">
+            <h2 id="meeting-topics-title" className="flex items-center gap-2 font-semibold text-v3-fg">
+              <Clock3 className="h-[18px] w-[18px] text-v3-accent" aria-hidden="true" />
+              Qué revisamos
+            </h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              {meetingTopics.map((topic) => (
+                <li key={topic} className="flex items-start gap-3 text-[15px] leading-6 text-v3-soft">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-v3-accent" strokeWidth={2.5} aria-hidden="true" />
+                  {topic}
+                </li>
+              ))}
+            </ul>
           </section>
-        </div>
+        </aside>
+
+        <section aria-label="Calendario para agendar" className="min-w-0">
+          {children}
+        </section>
       </div>
-    </main>
+    </OnboardingFrame>
   );
 }

@@ -200,11 +200,11 @@ describe("final tool workspace", () => {
   });
   it("reports a margin download failure without losing edits", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal("URL", {
+    vi.stubGlobal("URL", Object.assign(class extends URL {}, {
       createObjectURL: () => {
         throw new Error("no download");
       },
-    });
+    }));
     mount(<MarginTool />);
     await user.click(screen.getByRole("button", { name: "Descargar CSV" }));
     expect(screen.getByRole("alert").textContent).toContain(

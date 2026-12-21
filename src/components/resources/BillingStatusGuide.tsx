@@ -6,24 +6,26 @@ import { billingStates } from "@/content/billingExperience";
 export function BillingStatusGuide() {
   const [selected, setSelected] = useState("sent");
   return (
-    <div className="mt-10 rounded-xl border border-[#dce2ed] bg-white p-5 sm:p-7">
-      <h3 className="text-xl font-semibold tracking-tight">
+    <div className="v3-card v3-card--panel grid gap-8 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:!p-12">
+      <div>
+      <h3 className="v3-h3 lg:!text-[1.75rem]">
         El estado cambia lo que haces después.
       </h3>
-      <p className="mt-2 text-sm leading-6 text-[#586176]">
+      <p className="v3-body mt-4">
         Explora qué significa cada estado. Esta es una guía, no una consulta al
         SII.
       </p>
-      <Tabs value={selected} onValueChange={setSelected} className="mt-5">
+      </div>
+      <Tabs value={selected} onValueChange={setSelected}>
         <TabsList
           aria-label="Estados de un documento"
-          className="grid h-auto grid-cols-2 gap-1 rounded-lg bg-[#f1f3fa] p-1 sm:grid-cols-4"
+          className="v3-seg h-auto !grid !w-full grid-cols-2 sm:grid-cols-4"
         >
           {billingStates.map((state) => (
             <TabsTrigger
               key={state.id}
               value={state.id}
-              className="min-h-11 rounded-md px-2 text-sm text-[#505b70] transition-colors duration-150 data-[state=active]:bg-[#424ec0] data-[state=active]:text-white data-[state=active]:shadow-none motion-reduce:transition-none"
+              className="v3-seg__item !px-2 data-[state=active]:shadow-none"
             >
               {state.label}
             </TabsTrigger>
@@ -37,14 +39,14 @@ export function BillingStatusGuide() {
             hidden={selected !== state.id}
             className="mt-6 data-[state=inactive]:hidden"
           >
-            <h4 className="text-lg font-semibold">{state.title}</h4>
-            <p className="mt-3 leading-7 text-[#586176]">{state.text}</p>
-            <p className="mt-4 text-sm font-semibold">
+            <h4 className="v3-h3">{state.title}</h4>
+            <p className="v3-body mt-3">{state.text}</p>
+            <p className="mt-4 font-semibold text-v3-fg">
               Siguiente acción: {state.action.toLowerCase()}.
             </p>
-            <p className="mt-5 flex items-start gap-2 text-sm leading-6 text-[#424ec0]">
-              <Info size={17} className="mt-1 shrink-0" aria-hidden="true" />
-              {state.limit}
+            <p className="v3-callout mt-6 flex items-start gap-3">
+              <Info size={17} className="mt-0.5 shrink-0 text-v3-accent" aria-hidden="true" />
+              <span>{state.limit}</span>
             </p>
           </TabsContent>
         ))}
