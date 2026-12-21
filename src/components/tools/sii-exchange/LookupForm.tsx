@@ -5,7 +5,7 @@ import { useTurnstile } from "./useTurnstile";
 import { Input } from "@/components/ui/input";
 import { formatRut, validRut } from "../../../../services/sii-exchange/rut.mjs";
 
-type Record = { rut: string; name: string; email: string | null; dteActive: boolean | null; checkedAt: string };
+type Record = { rut: string; name: string | null; email: string | null; dteActive: boolean | null; checkedAt: string };
 const errors = {
   invalid_rut: "Revisa el RUT y su dígito verificador.",
   rate_limit: "Alcanzaste el límite de consultas. Vuelve a intentar en un minuto.",
@@ -124,7 +124,7 @@ export function LookupForm() {
   const checked = result && new Intl.DateTimeFormat("es-CL", {
     dateStyle: "medium", timeStyle: "short", timeZone: "America/Santiago",
   }).format(new Date(result.checkedAt));
-  const summary = result && `${result.name}\nRUT: ${result.rut}\nCorreo de intercambio: ${result.email ?? "Sin correo registrado"}\nDTE: ${result.dteActive ? "Habilitado" : "Sin habilitación informada"}\nVerificación del directorio SII: ${checked} (Chile)`;
+  const summary = result && `${result.name ?? "Razón social no informada por el SII"}\nRUT: ${result.rut}\nCorreo de intercambio: ${result.email ?? "Sin correo registrado"}\nDTE: ${result.dteActive ? "Habilitado" : "Sin habilitación informada"}\nVerificación del directorio SII: ${checked} (Chile)`;
 
   function download() {
     const url = URL.createObjectURL(new Blob([summary ?? ""], { type: "text/plain;charset=utf-8" }));
@@ -187,7 +187,7 @@ export function LookupForm() {
               {result.dteActive ? "DTE habilitado" : "Sin habilitación DTE informada"}
             </span>
           </div>
-          <h2 className="mt-2 break-words text-xl font-bold tracking-tight sm:text-2xl">{result.name}</h2>
+          <h2 className="mt-2 break-words text-xl font-bold tracking-tight sm:text-2xl">{result.name ?? "Razón social no informada por el SII"}</h2>
           {result.email ? <div className="mt-4 rounded-xl bg-[#eef1fd] p-4">
             <p className="flex flex-wrap items-center gap-2 text-sm font-bold">Correo de intercambio {provider && <span className="rounded-full bg-white px-2 py-1 text-xs font-semibold text-[#4b5259]">Dominio de {provider}</span>}</p>
             <a className="mt-2 inline-block max-w-full break-all rounded font-semibold text-[#3450cc] underline underline-offset-4 focus-visible:outline focus-visible:outline-[#4e68eb]" href={`mailto:${encodeURIComponent(result.email).replace("%40", "@")}`}>{result.email}</a>
@@ -199,7 +199,7 @@ export function LookupForm() {
         <div className="mt-4 grid grid-cols-1 gap-2 min-[375px]:grid-cols-2">
           {result.email && <>
             <Button type="button" className="min-h-11 gap-2 rounded-lg bg-[#3450cc] font-bold hover:bg-[#2942ad]" onClick={() => copy(result.email!, "¡Correo copiado!")}><Clipboard size={16} aria-hidden /> Copiar correo</Button>
-            <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[#e0e0e8] hover:bg-[#f9f9fb]" onClick={() => copy(`Hola, por favor envía el XML del DTE para ${result.name} (RUT ${result.rut}) a ${result.email}. Gracias.`, "Mensaje copiado.")}><Mail size={16} aria-hidden /> Copiar mensaje</Button>
+            <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[#e0e0e8] hover:bg-[#f9f9fb]" onClick={() => copy(`Hola, por favor envía el XML del DTE para ${result.name ? `${result.name} (RUT ${result.rut})` : `el RUT ${result.rut}`} a ${result.email}. Gracias.`, "Mensaje copiado.")}><Mail size={16} aria-hidden /> Copiar mensaje</Button>
           </>}
           <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[#e0e0e8] hover:bg-[#f9f9fb]" onClick={() => copy(`${window.location.origin}${window.location.pathname}?rut=${encodeURIComponent(result.rut)}`, "Enlace copiado.")}><Share2 size={16} aria-hidden /> Compartir RUT</Button>
           <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[#e0e0e8] hover:bg-[#f9f9fb]" onClick={download}><Download size={16} aria-hidden /> Descargar ficha</Button>
