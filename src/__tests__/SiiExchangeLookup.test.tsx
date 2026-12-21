@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import SiiExchangeLookupTool from "@/pages/SiiExchangeLookupTool";
@@ -76,6 +76,17 @@ describe("correo de intercambio SII", () => {
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "RUT del contribuyente" }));
   });
 
+  it("uses the V3 chrome and links directly to the purchases example", () => {
+    render(<MemoryRouter><SiiExchangeLookupTool /></MemoryRouter>);
+    const main = screen.getByRole("main");
+    expect(screen.getByRole("navigation", { name: "Navegación principal" }).closest(".v3-root")).toBe(main.closest(".v3-root"));
+    expect(screen.getByRole("contentinfo").closest(".v3-root")).toBe(main.closest(".v3-root"));
+    expect(main.querySelector("[data-sii-exchange]")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Migas de pan" })).toBeTruthy();
+    const cta = within(main).getByRole("link", { name: "Probar Ruka" });
+    expect(cta.getAttribute("href")).toBe("https://onboarding.ruka.ai/selfonboarding?objective=purchases&stage=explore");
+  });
+
   it("opens the requested help topic, switches sections and restores focus", async () => {
     render(<MemoryRouter><SiiExchangeLookupTool /></MemoryRouter>);
     const shortcut = screen.getByRole("link", { name: "Actualizar la casilla" });
@@ -83,6 +94,7 @@ describe("correo de intercambio SII", () => {
     fireEvent.click(shortcut);
     const dialog = await screen.findByRole("dialog", { name: "Actualizar la casilla" });
     expect(dialog.querySelector("ol")).toBeTruthy();
+    expect(dialog.closest(".v3-root")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Preguntas frecuentes" }));
     expect(screen.getByRole("dialog", { name: "Preguntas frecuentes" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cerrar ayuda" }));
