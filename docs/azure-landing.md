@@ -171,9 +171,9 @@ el RUT y limita por IP. Siteverify exige un token Turnstile válido para la
 acción `sii_exchange_lookup` y el hostname configurado. Solo entonces
 consulta `POST /internal/sii/exchange-lookup` en Biller. El proxy envía un
 identificador HMAC del visitante para que Biller aplique su límite por cliente
-aunque las solicitudes compartan IP de salida. El alcance inicial
-es un solo RUT, `77.525.124-7`. Biller controla el certificado, el cierre
-de sesión y la caché cifrada de 72 horas.
+aunque las solicitudes compartan IP de salida. Suplait (`77.525.124-7`)
+autentica la sesión en Biller. El RUT ingresado identifica al contribuyente
+consultado. Biller gestiona el cierre y la caché cifrada de 72 horas.
 
 1. Configura `BILLER_SII_EXCHANGE_TOKEN` en el archivo de entorno de Biller
    y `site_sii_exchange.company_id` en sus credenciales cifradas. Usa una empresa habilitada con un
@@ -191,7 +191,13 @@ de sesión y la caché cifrada de 72 horas.
 3. Valida la configuración Nginx, incluyendo la CSP de Turnstile y
    `CF-Connecting-IP` solo desde proxies Cloudflare de confianza. Publica
    el sitio y verifica el trayecto público, tokens ausentes o vencidos,
-   RUT fuera de alcance, casilla y caché con un segundo token.
+   RUT inválido, casilla de Suplait y de un tercero, y caché con un segundo token.
+Si falla una consulta, la vista muestra un mensaje y, cuando Biller recibió
+la petición, una referencia. Busca esa referencia en el log de
+`ruka-biller-web`, en el mensaje `SII exchange lookup failed`. El log
+incluye el código, la fase y el estado del cliente SII cuando corresponden.
+La respuesta pública solo incluye el código y la referencia.
+
 El diagnóstico directo del SII se retiró del sitio. Si existe una reserva
 histórica `sii-directory-session` en Azure, consérvala hasta que se confirme
 el cierre o expiración de aquella sesión. El proxy de Biller no usa esa reserva.

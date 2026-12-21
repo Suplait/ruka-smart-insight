@@ -10,7 +10,17 @@ const errors = {
   invalid_rut: "Revisa el RUT y su dígito verificador.",
   rate_limit: "Alcanzaste el límite de consultas. Vuelve a intentar en un minuto.",
   turnstile_failed: "No pudimos verificar la consulta. Completa la verificación y vuelve a intentar.",
-  rut_not_allowed: "Por ahora, la consulta está habilitada solo para el RUT 77.525.124-7.",
+  turnstile_unavailable: "La verificación de seguridad no respondió. Intenta nuevamente en unos minutos.",
+  biller_invalid_response: "El servicio devolvió un resultado que no pudimos verificar.",
+  biller_unavailable: "No pudimos conectar con el servicio de consulta. Intenta nuevamente en unos minutos.",
+  biller_company_unavailable: "La empresa que realiza la consulta todavía no está habilitada.",
+  biller_cache_invalid: "No pudimos verificar el resultado guardado. Intenta nuevamente más tarde.",
+  sii_certificate_unavailable: "El certificado para consultar al SII no está disponible.",
+  sii_authentication_failed: "No pudimos iniciar una sesión con el SII.",
+  sii_directory_access_failed: "El SII no habilitó el acceso al directorio en esta sesión.",
+  sii_directory_lookup_failed: "El SII no devolvió un registro verificable para ese RUT.",
+  sii_legal_name_failed: "No pudimos confirmar la razón social del RUT en el SII.",
+  sii_session_close_failed: "El SII no confirmó el cierre de la consulta. Intenta nuevamente más tarde.",
   unavailable: "El directorio no respondió. Intenta nuevamente en unos minutos.",
 };
 const providers = [
@@ -83,7 +93,9 @@ export function LookupForm() {
       if (controller.signal.aborted) return;
       if (!response.ok) {
         const code = data.error as keyof typeof errors;
-        setError(Object.prototype.hasOwnProperty.call(errors, code) ? errors[code] : errors.unavailable);
+        const message = Object.prototype.hasOwnProperty.call(errors, code) ? errors[code] : errors.unavailable;
+        const reference = typeof data.requestId === "string" && /^[a-z0-9-]{1,80}$/i.test(data.requestId) ? data.requestId : "";
+        setError(reference ? `${message} Referencia: ${reference}.` : message);
         return;
       }
       setResult(data);
