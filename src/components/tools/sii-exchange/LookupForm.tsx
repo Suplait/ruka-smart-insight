@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, ChevronDown, CircleAlert, Clipboard, Download, History, Mail, Search, Share2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useTurnstile } from "./useTurnstile";
-import { Input } from "@/components/ui/input";
 import { formatRut, validRut } from "../../../../services/sii-exchange/rut.mjs";
 
 type Record = { rut: string; name: string | null; email: string | null; dteActive: boolean | null; checkedAt: string };
@@ -27,6 +25,7 @@ const providers = [
   ["bsale.cl", "Bsale"], ["haulmer.com", "Haulmer"], ["libredte.cl", "LibreDTE"],
   ["facto.cl", "Facto"], ["defontana.com", "Defontana"], ["rukafactura.cl", "RukaFactura"],
 ];
+const secondaryAction = "v3-btn v3-btn--ghost v3-btn--sm v3-btn--touch";
 const historyKey = "ruka.sii-exchange.recent";
 
 export function LookupForm() {
@@ -141,83 +140,83 @@ export function LookupForm() {
         <label htmlFor="sii-rut" className="block text-sm font-bold">RUT del contribuyente</label>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <div className="relative min-w-0 flex-1">
-            <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-[17px] z-10 text-[var(--app-secondary)]" />
-            <Input
+            <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-[17px] z-10 text-[var(--v3-fg-soft)]" />
+            <input
               id="sii-rut" ref={field} value={rut} onChange={({ target }) => change(target.value, target.selectionStart === target.value.length)}
               onBlur={() => setRut((value) => formatRut(value) || value)}
               maxLength={64} inputMode="numeric" autoComplete="off" autoCapitalize="characters" spellCheck={false}
               aria-invalid={invalid} aria-describedby="sii-rut-hint" placeholder="77.525.124-7"
-              className="h-[52px] rounded-[var(--v3-r-md)] border-[var(--app-border-control)] bg-[var(--app-surface)] pl-11 pr-14 font-medium tabular-nums caret-[var(--app-primary-dark)] placeholder:text-[var(--app-faint)] focus-visible:ring-[var(--v3-brand)] aria-[invalid=true]:border-[var(--app-danger-fg)] [@media(pointer:coarse)]:pr-24 text-base"
+              className="block h-[52px] w-full rounded-[var(--v3-r-md)] border border-[var(--v3-fg-muted)] bg-[var(--v3-bg-sunk)] pl-11 pr-14 text-base font-medium tabular-nums caret-[var(--v3-brand-soft)] placeholder:text-[var(--v3-fg-muted)] focus-visible:outline-[var(--v3-brand-soft)] aria-[invalid=true]:border-[var(--app-danger)] [@media(pointer:coarse)]:pr-24"
             />
             {rut && !/k$/i.test(rut) && <button type="button" aria-label="Añadir K al RUT"
-              className="absolute right-12 top-1 hidden h-11 w-11 items-center justify-center rounded-md font-semibold hover:bg-[var(--app-alt)] focus-visible:ring-2 focus-visible:ring-[var(--v3-brand)] [@media(pointer:coarse)]:inline-flex"
+              className="absolute right-12 top-1 hidden h-11 w-11 items-center justify-center rounded-md font-semibold hover:bg-[var(--v3-brand-wash)] focus-visible:outline-[var(--v3-brand-soft)] [@media(pointer:coarse)]:inline-flex"
               onClick={() => { change(`${rut}K`); field.current?.focus(); }}>K</button>}
-            {rut && <button type="button" aria-label="Limpiar RUT" className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-md hover:bg-[var(--app-alt)] focus-visible:ring-2 focus-visible:ring-[var(--v3-brand)]"
+            {rut && <button type="button" aria-label="Limpiar RUT" className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-md hover:bg-[var(--v3-brand-wash)] focus-visible:outline-[var(--v3-brand-soft)]"
               onClick={() => { change(""); field.current?.focus(); }}><X size={18} aria-hidden /></button>}
           </div>
-          <Button type="submit" className="h-[52px] gap-2 rounded-lg bg-[var(--app-primary-dark)] px-6 font-bold hover:bg-[var(--v3-brand-hover)] focus-visible:ring-[var(--v3-brand)] motion-safe:transition-[background-color,transform] motion-safe:duration-150 motion-safe:active:scale-[0.98]" disabled={busy}>
-            {busy ? "Consultando…" : error ? "Reintentar" : "Consultar"} <ArrowRight size={17} aria-hidden />
-          </Button>
+          <button type="submit" className="v3-btn h-[52px] disabled:pointer-events-none disabled:opacity-60" disabled={busy}>
+            {busy ? "Consultando…" : error ? "Reintentar" : "Consultar"} <ArrowRight className="v3-btn__icon" aria-hidden />
+          </button>
         </div>
-        <p id="sii-rut-hint" className={`mt-2 min-h-10 text-sm leading-5 ${invalid ? "font-medium text-[var(--app-danger-fg)]" : "text-[var(--app-secondary)]"}`} aria-live="polite">
+        <p id="sii-rut-hint" className={`mt-2 min-h-10 text-sm leading-5 ${invalid ? "font-medium text-[var(--app-danger-bg)]" : "text-[var(--v3-fg-soft)]"}`} aria-live="polite">
           {invalid && <CircleAlert size={15} className="mr-1.5 inline align-text-bottom" aria-hidden />}
           {invalid ? errors.invalid_rut : "Incluye el dígito verificador. Puedes pegar el RUT completo."}
         </p>
         {challenge.enabled && <div ref={challenge.container} className="max-w-full" />}
       </form>
 
-      {busy && <div role="status" className="mt-4 rounded-[var(--app-r-xl)] border border-[var(--app-border)] bg-[var(--app-bg)] p-4">
+      {busy && <div role="status" className="mt-4 rounded-[var(--v3-r-md)] border border-[var(--v3-line)] bg-[var(--v3-bg-raise)] p-4">
         <p className="text-sm font-medium">Consultando el directorio SII…</p>
-        <span aria-hidden className="mt-3 block h-2 w-2/3 rounded bg-[var(--app-border)] motion-safe:animate-pulse" />
+        <span aria-hidden className="mt-3 block h-2 w-2/3 rounded bg-[var(--v3-line-strong)] motion-safe:animate-pulse" />
       </div>}
-      {error && <div role="status" className="mt-4 flex items-start gap-3 rounded-[var(--app-r-xl)] bg-[var(--app-danger-bg)] p-4 text-sm leading-6 text-[var(--app-text)]">
-        <CircleAlert size={18} aria-hidden className="mt-0.5 shrink-0 text-[var(--app-danger-fg)]" /><p>{error}</p>
+      {error && <div role="status" className="mt-4 flex items-start gap-3 rounded-[var(--v3-r-md)] border border-[var(--app-danger)] bg-[var(--v3-bg-sunk)] p-4 text-sm leading-6 text-[var(--app-danger-bg)]">
+        <CircleAlert size={18} aria-hidden className="mt-0.5 shrink-0 text-[var(--app-danger-bg)]" /><p>{error}</p>
       </div>}
-      {!busy && !error && !result && <div className="mt-4 flex min-h-16 items-center gap-3 border-t border-[var(--app-border)] pt-4">
-        <Mail size={18} aria-hidden className="shrink-0 text-[var(--app-primary-dark)]" />
-        <p className="text-sm leading-5 text-[var(--app-secondary)]">La consulta muestra la razón social, el correo y el estado DTE.</p>
+      {!busy && !error && !result && <div className="mt-4 flex min-h-16 items-center gap-3 border-t border-[var(--v3-line)] pt-4">
+        <Mail size={18} aria-hidden className="shrink-0 text-[var(--v3-brand-soft)]" />
+        <p className="text-sm leading-5 text-[var(--v3-fg-soft)]">La consulta muestra la razón social, el correo y el estado DTE.</p>
       </div>}
 
-      {result && <section aria-label="Resultado de la consulta" className="mt-4 border-t border-[var(--app-border)] pt-5 motion-safe:animate-in motion-safe:fade-in-75 motion-safe:duration-150">
+      {result && <section aria-label="Resultado de la consulta" className="mt-4 rounded-[var(--v3-r-md)] border border-[var(--v3-line)] bg-[var(--v3-bg-sunk)] p-4 sm:p-5 motion-safe:animate-in motion-safe:fade-in-75 motion-safe:duration-150">
         <div role="status" className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-sm font-semibold tabular-nums text-[var(--app-secondary)]">{result.rut}</span>
-            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${result.dteActive ? "bg-[var(--app-ok-bg)] text-[var(--app-ok-fg)]" : "bg-[var(--app-alt)] text-[var(--app-secondary)]"}`}>
+            <span className="text-sm font-semibold tabular-nums text-[var(--v3-fg-soft)]">{result.rut}</span>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${result.dteActive ? "bg-[var(--v3-bg-raise)] text-[var(--v3-ok)]" : "bg-[var(--v3-brand-wash)] text-[var(--v3-fg-soft)]"}`}>
               {result.dteActive && <Check size={13} aria-hidden />}
               {result.dteActive ? "DTE habilitado" : "Sin habilitación DTE informada"}
             </span>
           </div>
           <h2 className="mt-2 break-words text-xl font-bold tracking-tight sm:text-2xl">{result.name ?? "Razón social no informada por el SII"}</h2>
-          {result.email ? <div className="mt-4 rounded-[var(--app-r-xl)] bg-[var(--app-primary-subtle-bg)] p-4">
-            <p className="flex flex-wrap items-center gap-2 text-sm font-bold">Correo de intercambio {provider && <span className="rounded-full bg-[var(--app-surface)] px-2 py-1 text-xs font-semibold text-[var(--app-secondary)]">Dominio de {provider}</span>}</p>
-            <a className="mt-2 inline-block max-w-full break-all rounded font-semibold text-[var(--app-primary-dark)] underline underline-offset-4 focus-visible:outline focus-visible:outline-[var(--v3-brand)]" href={`mailto:${encodeURIComponent(result.email).replace("%40", "@")}`}>{result.email}</a>
-          </div> : <div className="mt-4 flex items-start gap-3 rounded-[var(--app-r-xl)] bg-[var(--app-warn-bg)] p-4 text-sm leading-6">
+          {result.email ? <div className="mt-4 rounded-[var(--v3-r-md)] bg-[var(--v3-brand-wash)] p-4">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-bold">Correo de intercambio {provider && <span className="rounded-full bg-[var(--v3-bg-sunk)] px-2 py-1 text-xs font-semibold text-[var(--v3-fg-soft)]">Dominio de {provider}</span>}</p>
+            <a className="mt-2 inline-block max-w-full break-all rounded font-semibold text-[var(--v3-brand-soft)] underline underline-offset-4 focus-visible:outline focus-visible:outline-[var(--v3-brand-soft)]" href={`mailto:${encodeURIComponent(result.email).replace("%40", "@")}`}>{result.email}</a>
+          </div> : <div className="mt-4 flex items-start gap-3 rounded-[var(--v3-r-md)] border border-[var(--app-warn)] bg-[var(--v3-bg-sunk)] p-4 text-sm leading-6">
             <CircleAlert size={18} aria-hidden className="mt-0.5 shrink-0" /><div><p className="font-bold">Sin correo registrado</p><p>El directorio no informó un correo de intercambio. Confirma el canal con el receptor antes de enviar el XML.</p></div>
           </div>}
-          <p className="mt-3 text-xs leading-5 text-[var(--app-secondary)]">Verificado en el directorio SII el <time className="tabular-nums" dateTime={result.checkedAt}>{checked}</time> (Chile).</p>
+          <p className="mt-3 text-xs leading-5 text-[var(--v3-fg-soft)]">Verificado en el directorio SII el <time className="tabular-nums" dateTime={result.checkedAt}>{checked}</time> (Chile).</p>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
           {result.email && <>
-            <Button type="button" className="min-h-11 gap-2 rounded-lg bg-[var(--app-primary-dark)] font-bold hover:bg-[var(--v3-brand-hover)]" onClick={() => copy(result.email!, "¡Correo copiado!")}><Clipboard size={16} aria-hidden /> Copiar correo</Button>
-            <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[var(--app-border)] hover:bg-[var(--app-bg)]" onClick={() => copy(`Hola, por favor envía el XML del DTE para ${result.name ? `${result.name} (RUT ${result.rut})` : `el RUT ${result.rut}`} a ${result.email}. Gracias.`, "Mensaje copiado.")}><Mail size={16} aria-hidden /> Copiar mensaje</Button>
+            <button type="button" className="v3-btn v3-btn--sm v3-btn--touch" onClick={() => copy(result.email!, "¡Correo copiado!")}><Clipboard size={16} aria-hidden /> Copiar correo</button>
+            <button type="button" className={secondaryAction} onClick={() => copy(`Hola, por favor envía el XML del DTE para ${result.name ? `${result.name} (RUT ${result.rut})` : `el RUT ${result.rut}`} a ${result.email}. Gracias.`, "Mensaje copiado.")}><Mail size={16} aria-hidden /> Copiar mensaje</button>
           </>}
-          <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[var(--app-border)] hover:bg-[var(--app-bg)]" onClick={() => copy(`${window.location.origin}${window.location.pathname}?rut=${encodeURIComponent(result.rut)}`, "Enlace copiado.")}><Share2 size={16} aria-hidden /> Compartir RUT</Button>
-          <Button type="button" variant="outline" className="min-h-11 gap-2 rounded-lg border-[var(--app-border)] hover:bg-[var(--app-bg)]" onClick={download}><Download size={16} aria-hidden /> Descargar ficha</Button>
+          <button type="button" className={secondaryAction} onClick={() => copy(`${window.location.origin}${window.location.pathname}?rut=${encodeURIComponent(result.rut)}`, "Enlace copiado.")}><Share2 size={16} aria-hidden /> Compartir RUT</button>
+          <button type="button" className={secondaryAction} onClick={download}><Download size={16} aria-hidden /> Descargar ficha</button>
         </div>
-        <p role="status" className="mt-2 min-h-5 text-sm font-medium leading-5 text-[var(--app-secondary)]">{feedback}</p>
+        <p role="status" className="mt-2 min-h-5 text-sm font-medium leading-5 text-[var(--v3-fg-soft)]">{feedback}</p>
       </section>}
 
-      {recent.length > 0 && <details className="group mt-4 border-t border-[var(--app-border)] pt-1">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded text-sm font-semibold text-[var(--app-primary-dark)] focus-visible:outline focus-visible:outline-[var(--v3-brand)] [&::-webkit-details-marker]:hidden">
+      {recent.length > 0 && <details className="group mt-4 border-t border-[var(--v3-line)] pt-1">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded text-sm font-semibold text-[var(--v3-brand-soft)] focus-visible:outline focus-visible:outline-[var(--v3-brand-soft)] [&::-webkit-details-marker]:hidden">
           <History size={16} aria-hidden /> RUT consultados <ChevronDown size={16} aria-hidden className="ml-auto motion-safe:transition-transform motion-safe:duration-150 group-open:rotate-180" />
         </summary>
         <div className="flex flex-wrap gap-2 pb-1">
-          {recent.map((value) => <Button type="button" key={value} variant="outline" className="min-h-11 rounded-full border-[var(--app-border)] bg-[var(--app-bg)] tabular-nums hover:bg-[var(--app-alt)]" onClick={() => { change(value); field.current?.focus(); }}>{value}</Button>)}
-          <Button type="button" variant="ghost" className="min-h-11 rounded-lg text-[var(--app-secondary)]" onClick={() => {
+          {recent.map((value) => <button type="button" key={value} className={`${secondaryAction} !rounded-full tabular-nums`} onClick={() => { change(value); field.current?.focus(); }}>{value}</button>)}
+          <button type="button" className="inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-[var(--v3-brand-soft)] underline-offset-4 hover:underline" onClick={() => {
             setRecent([]);
             field.current?.focus();
             try { localStorage.removeItem(historyKey); } catch { /* History is optional. */ }
-          }}>Borrar historial</Button>
+          }}>Borrar historial</button>
         </div>
       </details>}
     </div>

@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronRight, FileText, LifeBuoy, LockKeyhole, Mail, Settings2, X } from "lucide-react";
 import { Helmet } from "react-helmet";
 import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
+import { cn } from "@/lib/utils";
 import { trackV3Exit } from "@/utils/v3Onboarding";
 import { MarketingSeo } from "@/components/seo/MarketingSeo";
 import { ToolQuestions } from "@/components/resources/ToolQuestions";
@@ -53,11 +54,11 @@ type HelpTopic = (typeof helpTopics)[number]["id"];
 function GuideSections({ panel = false }: { panel?: boolean }) {
   return <div className="space-y-8">
     {siiGuide.map(({ title, paragraphs }, index) => <section key={title} className="space-y-4">
-      <h3 className="text-balance text-xl font-bold tracking-tight">{title}</h3>
+      <h3 className={cn("text-balance text-xl font-bold tracking-tight", panel && "text-[var(--v3-fg)]")}>{title}</h3>
       {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      {index === 0 && <dl id={panel ? "ayuda-tipos-de-correo" : "tipos-de-correo"} className="scroll-mt-28 divide-y divide-[var(--app-border)] rounded-xl bg-[var(--app-bg)] px-4 sm:px-6">
+      {index === 0 && <dl id={panel ? "ayuda-tipos-de-correo" : "tipos-de-correo"} className={cn("scroll-mt-28 divide-y rounded-[var(--v3-r-md)] px-4 sm:px-6", panel ? "divide-[var(--v3-line)] bg-[var(--v3-bg-sunk)]" : "divide-[var(--app-border)] bg-[var(--app-bg)]")}>
         {comparison.map(([label, use]) => <div key={label} className="grid gap-1 py-3 sm:grid-cols-[1fr_1.4fr] sm:gap-5">
-          <dt className="font-semibold">{label}</dt><dd>{use}</dd>
+          <dt className={cn("font-semibold", panel && "text-[var(--v3-fg)]")}>{label}</dt><dd>{use}</dd>
         </div>)}
       </dl>}
       {index === 1 && <p className="flex flex-wrap gap-x-5 gap-y-1">
@@ -70,9 +71,9 @@ function GuideSections({ panel = false }: { panel?: boolean }) {
 }
 
 function UpdateSteps({ panel = false }: { panel?: boolean }) {
-  return <ol className="list-decimal space-y-5 pb-6 pl-5 marker:font-bold marker:text-[var(--app-primary-dark)]">
+  return <ol className={cn("list-decimal space-y-5 pb-6 pl-5 marker:font-bold", panel ? "marker:text-[var(--v3-brand-soft)]" : "marker:text-[var(--app-primary-dark)]")}>
     {siiSteps.map(({ name, text }, index) => <li key={name} id={`${panel ? "ayuda-" : ""}paso-${index + 1}`}>
-      <h3 className="font-semibold">{name}</h3><p>{text}</p>
+      <h3 className={cn("font-semibold", panel && "text-[var(--v3-fg)]")}>{name}</h3><p>{text}</p>
     </li>)}
   </ol>;
 }
@@ -131,14 +132,14 @@ export default function SiiExchangeLookupTool() {
           <p className="v3-lead mt-4 max-w-xl text-pretty">Encuentra dónde enviar el XML de una factura electrónica. Consulta por RUT, gratis y sin registro.</p>
           <noscript><p className="mt-4 text-sm">Activa JavaScript para consultar por RUT.</p></noscript>
         </header>
-        <div id="consulta" tabIndex={-1} className="grid overflow-clip rounded-[var(--v3-r-lg)] bg-[var(--app-surface)] text-[var(--app-text)] shadow-[var(--app-shadow-card)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div id="consulta" tabIndex={-1} className="grid overflow-clip rounded-[var(--v3-r-lg)] border border-[var(--v3-line-strong)] bg-[var(--v3-bg-raise)] text-[var(--v3-fg)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <LookupForm />
-          <aside aria-labelledby="lookup-help" className="border-t border-[var(--app-border)] bg-[var(--app-bg)] p-5 sm:p-8 lg:border-l lg:border-t-0">
-            <Mail size={22} className="text-[var(--app-primary-dark)]" aria-hidden />
-            <h2 id="lookup-help" className="mt-3 text-lg font-bold tracking-tight">¿Qué correo necesitas?</h2>
-            <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--app-secondary)]">Para entregar el XML, usa la casilla de intercambio. Para coordinar pagos o enviar una copia legible, confirma el contacto con tu cliente.</p>
-            <a className="mt-3 inline-flex min-h-11 items-center gap-2 rounded text-sm font-bold text-[var(--app-primary-dark)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[var(--v3-brand)]" href="#tipos-de-correo" aria-haspopup="dialog" onClick={(event) => openHelp(event, "guia-dte", "ayuda-tipos-de-correo")}>Comparar tipos de correo <ChevronRight size={15} aria-hidden /></a>
-            <p className="mt-3 flex items-start gap-2 border-t border-[var(--app-border)] pt-4 text-xs leading-5 text-[var(--app-secondary)]"><LockKeyhole size={15} className="mt-0.5 shrink-0" aria-hidden /> El historial de RUT queda en este navegador.</p>
+          <aside aria-labelledby="lookup-help" className="border-t border-[var(--v3-line)] bg-[var(--v3-bg-sunk)] p-5 sm:p-8 lg:border-l lg:border-t-0">
+            <Mail size={22} className="text-[var(--v3-brand-soft)]" aria-hidden />
+            <h2 id="lookup-help" className="v3-h3 mt-3">¿Qué correo necesitas?</h2>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--v3-fg-soft)]">Para entregar el XML, usa la casilla de intercambio. Para coordinar pagos o enviar una copia legible, confirma el contacto con tu cliente.</p>
+            <a className="mt-3 inline-flex min-h-11 items-center gap-2 rounded text-sm font-bold text-[var(--v3-brand-soft)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-[var(--v3-brand-soft)]" href="#tipos-de-correo" aria-haspopup="dialog" onClick={(event) => openHelp(event, "guia-dte", "ayuda-tipos-de-correo")}>Comparar tipos de correo <ChevronRight size={15} aria-hidden /></a>
+            <p className="mt-3 flex items-start gap-2 border-t border-[var(--v3-line)] pt-4 text-xs leading-5 text-[var(--v3-fg-soft)]"><LockKeyhole size={15} className="mt-0.5 shrink-0" aria-hidden /> El historial de RUT queda en este navegador.</p>
           </aside>
         </div>
       </div>
@@ -155,7 +156,7 @@ export default function SiiExchangeLookupTool() {
             <SheetOverlay className="z-[60] bg-black/75 motion-reduce:animate-none" />
             <SheetPanel
               aria-describedby={undefined}
-              className="fixed inset-y-0 right-0 z-[61] flex h-dvh w-full flex-col bg-[var(--app-surface)] text-[var(--app-text)] shadow-2xl sm:max-w-[38rem] sm:rounded-l-[var(--v3-r-lg)] [scrollbar-color:var(--app-border-control)_var(--app-surface)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=open]:duration-200 motion-safe:[animation-timing-function:var(--v3-ease-out)]"
+              className="fixed inset-y-0 right-0 z-[61] flex h-dvh w-full flex-col sm:border-l sm:border-[var(--v3-line-strong)] bg-[var(--v3-bg-raise)] text-[var(--v3-fg)] shadow-2xl sm:max-w-[38rem] sm:rounded-l-[var(--v3-r-lg)] [scrollbar-color:var(--v3-line-strong)_var(--v3-bg-raise)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=open]:duration-200 motion-safe:[animation-timing-function:var(--v3-ease-out)]"
               onOpenAutoFocus={(event) => {
                 event.preventDefault();
                 panelTitle.current?.focus();
@@ -163,26 +164,26 @@ export default function SiiExchangeLookupTool() {
               }}
               onCloseAutoFocus={(event) => { event.preventDefault(); (trigger.current ?? lookup.current?.querySelector<HTMLElement>("#consulta"))?.focus(); }}
             >
-              <header className="shrink-0 border-b border-[var(--app-border)] bg-[var(--app-bg)] px-5 pt-4 sm:px-7">
+              <header className="shrink-0 border-b border-[var(--v3-line)] bg-[var(--v3-bg-sunk)] px-5 pt-4 sm:px-7">
                 <div className="flex items-center justify-between gap-3">
-                  <SheetTitle ref={panelTitle} tabIndex={-1} className="rounded text-xl font-bold tracking-tight focus:outline-none sm:text-2xl">{activeTopic?.label}</SheetTitle>
-                  <SheetClose aria-label="Cerrar ayuda" className="grid size-11 shrink-0 place-items-center rounded-lg text-[var(--app-text)] hover:bg-[var(--app-primary-subtle-bg)] focus-visible:outline focus-visible:outline-[var(--v3-brand)]"><X size={20} aria-hidden /></SheetClose>
+                  <SheetTitle ref={panelTitle} tabIndex={-1} className="v3-h3 rounded focus:outline-none">{activeTopic?.label}</SheetTitle>
+                  <SheetClose aria-label="Cerrar ayuda" className="grid size-11 shrink-0 place-items-center rounded-lg text-[var(--v3-fg)] hover:bg-[var(--v3-brand-wash)] focus-visible:outline focus-visible:outline-[var(--v3-brand-soft)]"><X size={20} aria-hidden /></SheetClose>
                 </div>
                 <nav aria-label="Secciones de ayuda" className="grid grid-cols-3 gap-1 pb-2 pt-2">
                   {helpTopics.map(({ id, label }) => (
                     <button key={id} type="button" aria-current={topic === id ? "true" : undefined}
                       onClick={() => { setTopic(id); if (reader.current) reader.current.scrollTop = 0; }}
-                      className="min-h-11 rounded-md px-1.5 py-1 text-sm font-semibold leading-tight sm:px-3 text-[var(--app-secondary)] hover:text-[var(--app-primary-dark)] focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-[var(--v3-brand)] aria-[current=true]:bg-[var(--app-primary-subtle-bg)] aria-[current=true]:text-[var(--app-primary-dark)]">{label}</button>
+                      className="min-h-11 rounded-[var(--v3-r-md)] px-1.5 py-1 text-sm font-semibold leading-tight sm:px-3 text-[var(--v3-fg-soft)] hover:text-[var(--v3-brand-soft)] focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-[var(--v3-brand-soft)] aria-[current=true]:bg-[var(--v3-brand-wash)] aria-[current=true]:text-[var(--v3-brand-soft)]">{label}</button>
                   ))}
                 </nav>
               </header>
-              <div ref={reader} role="region" aria-label="Contenido de ayuda" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 text-base leading-[1.65] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--v3-brand)] sm:px-7 sm:py-8">
+              <div ref={reader} role="region" aria-label="Contenido de ayuda" tabIndex={0} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 text-base leading-[1.65] text-[var(--v3-fg-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--v3-brand-soft)] sm:px-7 sm:py-8">
                 {topic === "guia-dte" && <GuideSections panel />}
                 {topic === "actualizar" && <UpdateSteps panel />}
-                {topic === "preguntas" && <div className="divide-y divide-[var(--app-border)]">
+                {topic === "preguntas" && <div className="divide-y divide-[var(--v3-line)]">
                   {siiFaqs.map(({ question, answer }) => <details key={question} className="group">
-                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded py-3 font-bold focus-visible:outline focus-visible:outline-[var(--v3-brand)] [&::-webkit-details-marker]:hidden">{question}<ChevronDown size={17} aria-hidden className="shrink-0 text-[var(--app-primary-dark)] group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-150" /></summary>
-                    <p className="pb-4 text-[var(--app-secondary)]">{answer}</p>
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded py-3 font-bold text-[var(--v3-fg)] focus-visible:outline focus-visible:outline-[var(--v3-brand-soft)] [&::-webkit-details-marker]:hidden">{question}<ChevronDown size={17} aria-hidden className="shrink-0 text-[var(--v3-brand-soft)] group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-150" /></summary>
+                    <p className="pb-4 text-[var(--v3-fg-soft)]">{answer}</p>
                   </details>)}
                 </div>}
               </div>

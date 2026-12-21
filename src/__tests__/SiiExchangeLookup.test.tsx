@@ -105,11 +105,12 @@ describe("correo de intercambio SII", () => {
     vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "widget-test");
     let solved: (token: string) => void = () => {};
     const reset = vi.fn();
+    const renderWidget = vi.fn((_element: HTMLElement, options: { callback: (token: string) => void }) => {
+      solved = options.callback;
+      return "widget";
+    });
     vi.stubGlobal("turnstile", {
-      render: (_element: HTMLElement, options: { callback: (token: string) => void }) => {
-        solved = options.callback;
-        return "widget";
-      },
+      render: renderWidget,
       remove: vi.fn(),
       reset,
     });
@@ -118,6 +119,7 @@ describe("correo de intercambio SII", () => {
     })));
     vi.stubGlobal("fetch", fetch);
     render(<LookupForm />);
+    expect(renderWidget).toHaveBeenCalledWith(expect.any(HTMLElement), expect.objectContaining({ theme: "dark" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: rut } });
     fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
     expect(fetch).not.toHaveBeenCalled();
