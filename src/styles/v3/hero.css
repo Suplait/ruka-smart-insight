@@ -154,7 +154,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--v3-font);
-  /* Sized to the copy column: «operar tu negocio.» must fit its line beside the invoice. */
+  /* Sized to the copy column: the three lines of the h1 must fit beside the invoice. */
   font-size: clamp(42px, 4.5vw, 66px);
   font-weight: 600;
   line-height: 1.02;
@@ -329,7 +329,7 @@
   width: 0;
   height: 0;
   perspective: 1500px;
-  transform: translate3d(var(--cx, 0px), var(--cy, 0px), 0);
+  transform: translate3d(var(--cx, 0px), var(--cy, var(--rest-y, 0px)), 0);
   pointer-events: none;
 }
 
@@ -1559,6 +1559,8 @@
     --pad-x: 20px;
     --ox: 50vw;
     --oy: max(500px, calc(100svh - 344px));
+    /* At rest the sheet hangs lower, clear of the copy; the scroll poses keep their own height. */
+    --rest-y: 88px;
     --rx: 14deg;
     --ry: -13deg;
     --rz: 1deg;

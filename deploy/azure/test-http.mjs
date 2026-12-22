@@ -52,7 +52,7 @@ await get("/one/contacto/", 200, { "x-robots-tag": "noindex, follow" });
 await get("/v3", 301, { location: "/" });
 await get("/v3/", 301, { location: "/" });
 await get("/v3?utm_source=test", 301, { location: "/?utm_source=test" });
-assert.match(await get("/", 200, { "x-robots-tag": null }), /<h1[^>]*>Agentes de IA para (?:<span>)?operar tu negocio\./);
+assert.match(await get("/", 200, { "x-robots-tag": null }), /<h1[^>]*>Agentes de IA que cuidan (?:<span>)?el margen de tu negocio\./);
 await get("/works", 301, { location: "/one" });
 await get("/works/contacto", 301, { location: "/one/contacto" });
 await get("/precios?utm_source=test", 301, { location: "/?utm_source=test#precios" });

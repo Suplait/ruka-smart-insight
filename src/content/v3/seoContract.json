@@ -2,10 +2,10 @@
   "path": "/",
   "indexable": true,
   "entry": "src/pages/V3.tsx",
-  "title": "Agentes de IA para operar tu negocio | Ruka.ai",
+  "title": "Agentes de IA para compras, inventario y costos | Ruka.ai",
   "description": "Ruka conecta tus sistemas y convierte tus datos en acciones: controla precios y recepciones, actualiza costos e inventario y prepara pagos. 7 días gratis. Sin tarjeta.",
-  "h1": "Agentes de IA para operar tu negocio.",
-  "subtitle": "Ruka se conecta a tus sistemas actuales y convierte tus datos en acciones. Controla precios y recepciones, actualiza costos e inventario, prepara tus pagos y mucho más.",
+  "h1": "Agentes de IA que cuidan el margen de tu negocio.",
+  "subtitle": "Ruka cruza tus ventas, facturas del SII, inventario y costos. Te avisa si sube un precio, falta mercadería o baja tu margen, y deja los pagos listos para tu aprobación.",
   "offer": "7 días gratis. Sin tarjeta.",
   "minVisibleWords": 1000,
   "sections": [

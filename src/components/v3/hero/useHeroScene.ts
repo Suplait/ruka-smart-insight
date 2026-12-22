@@ -91,11 +91,11 @@ export function useHeroScene(rootRef: RefObject<HTMLElement>) {
       vw = window.innerWidth;
       vh = window.innerHeight;
       const style = getComputedStyle(root);
-      const deg = (name: string, fallback: number) => {
+      const read = (name: string, fallback: number) => {
         const value = parseFloat(style.getPropertyValue(name));
         return Number.isFinite(value) ? value : fallback;
       };
-      rest = { x: 0, y: 0, s: 1, rx: deg("--rx", 9), ry: deg("--ry", -27), rz: deg("--rz", 2) };
+      rest = { x: 0, y: read("--rest-y", 0) / vh, s: 1, rx: read("--rx", 9), ry: read("--ry", -27), rz: read("--rz", 2) };
       list = poses(rest, phoneQuery.matches);
       origin = { x: stage.offsetLeft, y: stage.offsetTop };
       light.fx = origin.x;
