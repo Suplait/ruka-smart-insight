@@ -57,6 +57,7 @@ export const resourceLinks: readonly SiteLink[] = [
   { label: "Guías de compras y SII", href: "/guias/compras" },
   { label: "Comparar soluciones", href: "/comparar" },
   { label: "Directorio de proveedores", href: "/proveedores" },
+  { label: "Índice de precios", href: "/indice-precios-restaurantes" },
 ];
 
 export const oneLinks: readonly SiteLink[] = [

@@ -5,8 +5,13 @@
       "path": "/herramientas/consultar-correo-intercambio-sii",
       "kind": "guide",
       "intent": "Encontrar la casilla DTE por RUT y resolver problemas de entrega de XML",
-      "capabilities": ["sii-exchange-lookup"],
-      "sources": ["https://www.sii.cl/servicios_online/1039-.html", "https://www.bcn.cl/leychile/"],
+      "capabilities": [
+        "sii-exchange-lookup"
+      ],
+      "sources": [
+        "https://www.sii.cl/servicios_online/1039-.html",
+        "https://www.bcn.cl/leychile/"
+      ],
       "owner": "Ruka · Sitio",
       "author": "Equipo editorial de Ruka",
       "reviewer": "Revisión técnica asistida del alcance y los ejemplos de la herramienta; publicación operativa sujeta a la validación con un certificado institucional",
@@ -22588,6 +22593,25 @@
       "sources": [
         "https://www.ruka.ai/proveedores"
       ]
+    },
+    {
+      "path": "/indice-precios-restaurantes",
+      "kind": "guide",
+      "intent": "Saber qué productos frescos subieron más para un restaurante y revisar los propios precios de compra",
+      "capabilities": [
+        "public-price-index",
+        "sii-purchase-intake"
+      ],
+      "sources": [
+        "https://datos.odepa.gob.cl/dataset/precios-mayoristas-de-frutas-y-hortalizas",
+        "https://datos.odepa.gob.cl/dataset/precios-consumidor"
+      ],
+      "owner": "Ruka",
+      "author": "Camilo Silva",
+      "reviewer": "Cifras recalculadas con dos programas independientes sobre los datos de ODEPA; copia del producto igual a la contrastada con Ruka V3 en las fichas de proveedores",
+      "reviewedAt": "2026-12-22",
+      "reviewWithinDays": 90,
+      "status": "approved"
     }
   ]
 }

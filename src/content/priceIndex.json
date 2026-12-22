@@ -1,0 +1,155 @@
+{
+  "period": {
+    "from": "2026-11-23",
+    "to": "2026-12-18",
+    "previousFrom": "2025-11-23",
+    "previousTo": "2025-12-18"
+  },
+  "source": {
+    "name": "ODEPA",
+    "license": "Creative Commons Attribution",
+    "wholesale": "https://datos.odepa.gob.cl/dataset/precios-mayoristas-de-frutas-y-hortalizas",
+    "consumer": "https://datos.odepa.gob.cl/dataset/precios-consumidor"
+  },
+  "ranking": [
+    {
+      "name": "Papa",
+      "article": "la",
+      "change": 164,
+      "prices": 21,
+      "markets": 10
+    },
+    {
+      "name": "Cebolla",
+      "article": "la",
+      "change": 111,
+      "prices": 28,
+      "markets": 10
+    },
+    {
+      "name": "Pimiento",
+      "article": "el",
+      "change": 67,
+      "prices": 52,
+      "markets": 11
+    },
+    {
+      "name": "Repollo",
+      "article": "el",
+      "change": 61,
+      "prices": 24,
+      "markets": 9
+    },
+    {
+      "name": "Zapallo",
+      "article": "el",
+      "change": 57,
+      "prices": 9,
+      "markets": 8
+    },
+    {
+      "name": "Tomate",
+      "article": "el",
+      "change": 54,
+      "prices": 41,
+      "markets": 12
+    },
+    {
+      "name": "Zanahoria",
+      "article": "la",
+      "change": 54,
+      "prices": 16,
+      "markets": 10
+    },
+    {
+      "name": "Pepino",
+      "article": "el",
+      "change": 47,
+      "prices": 15,
+      "markets": 11
+    },
+    {
+      "name": "Cilantro",
+      "article": "el",
+      "change": 34,
+      "prices": 13,
+      "markets": 9
+    },
+    {
+      "name": "Choclo",
+      "article": "el",
+      "change": 24,
+      "prices": 18,
+      "markets": 9
+    },
+    {
+      "name": "Ajo",
+      "article": "el",
+      "change": 18,
+      "prices": 18,
+      "markets": 9
+    },
+    {
+      "name": "Palta",
+      "article": "la",
+      "change": 10,
+      "prices": 43,
+      "markets": 9
+    },
+    {
+      "name": "Lechuga",
+      "article": "la",
+      "change": 7,
+      "prices": 50,
+      "markets": 10
+    },
+    {
+      "name": "Plátano",
+      "article": "el",
+      "change": -8,
+      "prices": 23,
+      "markets": 10
+    },
+    {
+      "name": "Limón",
+      "article": "el",
+      "change": -18,
+      "prices": 42,
+      "markets": 11
+    }
+  ],
+  "pesos": [
+    {
+      "name": "Papa Asterix, saco de 25 kilos",
+      "before": 6283,
+      "after": 16579,
+      "change": 164
+    },
+    {
+      "name": "Tomate larga vida, 18 kilos",
+      "before": 10095,
+      "after": 16202,
+      "change": 60
+    },
+    {
+      "name": "Cebolla nueva, paquete de 20 unidades",
+      "before": 2203,
+      "after": 5577,
+      "change": 153
+    }
+  ],
+  "channels": [
+    {
+      "name": "Tomate",
+      "supermarket": 6,
+      "fair": 27,
+      "wholesale": 54
+    },
+    {
+      "name": "Papa",
+      "supermarket": 83,
+      "fair": 81,
+      "wholesale": 164
+    }
+  ]
+}
