@@ -253,7 +253,11 @@
     },
     {
       "path": "src/components/suppliers/SupplierProfileView.tsx",
-      "sha256": "de12a29d932672cde345ef3e54de9e770a4abca5c966076411702b16a23fb17c"
+      "sha256": "1ad0b46dbf51f90d75accf4ecbbcbcde4d1cd6b29dfc577959334a0abba108fa"
+    },
+    {
+      "path": "src/components/suppliers/SupplierPriceInvite.tsx",
+      "sha256": "a96a14a17da02c269085553c8093968c84a41364f49935ca556f0a9221e1fd8a"
     },
     {
       "path": "src/components/suppliers/SupplierShell.tsx",

@@ -23,10 +23,25 @@ type PortalTarget = {
   objective?: V3Objective;
   /** "resume" for people with an account (the sign-in), "talk" for the sales calendar. */
   door?: "resume" | "talk";
+  /** Names the block that made the invitation. Sent as utm_campaign only when the visit brings no campaign of its own. */
+  campaign?: string;
 };
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "msclkid"] as const;
+const ATTRIBUTION_KEYS = [...UTM_KEYS, ...CLICK_ID_KEYS];
+/**
+ * Search engines by the host of their results page. Google is matched whole: Gmail, Docs or Gemini also live under
+ * google.com and are not a search. The second Google entry is its Android app, whose referrer is a package name.
+ */
+const SEARCH_ENGINES: readonly (readonly [RegExp, string])[] = [
+  [/^(?:www\.)?google\.[a-z]{2,3}(?:\.[a-z]{2})?$/, "google"],
+  [/^com\.google\.android\.googlequicksearchbox$/, "google"],
+  [/(?:^|\.)bing\.com$/, "bing"],
+  [/(?:^|\.)search\.yahoo\.com$/, "yahoo"],
+  [/(?:^|\.)duckduckgo\.com$/, "duckduckgo"],
+  [/(?:^|\.)ecosia\.org$/, "ecosia"],
+];
 /** The portal drops attribution values outside this alphabet. */
 const SAFE_VALUE = /^[A-Za-z0-9_.~-]{1,100}$/;
 
@@ -64,7 +79,18 @@ export function buildPortalUrl(target: PortalTarget, search = "", stored: Record
   return url.toString();
 }
 
-type StoredTouch = Partial<Record<(typeof UTM_KEYS)[number] | (typeof CLICK_ID_KEYS)[number], string | null>>;
+type StoredTouch = Partial<Record<(typeof ATTRIBUTION_KEYS)[number] | "referrer_origin", string | null>>;
+type LeadRecord = { last_non_direct_touch?: StoredTouch | null; first_touch?: StoredTouch };
+
+/** The lead record of utils/leadAttribution.ts, or null when it is missing, unreadable or expired. */
+function storedLeadRecord(): LeadRecord | null {
+  try {
+    const record = JSON.parse(window.localStorage.getItem("ruka_lead_attribution_v1") || "null") as (LeadRecord & { expires_at?: number }) | null;
+    return record && typeof record.expires_at === "number" && record.expires_at > Date.now() ? record : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The campaign of this visitor as the site stored it: the last campaign touch of the lead record
@@ -72,22 +98,38 @@ type StoredTouch = Partial<Record<(typeof UTM_KEYS)[number] | (typeof CLICK_ID_K
  * current page still wins in buildPortalUrl; this keeps the campaign after the visitor moved to another page.
  */
 export function storedPortalAttribution(): Record<string, string | null | undefined> {
-  const legacy = getStoredUTMParams() as Record<string, string | null | undefined>;
+  const record = storedLeadRecord();
+  const touch = [record?.last_non_direct_touch, record?.first_touch].find(
+    (candidate) => candidate && ATTRIBUTION_KEYS.some((key) => candidate[key]),
+  );
+  return touch ? { ...touch } : (getStoredUTMParams() as Record<string, string | null | undefined>);
+}
+
+function parseUrl(value: string | null | undefined) {
   try {
-    const record = JSON.parse(window.localStorage.getItem("ruka_lead_attribution_v1") || "null") as
-      | { expires_at?: number; last_non_direct_touch?: StoredTouch | null; first_touch?: StoredTouch }
-      | null;
-    if (!record || typeof record.expires_at !== "number" || record.expires_at <= Date.now()) return legacy;
-    const touch = [record.last_non_direct_touch, record.first_touch].find(
-      (candidate) => candidate && [...UTM_KEYS, ...CLICK_ID_KEYS].some((key) => candidate[key]),
-    );
-    return touch ? { ...touch } : legacy;
+    return new URL(value ?? "");
   } catch {
-    return legacy;
+    return null;
   }
 }
 
-/** Stored attribution of the visitor, with the click id kept as a fallback the URL of the page did not carry. */
+/**
+ * The search engine that brought this visitor. The portal treats every *.ruka.ai referrer as its own navigation, so a
+ * search that enters through this site reached it as «Directo» unless the link says where it came from. The referrer
+ * of the document counts first; after a full page load inside the site, the last external origin of the lead record does.
+ */
+export function searchAttribution(): Record<string, string> {
+  const referrer = parseUrl(document.referrer);
+  const own = !referrer || referrer.hostname === window.location.hostname || /(?:^|\.)ruka\.ai$/.test(referrer.hostname);
+  const origin = own ? parseUrl(storedLeadRecord()?.last_non_direct_touch?.referrer_origin) : referrer;
+  const engine = origin && SEARCH_ENGINES.find(([host]) => host.test(origin.hostname));
+  return engine ? { utm_source: engine[1], utm_medium: "organic" } : {};
+}
+
+/**
+ * Stored attribution of the visitor, with the click id kept as a fallback the URL of the page did not carry.
+ * Any campaign, of this visit or stored, wins over the search engine and over the name of the block.
+ */
 function attributedPortalUrl(target: PortalTarget) {
   const stored = storedPortalAttribution();
   const search = new URLSearchParams(window.location.search);
@@ -95,16 +137,17 @@ function attributedPortalUrl(target: PortalTarget) {
     const clickId = CLICK_ID_KEYS.find((key) => stored[key]);
     if (clickId) search.set(clickId, String(stored[clickId]));
   }
-  return buildPortalUrl(target, search.toString(), stored);
+  const hasCampaign = ATTRIBUTION_KEYS.some((key) => search.get(key) || stored[key]);
+  return buildPortalUrl(target, search.toString(), hasCampaign ? stored : { ...searchAttribution(), utm_campaign: target.campaign });
 }
 
 /** Stable on the server and first paint; attribution is added once the browser is known. */
 export function usePortalHref(target: PortalTarget = {}) {
-  const { objective, door } = target;
+  const { objective, door, campaign } = target;
   const [href, setHref] = useState(() => basePortalUrl({ objective, door }));
   useEffect(() => {
-    setHref(attributedPortalUrl({ objective, door }));
-  }, [objective, door]);
+    setHref(attributedPortalUrl({ objective, door, campaign }));
+  }, [objective, door, campaign]);
   return href;
 }
 

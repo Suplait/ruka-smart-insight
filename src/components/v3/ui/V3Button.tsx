@@ -15,6 +15,8 @@ type V3CtaProps = {
   size?: "lg" | "md" | "sm";
   /** Opens the portal on that task's example. Omit for step 1. */
   objective?: V3CtaObjective;
+  /** Names this block in the portal's attribution when the visit brings no campaign of its own. */
+  campaign?: string;
   /** "solid" is the one primary action; "ghost" only where a solid one is already in view. */
   variant?: "solid" | "ghost";
   /** Full width of its container. */
@@ -31,10 +33,10 @@ type V3CtaProps = {
  * The primary action of the page: a solid brand button with an arrow that starts the self-onboarding.
  * Its label is always «Empezar gratis».
  */
-export function V3Cta({ location, size = "md", objective, variant = "solid", block = false, inline = true, className }: V3CtaProps) {
+export function V3Cta({ location, size = "md", objective, campaign, variant = "solid", block = false, inline = true, className }: V3CtaProps) {
   const journey = useV3Journey();
   const target = objective === "active" ? journey.objective : objective;
-  const href = usePortalHref({ objective: target });
+  const href = usePortalHref({ objective: target, campaign });
   return (
     <a
       href={href}
@@ -108,6 +110,7 @@ type V3CtaBlockProps = {
   location: string;
   size?: "lg" | "md" | "sm";
   objective?: V3CtaObjective;
+  campaign?: string;
   /** "short" «7 días gratis. Sin tarjeta.» (default) · "long" adds the starting price · "responsive" long from 768px, short on phones · "none". */
   offer?: "short" | "long" | "responsive" | "none";
   /** One extra line under the action («La clave se pide recién en el último paso.»). */
@@ -126,8 +129,8 @@ type V3CtaBlockProps = {
  * The action with its offer: used in hero, tasks, plans, security, steps and close.
  * It reads the surface it sits on (ink, paper band or a product window), so it can live inside a window too.
  */
-export function V3CtaBlock({ location, size = "md", objective, offer = "short", note, layout = "stack", align = "start", stretch = true, children, className }: V3CtaBlockProps) {
-  const action = <V3Cta location={location} size={size} objective={objective} />;
+export function V3CtaBlock({ location, size = "md", objective, campaign, offer = "short", note, layout = "stack", align = "start", stretch = true, children, className }: V3CtaBlockProps) {
+  const action = <V3Cta location={location} size={size} objective={objective} campaign={campaign} />;
   const line = offer === "none" ? null : <V3Offer long={offer !== "short"} responsive={offer === "responsive"} />;
   return (
     <div className={cn("v3-cta-block", align === "center" && "v3-cta-block--center", stretch && "v3-cta-block--stretch", className)}>

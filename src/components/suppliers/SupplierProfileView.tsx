@@ -5,6 +5,7 @@ import { V3PageHead } from "@/components/v3/ds/V3PageHead";
 import { V3Disclosure } from "@/components/v3/ds/V3Reading";
 import { V3Badge, V3Card } from "@/components/v3/ds/V3Surface";
 import { SupplierShell } from "./SupplierShell";
+import { SupplierPriceInvite } from "./SupplierPriceInvite";
 import { SupplierPurchaseReview } from "./SupplierPurchaseReview";
 import {
   SupplierCopy,
@@ -70,7 +71,7 @@ export function SupplierProfileView({ profile }: { profile: SupplierProfile }) {
       </Helmet>
       <V3PageHead
         size={profile.name.length > 24 ? "compact" : "default"}
-        className="break-words lg:!mb-16"
+        className="break-words"
         eyebrow={
           <span className="flex flex-wrap items-center gap-x-4">
             <Link to={categoryUrl} className={supplierLink}>
@@ -139,6 +140,7 @@ export function SupplierProfileView({ profile }: { profile: SupplierProfile }) {
           </a>
         }
       />
+      <SupplierPriceInvite name={profile.name} />
       <div className="grid items-start gap-8 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-16">
         <aside className="max-lg:w-full lg:sticky lg:top-28">
           <SupplierSectionNav profile={profile} />
