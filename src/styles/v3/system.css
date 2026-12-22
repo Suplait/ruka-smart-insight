@@ -45,10 +45,11 @@ html:has(.v3-root) {
   color-scheme: dark !important;
 }
 
-/* The gap of a Tailwind focus ring shows the ink, not the default white. */
-html:has(.v3-root) *,
-html:has(.v3-root) ::before,
-html:has(.v3-root) ::after {
+/* The gap of a Tailwind focus ring shows the ink, not the default white. Never `html:has(.v3-root) *`: with the
+   universal selector behind :has(), each change to the page rechecks every element (seconds on a phone). */
+.v3-root *,
+html:has(.v3-root) [role="dialog"],
+html:has(.v3-root) [role="dialog"] * {
   --tw-ring-offset-color: var(--v3-bg);
 }
 
