@@ -25,7 +25,7 @@ const status = { revisado: `${TODAY}T15:00:00.000Z`, problema: null };
 
 /** A workbook without compression, with the parts ODEPA's bulletin has. */
 function workbook(sheets: { name: string; rows: (string | number)[][] }[]) {
-  const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const files: [string, string][] = [
     ["xl/workbook.xml", `<workbook><sheets>${sheets.map(({ name }, index) => `<sheet name="${name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("")}</sheets></workbook>`],
     ["xl/_rels/workbook.xml.rels", `<Relationships>${sheets.map((_, index) => `<Relationship Id="rId${index + 1}" Target="worksheets/sheet${index + 1}.xml"/>`).join("")}</Relationships>`],
@@ -274,7 +274,7 @@ describe("what gets published", () => {
       expect(text, name).toContain(`url: ${address}`);
       expect(text, name).not.toMatch(/<\/?[a-z]+[^>]*>|undefined|NaN|&[a-z]+;|Comparar con lo que pago/);
     }
-    expect(first.files.get("md/papa.md")).toMatch(/\| Mes \| Precio habitual \|/);
+    expect(first.files.get("md/papa.md")).toMatch(/\| Mes \| Precio típico \|/);
   });
 
   it("keeps the date of a page until its content changes", async () => {
@@ -353,7 +353,7 @@ describe("the frame of the site", () => {
   });
 
   it("fails the build when the site changes the marks it depends on", () => {
-    expect(() => pricesTemplate({ baseHtml: base.replaceAll("APP:", "OTRA:"), frame: content, bodyText: "[[precios-cuerpo]]", manifest })).toThrow();
+    expect(() => pricesTemplate({ baseHtml: base.replace(/APP:/g, "OTRA:"), frame: content, bodyText: "[[precios-cuerpo]]", manifest })).toThrow();
   });
 });
 
