@@ -153,6 +153,7 @@ function SiteNavLink({ link, className, current, ariaLabel, onNavigate, children
   return (
     <Link
       to={link.href}
+      reloadDocument={link.outside}
       className={className}
       aria-label={ariaLabel}
       aria-current={current ? "location" : undefined}

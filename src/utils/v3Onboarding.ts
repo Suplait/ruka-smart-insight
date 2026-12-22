@@ -153,7 +153,7 @@ export function originAttribution(): Record<string, string> {
  * Any campaign, of this visit or stored, wins over the origin of the visit and over the name of the block. It has to
  * be one the portal accepts: a value it would drop must not hide where the visitor came from.
  */
-function attributedPortalUrl(target: PortalTarget) {
+export function attributedPortalUrl(target: PortalTarget) {
   const stored = storedPortalAttribution();
   const search = new URLSearchParams(window.location.search);
   if (!CLICK_ID_KEYS.some((key) => safeClickId(search.get(key)))) {
@@ -208,6 +208,10 @@ export type V3EventDetail = {
   v3_demo_interact: { demo: string };
   v3_step_view: { step: string };
   v3_faq_open: { question: string };
+  /** A price typed in the checker of /precios-mayoristas. Only the reading travels, never the price. */
+  v3_price_check: { product: string; reading: "sobre" | "parecido" | "bajo" };
+  /** The visitor copied the message for a supplier or the citation of a price. */
+  v3_price_copy: { product: string; what: "mensaje" | "cita" };
   /** The visitor started a video from the beginning. */
   v3_video_play: { video: string };
   v3_cta_click: { cta_location: string; cta_target: "selfonboarding" | "conversemos" | "resume"; objective?: V3Objective };

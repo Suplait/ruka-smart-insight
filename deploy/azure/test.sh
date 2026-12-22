@@ -19,6 +19,8 @@ if [[ -z $archive ]]; then
   archive="$dir/release.tar.gz"
   deploy/azure/package.sh "$archive"
 fi
+# Prices of an invented history: the test never downloads from ODEPA.
+node scripts/prices/fixture.mjs "$dir/site/shared/precios"
 export RUKA_ROOT="$dir/site" RUKA_CURRENT="$dir/site/current" RUKA_SOCKET="$dir/api.sock"
 deploy/azure/release.sh first < "$archive"
 node deploy/azure/nginx-rules.mjs > "$dir/rules.conf"
@@ -59,7 +61,7 @@ node scripts/validate-discovery-delivery.mjs "$origin"
 # Supplier pages play no part in this swap and are most of the archive: leave them out.
 old_asset=$(find dist/assets -mindepth 1 -maxdepth 1 -name '*.js' -print -quit)
 tar --exclude="$old_asset" --exclude=dist/proveedores --exclude=dist/supplier-data -czf "$dir/second.tar.gz" \
-  dist package.json api services/sii-exchange src/content/retiredWebinar.mjs scripts/suppliers/poc/{artifacts,delivery}.mjs
+  dist package.json .prices-frame.json scripts/prices api services/sii-exchange src/content/retiredWebinar.mjs scripts/suppliers/poc/{artifacts,delivery}.mjs
 deploy/azure/release.sh second < "$dir/second.tar.gz"
 curl -fsS "$origin/${old_asset#dist/}" | cmp "$old_asset" -
 test "$(readlink "$RUKA_CURRENT")" = releases/second

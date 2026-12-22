@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { preservePublicEmails } from "./public-email-html.mjs";
 import { composeDocument, routeAssetTags } from "./prerender-route-assets.mjs";
+import { pricesTemplate } from "./prices/template.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pageModified = JSON.parse(await readFile(path.join(projectRoot, "src/content/pageModified.json"), "utf8"));
@@ -23,6 +24,8 @@ const {
   blogLlmsEntries = [],
   discoveryEntries = [],
   routeEntries = {},
+  PRICES_BODY,
+  renderPricesFrame,
 } = await import(`${ssrEntryPath}?build=${Date.now()}`);
 
 // Routes that ship their own stylesheet and chunk in the head, so the server HTML paints styled before the app
@@ -102,6 +105,18 @@ const { faq: homeFaq } = JSON.parse(await readFile(path.join(projectRoot, "src/c
 llms = llms.replace("## Páginas principales", () => `## Respuestas cortas\n\nFuente: https://www.ruka.ai/\n\n${homeFaq.map(({ question, answer }) => `- **${question}** ${answer}`).join("\n")}\n\n## Páginas principales`);
 // The supplier profiles have their own index and the sitemap: listed here they would bury the pages about Ruka.
 await writeFile(llmsPath, `${llms}\n\n## Conexiones y ejemplos prácticos\n\n${discoveryEntries.filter((entry) => !entry.path.startsWith("/proveedores/")).map((entry) => `- [${entry.title}](https://www.ruka.ai${entry.path}): ${entry.description}`).join("\n")}\n`, "utf8");
+
+// /precios-mayoristas is filled every day on the server (scripts/prices/update.mjs) with this frame of the site.
+const pricesFrame = renderPricesFrame();
+await writeFile(path.join(projectRoot, ".prices-frame.json"), JSON.stringify({
+  html: preservePublicEmails(pricesTemplate({
+    baseHtml,
+    frame: pricesFrame,
+    bodyText: PRICES_BODY,
+    manifest: JSON.parse(await readFile(path.join(manifestDirectory, "precios.json"), "utf8")),
+  }), "/precios-mayoristas"),
+  site: pricesFrame.site,
+}), "utf8");
 
 // The manifest stays out of the published site (deploy/azure/package.sh ships dist whole); later build steps and
 // validate-seo.mjs read this copy.

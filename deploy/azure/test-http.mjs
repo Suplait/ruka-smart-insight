@@ -95,4 +95,18 @@ const invalidSii = await fetch(new URL("/api/tools/sii-exchange-lookup", origin)
 });
 assert.equal(invalidSii.status, 400);
 assert.deepEqual(await invalidSii.json(), { error: "invalid_rut" });
+// The daily prices are served from shared storage through the links that release.sh leaves in dist.
+for (const route of ["/precios-mayoristas", "/precios-mayoristas/", "/precios-mayoristas/papa", "/precios-mayoristas/mercado/lo-valledor", "/precios-mayoristas/datos"]) {
+  const html = await get(route, 200, { "cache-control": "public, max-age=0, must-revalidate", "x-robots-tag": null });
+  assert.match(html, new RegExp(`<link rel="canonical" href="https://www\\.ruka\\.ai${route.replace(/\/$/, "")}">`));
+  assert.doesNotMatch(html, /<div id="root"/, `${route}: loads the app of the site`);
+  for (const [, file] of html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) await get(file, 200, {}, "HEAD");
+}
+for (const route of ["/precios-mayoristas.md", "/precios-mayoristas/papa.md", "/precios-mayoristas/mercado/lo-valledor.md"]) {
+  await get(route, 200, { "content-type": "text/markdown; charset=utf-8", "x-robots-tag": "noindex, follow" });
+}
+await get("/precios-mayoristas/sitemap.xml", 200);
+await get("/precios-mayoristas/papa.csv", 200);
+await get("/precios-mayoristas/no-existe-qa", 404);
+assert.equal(JSON.parse(await get("/precios-mayoristas/estado.json", 200)).problema, null);
 console.log("Azure HTTP contract verified.");

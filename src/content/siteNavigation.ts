@@ -8,6 +8,8 @@ export type SiteLink = {
   href: string;
   description?: string;
   featured?: boolean;
+  /** Served outside the app (scripts/prices): the browser loads it as another document. */
+  outside?: boolean;
 };
 
 /** The six products of the platform, in the order of the menu. */
@@ -57,6 +59,7 @@ export const resourceLinks: readonly SiteLink[] = [
   { label: "Guías de compras y SII", href: "/guias/compras" },
   { label: "Comparar soluciones", href: "/comparar" },
   { label: "Directorio de proveedores", href: "/proveedores" },
+  { label: "Precios mayoristas de hoy", href: "/precios-mayoristas", outside: true },
   { label: "Índice de precios", href: "/indice-precios-restaurantes" },
 ];
 

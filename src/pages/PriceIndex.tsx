@@ -273,6 +273,8 @@ export default function PriceIndex() {
                 {sourceLink(source.consumer, "Precios al consumidor de ODEPA")}
               </p>
               <p className="v3-small mt-4 text-v3-soft">Puedes usar esta tabla citando a ODEPA y a Ruka.</p>
+              <p className="mt-4"><a href="/precios-mayoristas" className="v3-text-link">Ver los precios de hoy</a></p>
+              <p className="v3-hint mt-2">Este índice resume cuatro semanas de todos los mercados. El precio de un día en un solo mercado puede ir distinto.</p>
             </div>
             <div className="v3-disclosures self-start">
               {questions.map((item, position) => (

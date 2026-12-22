@@ -30,3 +30,4 @@ supabase/.temp/
 
 /.supplier-poc/
 /.prerender-manifest.json
+/.prices-frame.json

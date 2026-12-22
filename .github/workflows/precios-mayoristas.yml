@@ -1,0 +1,22 @@
+name: Precios mayoristas al día
+
+# The server updates /precios-mayoristas by itself. This only looks from outside, and a failure sends GitHub's email.
+# docs/precios-mayoristas.md says what to do then.
+on:
+  schedule:
+    - cron: "45 20 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    if: vars.PRICES_WATCH_ENABLED == '1' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/prices
+      - run: node scripts/prices/watch.mjs
