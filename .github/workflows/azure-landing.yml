@@ -72,11 +72,12 @@ jobs:
           umask 022
           npm run build:supplier-expansion -- "$release_dir/plan.json"
       - run: sudo apt-get update && sudo apt-get install -y nginx
-      - run: deploy/azure/test.sh
       - run: deploy/azure/package.sh release.tar.gz
+      - run: deploy/azure/test.sh release.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: azure-landing
+          compression-level: 0 # The release is already compressed.
           path: |
             release.tar.gz
             deploy/azure/release.sh

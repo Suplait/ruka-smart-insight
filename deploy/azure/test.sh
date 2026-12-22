@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
+# Usage: test.sh [release.tar.gz]. Tests the archive about to be published; without one, it packages dist.
 set -euo pipefail
+archive=${1:+$(realpath "$1")}
 node --test scripts/tools/sii-exchange-proxy.test.mjs
 dir=$(mktemp -d)
 nginx=${NGINX_BIN:-nginx}
@@ -13,9 +15,12 @@ cleanup() {
 trap cleanup EXIT
 
 chmod 755 "$dir"
-deploy/azure/package.sh "$dir/release.tar.gz"
+if [[ -z $archive ]]; then
+  archive="$dir/release.tar.gz"
+  deploy/azure/package.sh "$archive"
+fi
 export RUKA_ROOT="$dir/site" RUKA_CURRENT="$dir/site/current" RUKA_SOCKET="$dir/api.sock"
-deploy/azure/release.sh first < "$dir/release.tar.gz"
+deploy/azure/release.sh first < "$archive"
 node deploy/azure/nginx-rules.mjs > "$dir/rules.conf"
 sed -e "s|/var/www/ruka-smart-insight|$RUKA_ROOT|g" -e "s|/run/ruka-smart-insight/api.sock|$RUKA_SOCKET|g" \
   deploy/azure/delivery.conf > "$dir/delivery.conf"
@@ -51,8 +56,9 @@ test -S "$RUKA_SOCKET"
 node deploy/azure/test-http.mjs "$origin"
 node scripts/validate-discovery-delivery.mjs "$origin"
 # Simulate HTML from the previous deployment referencing a chunk absent from the new archive.
+# Supplier pages play no part in this swap and are most of the archive: leave them out.
 old_asset=$(find dist/assets -mindepth 1 -maxdepth 1 -name '*.js' -print -quit)
-tar --exclude="$old_asset" -czf "$dir/second.tar.gz" \
+tar --exclude="$old_asset" --exclude=dist/proveedores --exclude=dist/supplier-data -czf "$dir/second.tar.gz" \
   dist package.json api services/sii-exchange src/content/retiredWebinar.mjs scripts/suppliers/poc/{artifacts,delivery}.mjs
 deploy/azure/release.sh second < "$dir/second.tar.gz"
 curl -fsS "$origin/${old_asset#dist/}" | cmp "$old_asset" -
