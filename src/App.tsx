@@ -69,6 +69,7 @@ const MarginTool = lazyPage(() => import('./pages/MarginTool'));
 const HelpGuide = lazyPage(() => import('./pages/Help'));
 const Security = lazyPage(() => import('./pages/Security'));
 const Accountants = lazyPage(() => import('./pages/Accountants'));
+const PriceIndex = lazyPage(() => import('./pages/PriceIndex'));
 const HelpIndex = lazyPage(() => import('./pages/Help').then(module => ({ default: module.HelpIndex })));
 const Developers = lazyPage(() => import('./pages/Developers'));
 const PurchaseCostTool = lazyPage(() => import('./pages/PurchaseCostTool'));
@@ -181,6 +182,7 @@ const routes = createRoutesFromElements(
     <Route path="/ayuda" element={<HelpIndex />} />
     <Route path="/seguridad" element={<Security />} />
     <Route path="/contadores" element={<Accountants />} />
+    <Route path="/indice-precios-restaurantes" element={<PriceIndex />} />
     <Route path="/ayuda/:slug" element={<HelpGuide />} />
     <Route path="/comparar/:slug" element={<Comparison />} />
     <Route path="/herramientas/costo-unitario" element={<PurchaseCostTool />} />

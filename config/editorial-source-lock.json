@@ -105,7 +105,7 @@
     },
     {
       "path": "config/capabilities.json",
-      "sha256": "9ba3770512399a89dcf0cf6e915d8d2f1f337c00f6c251f56fc3e64fe15ba3ab"
+      "sha256": "3df34dc83c9f5fd2bfcfb0161bc8491db216fd4c3fb8160cad1d84a50dd45bd2"
     },
     {
       "path": "config/api-public-catalog.json",
@@ -113,7 +113,7 @@
     },
     {
       "path": "config/editorial-publications.json",
-      "sha256": "3ae8c89515c94b5ed4016477ce6583c6c8934f332742f1ea248a7cbb83df7b43"
+      "sha256": "8d9b2096a220f4f97d84821aff3e3294fe88ddae341592c49f26691e68cd8f67"
     },
     {
       "path": "config/supplier-profiles.json",
@@ -330,6 +330,18 @@
     {
       "path": "src/pages/SiiExchangeLookupTool.tsx",
       "sha256": "cc00d17b08c71fd5634877e787b20441cb8d6fd47d0908aaff4f027984004ce8"
+    },
+    {
+      "path": "src/pages/PriceIndex.tsx",
+      "sha256": "0c4d0b6ccbfb6d7fd2cc13951d98af2f3f63abfb48e4293648af861d231ebfe1"
+    },
+    {
+      "path": "src/content/priceIndex.json",
+      "sha256": "63d3b05ae6c263b387a42914d8fbf54b076556d272f6424addc29dc56381321f"
+    },
+    {
+      "path": "src/content/priceIndexVideos.ts",
+      "sha256": "dddd33d2a3fefd0433add36c4b4c3c174bcb752d27f1e3d3435bb94d6bea505d"
     }
   ]
 }

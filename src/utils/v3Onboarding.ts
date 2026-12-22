@@ -208,6 +208,8 @@ export type V3EventDetail = {
   v3_demo_interact: { demo: string };
   v3_step_view: { step: string };
   v3_faq_open: { question: string };
+  /** The visitor started a video from the beginning. */
+  v3_video_play: { video: string };
   v3_cta_click: { cta_location: string; cta_target: "selfonboarding" | "conversemos" | "resume"; objective?: V3Objective };
 };
 

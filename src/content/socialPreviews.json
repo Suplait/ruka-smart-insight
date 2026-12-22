@@ -151,5 +151,14 @@
     ],
     "detail": "Facturas, boletas, notas y guías con tu catálogo.",
     "screenshot": "public/og-v3/facturacion-electronica.png"
+  },
+  "/indice-precios-restaurantes": {
+    "label": "Índice de precios",
+    "lines": [
+      "Lo que más les subió",
+      "a los restaurantes en 2026."
+    ],
+    "detail": "La papa subió 164% en un año, según datos de ODEPA.",
+    "screenshot": "public/og-v3/indice-precios.png"
   }
 }

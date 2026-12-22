@@ -242,6 +242,14 @@
       "destination": "/contadores/index.html"
     },
     {
+      "source": "/indice-precios-restaurantes",
+      "destination": "/indice-precios-restaurantes/index.html"
+    },
+    {
+      "source": "/indice-precios-restaurantes/",
+      "destination": "/indice-precios-restaurantes/index.html"
+    },
+    {
       "source": "/ayuda",
       "destination": "/ayuda/index.html"
     },

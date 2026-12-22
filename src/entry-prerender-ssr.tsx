@@ -46,6 +46,7 @@ import helpGuides from "@/content/helpGuides.json";
 import Security from "@/pages/Security";
 import { securityPath, securityTitle, securityDescription } from "@/content/securityContent";
 import Accountants, { accountantsPath, accountantsTitle, accountantsDescription } from "@/pages/Accountants";
+import PriceIndex, { priceIndexPath, priceIndexTitle, priceIndexDescription } from "@/pages/PriceIndex";
 import { billingPath, billingContent } from "@/content/billingContent";
 import Developers from "@/pages/Developers";
 import PurchaseCostTool from "@/pages/PurchaseCostTool";
@@ -89,6 +90,7 @@ const pages: Record<string, ComponentType> = {
   [helpPath]: HelpIndex,
   [securityPath]: Security,
   [accountantsPath]: Accountants,
+  [priceIndexPath]: PriceIndex,
   "/comparar": CompareIndex,
   [purchaseGuidesPath]: PurchaseGuidesIndex,
   "/desarrolladores": Developers,
@@ -116,6 +118,7 @@ export const discoveryEntries = [
   ...suppliers.map(profile => ({ path: `${suppliersPath}/${profile.slug}`, title: `${profile.name}: RUT y razón social`, description: profile.summary, lastmod: profile.reviewedAt })),
   { path: securityPath, title: securityTitle, description: securityDescription, lastmod: "2026-10-26" },
   { path: accountantsPath, title: accountantsTitle, description: accountantsDescription, lastmod: "2026-10-26" },
+  { path: priceIndexPath, title: priceIndexTitle, description: priceIndexDescription, lastmod: "2026-12-22" },
   { path: helpPath, title: helpTitle, description: helpDescription, lastmod: helpReviewedAt },
   ...helpGuides.map(guide => ({ path: `${helpPath}/${guide.slug}`, title: guide.title, description: guide.description, lastmod: helpReviewedAt })),
   { path: marginPath, title: marginTitle, description: marginDescription, lastmod: "2026-10-26" },
@@ -203,6 +206,7 @@ const routeModules: readonly (readonly [route: RegExp, page: string])[] = [
   [/^\/ayuda(\/|$)/, "Help"],
   [/^\/seguridad$/, "Security"],
   [/^\/contadores$/, "Accountants"],
+  [/^\/indice-precios-restaurantes$/, "PriceIndex"],
   [/^\/comparar(\/|$)/, "Compare"],
   [/^\/guias\/compras(\/|$)/, "PurchaseGuides"],
   [/^\/desarrolladores$/, "Developers"],

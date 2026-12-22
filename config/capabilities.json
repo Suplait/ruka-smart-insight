@@ -231,6 +231,23 @@
         "https://www.ruka.ai/integraciones",
         "https://www.ruka.ai/productos/registro-de-compras"
       ]
+    },
+    {
+      "id": "public-price-index",
+      "assessment": "public-open-data",
+      "basis": "Datos abiertos de ODEPA y cálculo reproducible en scripts/price-index/compute.mjs, con prueba automatizada.",
+      "allowedClaims": [
+        "Cambio en un año de precios mayoristas y al consumidor publicados por ODEPA, con período, método y fuente visibles"
+      ],
+      "notEstablished": [
+        "Precio que paga un restaurante en particular",
+        "Precios de un proveedor identificado",
+        "Proyección de precios futuros"
+      ],
+      "publicSources": [
+        "https://datos.odepa.gob.cl/dataset/precios-mayoristas-de-frutas-y-hortalizas",
+        "https://datos.odepa.gob.cl/dataset/precios-consumidor"
+      ]
     }
   ]
 }
