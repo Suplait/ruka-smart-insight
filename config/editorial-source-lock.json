@@ -189,11 +189,11 @@
     },
     {
       "path": "src/pages/ApiGuide.tsx",
-      "sha256": "00e92d42fcb9b9520bd3b29534ae44922b1ecca12350f59aa44d158d2cd4ad4f"
+      "sha256": "c3df551f46e52135ae38359e0a325afd3c633ee581acdd7aa259e2866867a6f2"
     },
     {
       "path": "src/pages/Compare.tsx",
-      "sha256": "cbb1264073ea7ac7e5afab1757aa95ec78237f3a61157cebc9f0fa920cd9d91e"
+      "sha256": "c529e9d58acfaff059d7462339d823e0169d07bcef22eb5e18a74b90766983ed"
     },
     {
       "path": "src/pages/Developers.tsx",
@@ -201,11 +201,11 @@
     },
     {
       "path": "src/pages/FacturacionElectronica.tsx",
-      "sha256": "df54eae63c665fb154f50d29da01b9d7bf690928a59562aae0d1d8a2ed322c87"
+      "sha256": "411c28891f562a9b9e932ca32d5077c2e7b7dad146c8b7e49ab7230fdaa0de43"
     },
     {
       "path": "src/pages/Help.tsx",
-      "sha256": "d25ba77714f34ae4b253434481d1717bb778a4fc44e2a9db837bde6fd54eeaa3"
+      "sha256": "655215a0d471978ef9c5195868cad8757d8497215e1c0cc4eb91dfe077b13453"
     },
     {
       "path": "src/pages/MarginTool.tsx",
@@ -217,7 +217,7 @@
     },
     {
       "path": "src/pages/PurchaseGuides.tsx",
-      "sha256": "f9ae837ffcdc4483df01140bf59c4b7f04fb3502d8999fb713a55394331ca02d"
+      "sha256": "f55e6b3e82886328168c5d0db123b879c9c485a670a2dfdd898335ae057dbd5b"
     },
     {
       "path": "src/pages/Resources.tsx",
@@ -237,7 +237,7 @@
     },
     {
       "path": "src/pages/IntegrationGuide.tsx",
-      "sha256": "77c242a5ce2528739dc14af823c2cf05940da04d71c641a2d9dfa83d8b70b1e3"
+      "sha256": "8cfe336078c7e14e3cd64c6fd449c6ac5f268b7433dab2cf2b1c20242a583f95"
     },
     {
       "path": "public/api/examples/ruka-purchases.mjs",
@@ -249,7 +249,7 @@
     },
     {
       "path": "src/components/suppliers/SuppliersIndex.tsx",
-      "sha256": "3a32b0cbb4710ea879e43fbeccf8e126f17f5a0ca8f9e3f7ef609c9beabeedb4"
+      "sha256": "35f4a2c15251aafa01c2c7514df63317e811eac0b5e8dc3a9dc0fde9b3a1d4c6"
     },
     {
       "path": "src/components/suppliers/SupplierProfileView.tsx",
@@ -293,7 +293,7 @@
     },
     {
       "path": "src/components/suppliers/SupplierPurchaseReview.tsx",
-      "sha256": "775b197905aa1f864df0bced90823d8c3292dcc0ec79a52f1ba034da4016d6ea"
+      "sha256": "034bf5196846f74aa54d15c94d78806d1b8e8167c46f7f74d07405c60edde02e"
     },
     {
       "path": "src/content/comparisonExperience.ts",
