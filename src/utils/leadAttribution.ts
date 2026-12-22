@@ -9,7 +9,7 @@ const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const MAX_PAGES = 20;
 const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
-const clickKeys = ["gclid", "gbraid", "wbraid", "fbclid"] as const;
+const clickKeys = ["gclid", "gbraid", "wbraid", "fbclid", "ttclid"] as const;
 const boundedValue = z.string().max(500).nullable();
 const touchSchema = z.object({
   observed_at: z.string().datetime(),
@@ -24,6 +24,8 @@ const touchSchema = z.object({
   gbraid: boundedValue,
   wbraid: boundedValue,
   fbclid: boundedValue,
+  // Records stored before this key existed stay valid.
+  ttclid: boundedValue.default(null),
 });
 const historySchema = z.array(z.object({ page: z.string().max(1000), observed_at: z.string().datetime() })).max(MAX_PAGES);
 const sessionSchema = z.object({
@@ -59,7 +61,7 @@ export type LeadAttribution = {
 let memory: z.infer<typeof storedSchema> | null = null;
 let session: z.infer<typeof sessionSchema> | null = null;
 
-function readStorage<T>(kind: "localStorage" | "sessionStorage", key: string, schema: z.ZodType<T>): T | null {
+function readStorage<T>(kind: "localStorage" | "sessionStorage", key: string, schema: z.ZodType<T, z.ZodTypeDef, unknown>): T | null {
   try {
     const parsed = schema.safeParse(JSON.parse(window[kind].getItem(key) || "null"));
     return parsed.success ? parsed.data : null;

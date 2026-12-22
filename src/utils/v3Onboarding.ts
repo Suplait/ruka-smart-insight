@@ -28,7 +28,7 @@ type PortalTarget = {
 };
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
-const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "msclkid"] as const;
+const CLICK_ID_KEYS = ["gclid", "gbraid", "wbraid", "fbclid", "msclkid", "ttclid"] as const;
 const ATTRIBUTION_KEYS = [...UTM_KEYS, ...CLICK_ID_KEYS];
 /**
  * Search engines by the host of their results page. Google is matched whole: Gmail, Docs or Gemini also live under
@@ -42,8 +42,26 @@ const SEARCH_ENGINES: readonly (readonly [RegExp, string])[] = [
   [/(?:^|\.)duckduckgo\.com$/, "duckduckgo"],
   [/(?:^|\.)ecosia\.org$/, "ecosia"],
 ];
-/** The portal drops attribution values outside this alphabet. */
+/** Social networks by the host of their links, redirectors included (l.instagram.com, lnkd.in, t.co). */
+const SOCIAL_NETWORKS: readonly (readonly [RegExp, string])[] = [
+  [/(?:^|\.)tiktok\.com$/, "tiktok"],
+  [/(?:^|\.)instagram\.com$/, "instagram"],
+  [/(?:^|\.)facebook\.com$/, "facebook"],
+  [/(?:^|\.)linkedin\.com$|^lnkd\.in$|^com\.linkedin\.android$/, "linkedin"],
+  [/(?:^|\.)youtube\.com$/, "youtube"],
+  [/^(?:t\.co|(?:www\.)?(?:x|twitter)\.com)$/, "x"],
+];
+/** The browser inside a social app names the app, and often sends no referrer at all. */
+const SOCIAL_APPS: readonly (readonly [RegExp, string])[] = [
+  [/musical_ly|BytedanceWebview|\bTikTok\b/i, "tiktok"],
+  [/\bInstagram\b/, "instagram"],
+  [/\bFBA[NV]\//, "facebook"],
+  [/\bLinkedInApp\b/, "linkedin"],
+];
+/** The portal drops attribution values outside this alphabet. Click ids are longer than campaign labels. */
 const SAFE_VALUE = /^[A-Za-z0-9_.~-]{1,100}$/;
+const SAFE_CLICK_ID = /^[A-Za-z0-9_.~-]{1,500}$/;
+const safeClickId = (value: string | null | undefined) => Boolean(value && SAFE_CLICK_ID.test(value));
 
 function basePortalUrl({ objective, door }: PortalTarget) {
   if (door === "resume") return new URL(V3_LOGIN_URL).toString();
@@ -73,9 +91,8 @@ export function buildPortalUrl(target: PortalTarget, search = "", stored: Record
     if (value && SAFE_VALUE.test(value)) url.searchParams.set(key, value);
   }
   // The portal keeps only the first click id it finds.
-  const clickId = CLICK_ID_KEYS.find((key) => current.get(key));
-  const clickValue = clickId ? current.get(clickId) : null;
-  if (clickId && clickValue && SAFE_VALUE.test(clickValue)) url.searchParams.set(clickId, clickValue);
+  const clickId = CLICK_ID_KEYS.find((key) => safeClickId(current.get(key)));
+  if (clickId) url.searchParams.set(clickId, String(current.get(clickId)));
   return url.toString();
 }
 
@@ -114,31 +131,50 @@ function parseUrl(value: string | null | undefined) {
 }
 
 /**
- * The search engine that brought this visitor. The portal treats every *.ruka.ai referrer as its own navigation, so a
- * search that enters through this site reached it as «Directo» unless the link says where it came from. The referrer
- * of the document counts first; after a full page load inside the site, the last external origin of the lead record does.
+ * The search engine or social network that brought this visitor. The portal treats every *.ruka.ai referrer as its own
+ * navigation, so these visits reached it as «Directo» unless the link says where they came from. The referrer of the
+ * document counts first; after a full page load inside the site, the last external origin of the lead record does.
+ * Without either, the browser of a social app still gives its name.
  */
-export function searchAttribution(): Record<string, string> {
+export function originAttribution(): Record<string, string> {
   const referrer = parseUrl(document.referrer);
   const own = !referrer || referrer.hostname === window.location.hostname || /(?:^|\.)ruka\.ai$/.test(referrer.hostname);
   const origin = own ? parseUrl(storedLeadRecord()?.last_non_direct_touch?.referrer_origin) : referrer;
   const engine = origin && SEARCH_ENGINES.find(([host]) => host.test(origin.hostname));
-  return engine ? { utm_source: engine[1], utm_medium: "organic" } : {};
+  if (engine) return { utm_source: engine[1], utm_medium: "organic" };
+  const network = origin
+    ? SOCIAL_NETWORKS.find(([host]) => host.test(origin.hostname))
+    : SOCIAL_APPS.find(([app]) => app.test(window.navigator.userAgent));
+  return network ? { utm_source: network[1], utm_medium: "social" } : {};
 }
 
 /**
  * Stored attribution of the visitor, with the click id kept as a fallback the URL of the page did not carry.
- * Any campaign, of this visit or stored, wins over the search engine and over the name of the block.
+ * Any campaign, of this visit or stored, wins over the origin of the visit and over the name of the block. It has to
+ * be one the portal accepts: a value it would drop must not hide where the visitor came from.
  */
 function attributedPortalUrl(target: PortalTarget) {
   const stored = storedPortalAttribution();
   const search = new URLSearchParams(window.location.search);
-  if (!CLICK_ID_KEYS.some((key) => search.get(key))) {
-    const clickId = CLICK_ID_KEYS.find((key) => stored[key]);
+  if (!CLICK_ID_KEYS.some((key) => safeClickId(search.get(key)))) {
+    const clickId = CLICK_ID_KEYS.find((key) => safeClickId(stored[key]));
     if (clickId) search.set(clickId, String(stored[clickId]));
   }
-  const hasCampaign = ATTRIBUTION_KEYS.some((key) => search.get(key) || stored[key]);
-  return buildPortalUrl(target, search.toString(), hasCampaign ? stored : { ...searchAttribution(), utm_campaign: target.campaign });
+  const url = buildPortalUrl(target, search.toString(), stored);
+  const sent = [...new URL(url).searchParams.keys()].filter((key) => (ATTRIBUTION_KEYS as readonly string[]).includes(key));
+  const onlyClickId = (id: "ttclid" | "fbclid") => sent.every((key) => key === id) && Boolean(search.get(id) || stored[id]);
+  // TikTok adds its click id only to ads, so on its own it names a paid visit.
+  if (onlyClickId("ttclid")) {
+    return buildPortalUrl(target, search.toString(), { utm_source: "tiktok", utm_medium: "paid_social", utm_campaign: target.campaign });
+  }
+  // Meta adds its own to ads and posts alike: it names the network and leaves the medium open. The name matters because
+  // the portal drops a long click id, and the visit would read as «Directo».
+  if (onlyClickId("fbclid")) {
+    const { utm_source: network } = originAttribution();
+    const source = network === "instagram" || network === "facebook" ? network : "meta";
+    return buildPortalUrl(target, search.toString(), { utm_source: source, utm_campaign: target.campaign });
+  }
+  return sent.length ? url : buildPortalUrl(target, "", { ...originAttribution(), utm_campaign: target.campaign });
 }
 
 /** Stable on the server and first paint; attribution is added once the browser is known. */
