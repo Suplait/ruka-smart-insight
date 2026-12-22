@@ -162,9 +162,17 @@ function attributedPortalUrl(target: PortalTarget) {
   }
   const url = buildPortalUrl(target, search.toString(), stored);
   const sent = [...new URL(url).searchParams.keys()].filter((key) => (ATTRIBUTION_KEYS as readonly string[]).includes(key));
-  // TikTok adds its click id only to ads (Meta adds fbclid to any link), so on its own it names a paid visit.
-  if (sent.every((key) => key === "ttclid") && (search.get("ttclid") || stored.ttclid)) {
+  const onlyClickId = (id: "ttclid" | "fbclid") => sent.every((key) => key === id) && Boolean(search.get(id) || stored[id]);
+  // TikTok adds its click id only to ads, so on its own it names a paid visit.
+  if (onlyClickId("ttclid")) {
     return buildPortalUrl(target, search.toString(), { utm_source: "tiktok", utm_medium: "paid_social", utm_campaign: target.campaign });
+  }
+  // Meta adds its own to ads and posts alike: it names the network and leaves the medium open. The name matters because
+  // the portal drops a long click id, and the visit would read as «Directo».
+  if (onlyClickId("fbclid")) {
+    const { utm_source: network } = originAttribution();
+    const source = network === "instagram" || network === "facebook" ? network : "meta";
+    return buildPortalUrl(target, search.toString(), { utm_source: source, utm_campaign: target.campaign });
   }
   return sent.length ? url : buildPortalUrl(target, "", { ...originAttribution(), utm_campaign: target.campaign });
 }

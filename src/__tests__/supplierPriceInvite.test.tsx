@@ -114,15 +114,24 @@ describe("social visits on their way to the portal", () => {
     expect(params(invitation())).toMatchObject({ utm_source: "tiktok", utm_medium: "cpc", utm_campaign: "gastro", ttclid: "abc" });
   });
 
-  it("carries the long click id of Meta", () => {
+  it("names the network of a Meta click without UTMs, and does not guess whether it was an ad", () => {
+    const visit = { stage: "explore", objective: "prices", utm_campaign: "directorio-precios" };
     const fbclid = `IwY2xjaw${"a".repeat(170)}_aem_b`;
     arriveFrom("https://l.instagram.com/", `?fbclid=${fbclid}`);
-    expect(params(invitation())).toEqual({ stage: "explore", objective: "prices", fbclid });
+    expect(params(invitation())).toEqual({ ...visit, utm_source: "instagram", fbclid });
+    cleanup();
+    arriveFrom("https://l.facebook.com/", `?fbclid=${"a".repeat(600)}`);
+    expect(params(invitation())).toEqual({ ...visit, utm_source: "facebook" });
+    cleanup();
+    arriveFrom("", "?fbclid=abc");
+    expect(params(invitation())).toEqual({ ...visit, utm_source: "meta", fbclid: "abc" });
   });
 
-  it("names the network when the click id cannot be sent", () => {
-    arriveFrom("https://l.instagram.com/", `?fbclid=${"a".repeat(600)}`);
-    expect(params(invitation())).toMatchObject({ utm_source: "instagram", utm_medium: "social", utm_campaign: "directorio-precios" });
+  it("keeps the UTMs of a post that Meta tagged with its click id", () => {
+    arriveFrom("https://l.instagram.com/", "?utm_source=instagram&utm_medium=social&utm_campaign=perfil&fbclid=abc");
+    expect(params(invitation())).toEqual({
+      stage: "explore", objective: "prices", utm_source: "instagram", utm_medium: "social", utm_campaign: "perfil", fbclid: "abc",
+    });
   });
 });
 
