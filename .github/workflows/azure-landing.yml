@@ -105,9 +105,10 @@ jobs:
 
   activate-supplier-expansion:
     needs: deploy
+    # Keep the status check so a skipped deploy does not suppress the weekly summary.
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && vars.SUPPLIER_EXPANSION_ACTIVATION_ENABLED == '1' &&
-      (github.event_name == 'schedule' ||
+      ((github.event_name == 'schedule' && needs.deploy.result == 'skipped') ||
         (needs.deploy.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.activate_batch != ''))
     runs-on: [self-hosted, supplier-directory-importer]
     environment: supplier-directory-activation
