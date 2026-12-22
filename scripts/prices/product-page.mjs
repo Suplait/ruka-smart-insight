@@ -15,7 +15,7 @@ export const changeTag = (ratio) => {
 };
 
 /** The date, honest by itself: the browser only adds «hoy» or «ayer» when it is true. */
-const lately = ({ fresh, market }) => (fresh ? "Último precio informado" : market ? `Sin precio reciente ${marketAt(market)}. El último` : "Sin datos más nuevos. Último precio");
+const lately = ({ fresh, market }) => (fresh ? "Último precio informado" : market ? `Sin precio reciente de esta variedad y formato ${marketAt(market)}. El último` : "Sin datos más nuevos. Último precio");
 export const informed = (item) => html`<p class="pm-when" data-date="${item.date}" data-fresh="${item.fresh ? "si" : "no"}"><span class="pm-when__dot" aria-hidden="true"></span><span><span data-when>${lately(item)}</span>:</span> <time datetime="${item.date}">${longDay(item.date)}</time></p>`;
 
 function chartFigure(item, facts) {
@@ -47,7 +47,7 @@ ${long ? html`<div class="v3-seg" role="group" aria-label="Período del gráfico
 ${chart.band.length ? html`<p class="pm-key" data-band-key><span class="pm-key__usual"></span>Lo habitual en los tres años anteriores</p><p class="pm-key" data-band-key><span class="pm-key__band"></span>Del año más barato al más caro</p>` : ""}</div>
 <details class="pm-table"><summary>Ver los 12 meses como tabla</summary><div class="v3-table-wrap"><table class="v3-table"><caption class="sr-only">Precio ${facts.words.of} ${facts.name} por mes, ${facts.unit}, ${facts.at}</caption>
 <thead><tr><th scope="col">Mes</th><th scope="col">Precio típico</th><th scope="col">Más bajo</th><th scope="col">Más alto</th></tr></thead>
-<tbody>${[...months].reverse().map(([month, prices]) => html`<tr><th scope="row">${capital(MONTHS[Number(month.slice(5)) - 1].slice(0, 3))} ${month.slice(0, 4)}</th><td>${pesos(median(prices))}</td><td>${pesos(Math.min(...prices))}</td><td>${pesos(Math.max(...prices))}</td></tr>`)}</tbody></table></div></details></section>`;
+<tbody>${[...months].reverse().map(([month, prices]) => html`<tr><th scope="row">${capital(MONTHS[Number(month.slice(5)) - 1].slice(0, 3))} ${month.slice(0, 4)}</th><td>${pesos(median(prices))}</td><td>${pesos(Math.min(...prices))}</td><td>${pesos(Math.max(...prices))}</td></tr>`)}</tbody></table></div><p class="v3-hint">Cada mes va completo. El primero empieza antes que los 12 meses del gráfico.</p></details></section>`;
 }
 
 /** Three readings of the price of today, each against the same product. Out of season, what is known of the year. */
@@ -115,7 +115,7 @@ function marketsSection(item, facts) {
 <div class="pm-intro"><h2 id="mercados-titulo" class="v3-h2">Dónde ${facts.plural ? "están más baratos" : item.product.gender === "f" ? "está más barata" : "está más barato"}.</h2>
 <p class="v3-body">${cheapest
     ? `${lowest.all ? `${capital(reported)} tienen el mismo precio` : `${lowest.names} ${lowest.rows.length > 1 ? "tienen" : "tiene"} el menor precio entre ${reported}`}: ${pesos(cheapest.price)}${sameDay || !lowest.date ? "" : ` el ${dayAndMonth(lowest.date)}`}${saving >= 0.01 ? `, un ${percent(saving)} menos que ${marketBySlug.get(item.market).short}` : ""}.`
-    : "Esta semana cada mercado informó una variedad, calidad o formato distinto. Úsalos como referencia, no como comparación exacta."}</p></div>
+    : "Esta semana no hay dos mercados con la variedad, calidad y formato de esta página. Úsalos como referencia, no como comparación exacta."}</p></div>
 <div class="v3-table-wrap"><table class="v3-table pm-markets"><caption class="sr-only">Precio ${facts.words.of} ${facts.name} por mercado mayorista</caption>
 <thead><tr><th scope="col">Mercado</th><th scope="col">${kind ? capital(kind.per) : "Precio"}</th><th scope="col" class="pm-wide"><span class="sr-only">Barra del precio</span></th><th scope="col">Se vende como</th></tr></thead>
 <tbody>${item.markets.map((row) => html`<tr${raw(best(row) ? ' data-best=""' : "")}><th scope="row"><a href="${marketPath(row.market)}">${marketBySlug.get(row.market).short}</a>${best(row) ? html`<span class="v3-badge" data-tone="ok">Menor precio</span>` : ""}</th>

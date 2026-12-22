@@ -173,6 +173,13 @@ describe("what a price says", () => {
     expect([verdict(110), verdict(111), verdict(90), verdict(89)]).toEqual(["normal", "caro", "normal", "barato"]);
   });
 
+  it("measures last year in the same weeks as the usual price", () => {
+    // Twelve days away the price of 2025 was another one: a shorter window would leave last year out of the range.
+    const reading = readPrice(series((iso) => (iso.startsWith("2025-12") && iso >= "2025-12-12" ? 50 : iso.startsWith("2025") ? 80 : iso.startsWith("2026") ? 90 : 100), "2026-12-22"), toDay("2026-12-22"));
+    expect(reading.year!.price).toBeGreaterThanOrEqual(reading.normal!.low);
+    expect(reading.year!.price).toBeLessThanOrEqual(reading.normal!.high);
+  });
+
   type Changed = { market: string; days: number[]; prices: number[] };
   /** The invented history with some product or market changed, and the pages it gives. */
   const altered = async (change: (item: Changed, slug: string) => void) => {
@@ -213,7 +220,7 @@ describe("what a price says", () => {
 
   it("says what the other markets have when its own stopped reporting", async () => {
     const page = await (await altered((item, slug) => { if (slug === "tomate" && item.market === "lo-valledor") cutAt(item, "2026-12-10"); })).page("tomate");
-    expect(page).toMatch(/Sin precio reciente en Lo Valledor\. El último: jueves 10 de diciembre/);
+    expect(page).toMatch(/Sin precio reciente de esta variedad y formato en Lo Valledor\. El último: jueves 10 de diciembre/);
     expect(page).toMatch(/\[Talca\]/);
     expect(page).not.toMatch(/Precio del tomate hoy|para la fecha/);
   }, 30_000);

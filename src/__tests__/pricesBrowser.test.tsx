@@ -139,7 +139,7 @@ describe("the list of prices", () => {
     const visible = () => [...document.querySelectorAll<HTMLElement>("li")].filter((row) => !row.hidden).map((row) => row.dataset.name);
     const type = (text: string) => { input.value = text; input.dispatchEvent(new Event("input")); };
     expect(document.querySelector("[data-pm-count]")!.textContent).toBe("3 productos");
-    for (const text of ["limon", "Limón amarillo", "malla de limones"]) {
+    for (const text of ["limon", "Limón amarillo", "malla de limones", "mallas"]) {
       type(text);
       expect(visible(), text).toEqual(["limon"]);
     }

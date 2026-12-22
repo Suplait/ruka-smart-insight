@@ -73,19 +73,18 @@ function change(series, price, day, back, slack) {
 }
 
 /** Same series, same weeks of earlier years. The year is counted back from today: 364 days before 31 December is 1 January. */
-function earlierYears(series, day, slack, minimum) {
+function earlierYears(series, day) {
   const now = Number(toIso(day).slice(0, 4));
   const years = [];
   for (let back = 1; back <= 3; back += 1) {
-    const prices = between(series, yearsAgo(day, back) - slack, yearsAgo(day, back) + slack).map(([, price]) => price);
-    if (prices.length >= minimum) years.push({ year: now - back, price: median(prices) });
+    const prices = between(series, yearsAgo(day, back) - 14, yearsAgo(day, back) + 14).map(([, price]) => price);
+    if (prices.length >= 4) years.push({ year: now - back, price: median(prices) });
   }
   return years;
 }
 
 /** What the same weeks used to cost: the middle of three years, each one read by its own middle price. */
-function usual(series, day) {
-  const years = earlierYears(series, day, 14, 4);
+function usual(series, day, years = earlierYears(series, day)) {
   if (years.length < 2) return null;
   const prices = years.map((year) => year.price);
   return { price: median(prices), low: Math.min(...prices), high: Math.max(...prices), years: years.map(({ year }) => year).reverse() };
@@ -95,8 +94,10 @@ function usual(series, day) {
 export function readPrice(series, day) {
   const price = priceAt(series, day);
   const detail = series.detail.find(([seen]) => seen === day);
-  const lastYear = earlierYears(series, day, 10, 3).find(({ year }) => year === Number(toIso(day).slice(0, 4)) - 1);
-  const normal = usual(series, day);
+  // The same weeks for both: with two different windows, last year could fall outside the range of the page.
+  const years = earlierYears(series, day);
+  const lastYear = years.find(({ year }) => year === Number(toIso(day).slice(0, 4)) - 1);
+  const normal = usual(series, day, years);
   // Rounded: 110 / 100 - 1 is a hair over 0.1, and «más de un 10%» has to mean it.
   const ratio = normal && Math.round((price / normal.price - 1) * 1e6) / 1e6;
   return {

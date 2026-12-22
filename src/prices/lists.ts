@@ -20,7 +20,7 @@ export function startLists() {
     let shown = 0;
     const seen = new Set<string>();
     for (const row of rows) {
-      const visible = (!category || row.category === category) && wanted.every((word) => row.words.some((own) => own.startsWith(word)));
+      const visible = (!category || row.category === category) && wanted.every((word) => row.words.some((own) => own.startsWith(word) || word === `${own}s`));
       row.node.hidden = !visible;
       // A search looks into every format, also the ones the short list leaves out.
       if (visible && (row.node.dataset.extra === undefined || wanted.length || !list.hasAttribute("data-short"))) {
