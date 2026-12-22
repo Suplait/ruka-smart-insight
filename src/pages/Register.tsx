@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
+import { V3Trail } from "@/components/v3/ds/V3PageHead";
+import { cn } from "@/lib/utils";
 import RegistrationForm from "@/components/restaurant/RegistrationForm";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { AcquisitionFAQ } from "@/components/acquisition/AcquisitionFAQ";
 import { AcquisitionSeo } from "@/components/acquisition/AcquisitionSeo";
 import { AcquisitionSocialProof } from "@/components/acquisition/AcquisitionSocialProof";
@@ -23,7 +21,6 @@ function RegisterProduction() {
   const [highlightForm, setHighlightForm] = useState(false);
   const [timeLeft, setTimeLeft] = useState("");
   const [showScrollToForm, setShowScrollToForm] = useState(false);
-  const isMobile = useIsMobile();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -31,27 +28,24 @@ function RegisterProduction() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (isMobile) {
-        const formSection = document.getElementById('mobile-form-section');
-        if (formSection) {
-          const rect = formSection.getBoundingClientRect();
-          const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-          setShowScrollToForm(!isVisible);
-        } else {
-          setShowScrollToForm(window.scrollY > 300);
-        }
+      const formSection = document.getElementById('mobile-form-section');
+      if (formSection) {
+        const rect = formSection.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+        // Past the head, whose own action is the same one.
+        setShowScrollToForm(!isVisible && window.scrollY > 480);
       } else {
         setShowScrollToForm(window.scrollY > 300);
       }
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMobile]);
+  }, []);
 
   useEffect(() => {
     const calculateTimeLeft = () => {
       const now = new Date();
-      let target = new Date();
+      const target = new Date();
       target.setHours(12, 0, 0, 0);
       if (now.getHours() >= 12) {
         target.setDate(target.getDate() + 1);
@@ -67,10 +61,10 @@ function RegisterProduction() {
   }, []);
 
   const scrollToForm = () => {
-    const form = isMobile ? document.getElementById('mobile-form-section') : document.querySelector('form');
+    const form = document.getElementById('mobile-form-section');
     if (form) {
       form.scrollIntoView({
-        behavior: 'smooth'
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
       });
       setHighlightForm(true);
       setTimeout(() => setHighlightForm(false), 2000);
@@ -78,83 +72,70 @@ function RegisterProduction() {
   };
 
   return (
-    <>
-      <AcquisitionSeo {...acquisitionSeo.register} />
+    <V3PageShell seo={<AcquisitionSeo {...acquisitionSeo.register} />} stickyAction={false} action={{ label: "Agendar 30 min", to: "/register", onClick: scrollToForm }}>
+      <div className="v3-page">
+        <div className="v3-container">
+          {/* One form: after the pitch on phones, fixed beside it from 1024px. */}
+          <div className="grid gap-y-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-x-14 lg:gap-y-24 xl:gap-x-20">
+            <div className="grid min-w-0 content-start gap-16 lg:col-start-1 lg:row-start-1 lg:gap-24">
+              <AcquisitionHero
+                trail={<V3Trail parents={[{ label: "Ruka", to: "/" }]} current={acquisitionSeo.register.pageName} />}
+                eyebrow="Agentes IA para trabajo operativo"
+                title={
+                  <>
+                    Cuéntanos qué trabajo manual <em className="v3-accent">quieres dejar de hacer.</em>
+                  </>
+                }
+                description="Revisamos el proceso, los sistemas que toca y dónde Ruka puede hacerse cargo del trabajo manual."
+                outcomes={[
+                  { label: "Compras registradas" },
+                  { label: "Conciliaciones ejecutadas" },
+                  { label: "Sistemas actualizados" },
+                ]}
+                onCtaClick={scrollToForm}
+              />
 
-      <main className="min-h-screen bg-[#f7f8fc] text-[#171827]">
-        <Navbar primaryAction={{ label: "Agendar 30 min", path: "/register", onClick: scrollToForm }} />
+              <AcquisitionSocialProof />
 
-        <div className="w-full pb-16 pt-24 sm:pt-28">
-          <div className="container px-4 sm:px-6">
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr),460px] lg:gap-14 xl:gap-20">
-              <div className="space-y-20 py-10 sm:py-14 lg:space-y-28 lg:py-20">
-                <AcquisitionHero
-                  eyebrow="Agentes IA para trabajo operativo"
-                  title="Cuéntanos qué trabajo manual quieres dejar de hacer."
-                  description="Revisamos el proceso, los sistemas que toca y dónde Ruka puede hacerse cargo del trabajo manual."
-                  outcomes={[
-                    { label: "Compras registradas" },
-                    { label: "Conciliaciones ejecutadas" },
-                    { label: "Sistemas actualizados" },
-                  ]}
-                  onCtaClick={scrollToForm}
-                />
+              <AcquisitionProcessSection
+                title="Qué revisamos contigo"
+                steps={[
+                  { title: "El proceso", description: "Qué hace hoy tu equipo manualmente." },
+                  { title: "Los sistemas", description: "Dónde vive la información y dónde tiene que quedar." },
+                  {
+                    title: "Qué puede hacer Ruka",
+                    description: "Qué parte del flujo podemos ejecutar y cómo partir.",
+                  },
+                ]}
+              />
 
-                <AcquisitionSocialProof />
+              <AcquisitionSystemNote
+                title="Tus sistemas siguen siendo los mismos."
+                description="Ruka se ocupa del trabajo repetitivo entre ellos, con las reglas que usa tu operación."
+              />
+            </div>
 
-                <AcquisitionProcessSection
-                  title="Qué revisamos contigo"
-                  steps={[
-                    { title: "El proceso", description: "Qué hace hoy tu equipo manualmente." },
-                    { title: "Los sistemas", description: "Dónde vive la información y dónde tiene que quedar." },
-                    {
-                      title: "Qué puede hacer Ruka",
-                      description: "Qué parte del flujo podemos ejecutar y cómo partir.",
-                    },
-                  ]}
-                />
-
-                <AcquisitionSystemNote
-                  title="Tus sistemas siguen siendo los mismos."
-                  description="Ruka se ocupa del trabajo repetitivo entre ellos, con las reglas que usa tu operación."
-                />
-
-                <div id="mobile-form-section" className="lg:hidden w-full mb-8">
-                  <RegistrationForm highlightForm={highlightForm} timeLeft={timeLeft} pagePath="/register" />
-                </div>
-
-                <AcquisitionFAQ />
+            <div id="mobile-form-section" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              {/* It only sticks where the whole form fits: never a scroll inside the scroll. */}
+              <div className="lg:[@media(min-height:840px)]:sticky lg:[@media(min-height:840px)]:top-[88px]">
+                <RegistrationForm highlightForm={highlightForm} timeLeft={timeLeft} pagePath="/register" />
               </div>
+            </div>
 
-              <div className="hidden lg:block">
-                <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
-                  <RegistrationForm highlightForm={highlightForm} timeLeft={timeLeft} pagePath="/register" />
-                </div>
-              </div>
+            <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+              <AcquisitionFAQ />
             </div>
           </div>
         </div>
+      </div>
 
-        <Footer />
-
-        {showScrollToForm && (
-          <motion.div initial={{
-            opacity: 0,
-            y: 20
-          }} animate={{
-            opacity: 1,
-            y: 0
-          }} exit={{
-            opacity: 0,
-            y: 20
-          }} className="lg:hidden fixed bottom-6 right-6 z-50">
-            <Button onClick={scrollToForm} size="lg" className="shadow-lg bg-primary hover:bg-primary/90 text-white font-semibold transition-all duration-300 px-6 py-6 h-auto rounded-full">
-              Hablar con Ruka <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </motion.div>
-        )}
-      </main>
-    </>
+      <div className={cn("v3-sticky", showScrollToForm && "is-visible")}>
+        <button type="button" onClick={scrollToForm} className="v3-btn v3-btn--sm v3-btn--touch v3-btn--block">
+          Hablar con Ruka
+          <ArrowRight aria-hidden="true" className="v3-btn__icon" strokeWidth={2.25} />
+        </button>
+      </div>
+    </V3PageShell>
   );
 }
 

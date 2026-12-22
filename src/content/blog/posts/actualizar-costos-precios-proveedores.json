@@ -167,6 +167,8 @@
   "heroImage": {
     "kind": "diagram",
     "src": "/blog/2026-10/actualizar-costos-precios-proveedores.svg",
+    "width": 1200,
+    "height": 630,
     "alt": "Una presentación más barata, un kilo más caro",
     "caption": "Diagrama explicativo propio de Ruka. Esquema conceptual, no una captura de la plataforma ni un resultado de cliente."
   }

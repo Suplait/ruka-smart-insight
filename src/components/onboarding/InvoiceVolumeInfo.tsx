@@ -1,67 +1,35 @@
+import { TrendingUp, Zap } from "lucide-react";
+import { V3Callout } from "@/components/v3/ds/V3Surface";
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { BarChart3, TrendingUp, Zap } from 'lucide-react';
+const points = [
+  { icon: Zap, title: "Procesamiento automático", text: "Análisis inteligente de todas tus facturas" },
+  { icon: TrendingUp, title: "Insights en tiempo real", text: "Métricas y alertas personalizadas" },
+];
 
 const InvoiceVolumeInfo = () => {
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }} 
-      animate={{ opacity: 1, y: 0 }} 
-      transition={{ duration: 0.5 }} 
-      className="max-w-md mx-auto text-center"
-    >
-      <div className="mb-8">
-        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mx-auto mb-6">
-          <BarChart3 className="w-10 h-10 text-white" />
-        </div>
-        <h2 className="text-3xl font-bold text-slate-900 mb-4">
-          Optimización basada en tu volumen
-        </h2>
-        <p className="text-lg text-slate-600">
-          Configuramos tu plataforma según el volumen de facturas que manejas para darte la mejor experiencia posible.
-        </p>
-      </div>
+    <div className="mx-auto max-w-md">
+      <h2 className="v3-h2">Optimización basada en tu volumen</h2>
+      <p className="v3-body mt-4">
+        Configuramos tu plataforma según el volumen de facturas que manejas para darte la mejor experiencia posible.
+      </p>
 
-      <div className="space-y-4">
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }} 
-          animate={{ opacity: 1, x: 0 }} 
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex items-center gap-4 p-4 bg-white rounded-lg shadow-sm border"
-        >
-          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
-            <Zap className="w-6 h-6 text-green-600" />
-          </div>
-          <div className="text-left">
-            <h4 className="font-semibold text-slate-900">Procesamiento automático</h4>
-            <p className="text-sm text-slate-600">Análisis inteligente de todas tus facturas</p>
-          </div>
-        </motion.div>
+      <ul className="mt-8 divide-y divide-v3-line border-y border-v3-line">
+        {points.map(({ icon: Icon, title, text }) => (
+          <li key={title} className="flex items-start gap-4 py-5">
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-v3-accent" aria-hidden="true" />
+            <div>
+              <h3 className="font-semibold text-v3-fg">{title}</h3>
+              <p className="text-v3-soft">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
 
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }} 
-          animate={{ opacity: 1, x: 0 }} 
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="flex items-center gap-4 p-4 bg-white rounded-lg shadow-sm border"
-        >
-          <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-            <TrendingUp className="w-6 h-6 text-blue-600" />
-          </div>
-          <div className="text-left">
-            <h4 className="font-semibold text-slate-900">Insights en tiempo real</h4>
-            <p className="text-sm text-slate-600">Métricas y alertas personalizadas</p>
-          </div>
-        </motion.div>
-      </div>
-
-      <div className="mt-8 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border">
-        <p className="text-sm text-slate-600">
-          <strong>¿No estás seguro del número exacto?</strong><br />
-          No te preocupes, puedes poner un aproximado. Siempre podremos ajustar la configuración más adelante.
-        </p>
-      </div>
-    </motion.div>
+      <V3Callout title="¿No estás seguro del número exacto?" className="mt-8">
+        No te preocupes, puedes poner un aproximado. Siempre podremos ajustar la configuración más adelante.
+      </V3Callout>
+    </div>
   );
 };
 

@@ -24,13 +24,19 @@ export function routeAssets(manifest, entry) {
   return { styles, scripts };
 }
 
+/**
+ * The server HTML is readable without scripts, so on these routes they must not compete with the stylesheets and the
+ * font for the first paint. Routes without assets of their own (Ruka One) keep the base head as it is.
+ */
+const scriptsAfterPaint = (html) => html.replace(/<(script type="module"|link rel="modulepreload")(?! fetchpriority)/g, '<$1 fetchpriority="low"');
+
 /** The tags for `entry`, leaving out every file the base document already references. */
 export function routeAssetTags(manifest, entry, baseHtml = "") {
   const { styles, scripts } = routeAssets(manifest, entry);
   const missing = (file) => !baseHtml.includes(`"/${file}"`);
   return [
     ...styles.filter(missing).map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`),
-    ...scripts.filter(missing).map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`),
+    ...scripts.filter(missing).map((file) => `<link rel="modulepreload" fetchpriority="low" crossorigin href="/${file}">`),
   ].join("\n    ");
 }
 
@@ -39,7 +45,7 @@ export function composeDocument(baseHtml, rendered, assetTags = "") {
   const languageAttributes = rendered.htmlAttributes || 'lang="es-CL"';
   const app = `<!-- APP:START --><div id="root">${rendered.html}</div><!-- APP:END -->`;
   const head = `\n    <!-- PRERENDER:HEAD:START -->\n    ${[assetTags, rendered.head].filter(Boolean).join("\n    ")}\n    <!-- PRERENDER:HEAD:END -->\n`;
-  return baseHtml
+  return (assetTags ? scriptsAfterPaint(baseHtml) : baseHtml)
     .replace(/\s*<!-- SEO:START -->[\s\S]*?<!-- SEO:END -->\s*/, "\n")
     .replace(/<html\b[^>]*>/, `<html ${languageAttributes}>`)
     .replace(/<!-- APP:START -->[\s\S]*?<!-- APP:END -->/, () => app)

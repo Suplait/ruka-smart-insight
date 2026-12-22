@@ -16,6 +16,8 @@
   "audience": "equipos de finanzas, administración y operaciones",
   "heroImage": {
     "src": "/blog/2026-10/registro-lineas-demo.jpg",
+    "width": 1015,
+    "height": 397,
     "alt": "Líneas de una factura en la demo de Ruka: cantidades, unidades, precio neto e insumo maestro",
     "caption": "Captura nueva de prueba.ruka.ai, con datos de demostración. El detalle permite revisar cantidades y relacionar el nombre del proveedor con el insumo maestro. No representa resultados de un cliente."
   },

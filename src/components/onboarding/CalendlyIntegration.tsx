@@ -75,7 +75,8 @@ const CalendlyIntegration = ({ leadData }: CalendlyIntegrationProps) => {
   return (
     <div
       id="calendly-embed-element"
-      style={{ minWidth: '320px', width: '100%', height: '700px' }}
+      className="v3-shot"
+      style={{ minWidth: 'min(320px, 100%)', width: '100%', height: '700px' }}
     ></div>
   );
 };

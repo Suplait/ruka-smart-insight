@@ -41,7 +41,7 @@ describe("tool experience upgrade", () => {
     expect(output().textContent).toContain("El costo se mantiene");
   });
   it("recovers from failed CSV download without losing values", async () => {
-    vi.stubGlobal("URL", { createObjectURL: () => { throw new Error("unavailable"); } });
+    vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL: () => { throw new Error("unavailable"); } }));
     const user = userEvent.setup(); mount(<PurchaseCostTool />);
     await user.click(screen.getByRole("button", { name: "Descargar resultado CSV" }));
     expect(screen.getByRole("alert").textContent).toContain("Tus datos siguen aquí");

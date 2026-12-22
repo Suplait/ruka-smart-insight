@@ -1,8 +1,8 @@
-import { useEffect } from "react";
-import { ArrowRight, CalendarCheck2, Check, Clock3, Workflow } from "lucide-react";
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ReviewBanner } from "@/components/onboarding-v2/ReviewBanner";
+import { CalendarCheck2, Check, Clock3, Workflow } from "lucide-react";
+import { OnboardingFrame } from "@/components/onboarding-v2/OnboardingFrame";
+import { V3ButtonLink, V3TextLink } from "@/components/v3/ds/V3Actions";
+import { V3PageHead } from "@/components/v3/ds/V3PageHead";
+import { V3Badge, V3Card } from "@/components/v3/ds/V3Surface";
 
 type BookingSuccessViewProps = {
   isReview?: boolean;
@@ -15,64 +15,44 @@ const successDetails = [
 ];
 
 export function BookingSuccessView({ isReview = false }: BookingSuccessViewProps) {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
   return (
-    <main className="min-h-[100dvh] bg-[#fbfcff] text-[#171827]">
-      {isReview ? <ReviewBanner detail="Post-agendamiento" /> : null}
-
-      <div className="mx-auto flex min-h-[calc(100dvh-42px)] max-w-6xl flex-col px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-        <header>
-          <Link to="/" aria-label="Ir al inicio de Ruka" className="inline-flex">
-            <img src="/logo.png" alt="Ruka.ai" className="h-8 w-auto sm:h-9" />
-          </Link>
-        </header>
-
-        <div className="my-auto grid items-center gap-10 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(330px,0.85fr)] lg:gap-16">
-          <section>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Listo</p>
-            <h1 className="mt-4 max-w-3xl text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem]">
-              Tu llamada quedó agendada.
-            </h1>
-            <p className="mt-5 max-w-2xl text-pretty text-base leading-7 text-[#555d72] sm:text-lg sm:leading-8">
-              En la reunión revisaremos tu proceso, los sistemas que usa tu equipo y cómo podría operarlo Ruka.
-            </p>
-
-            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <Button asChild className="h-12 rounded-full px-6 text-base font-semibold">
-                <Link to="/">
-                  Volver a Ruka
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              {isReview ? (
-                <Link
-                  to="/register?onboardingDebug=1"
-                  className="rounded-md px-3 py-2 text-sm font-medium text-[#596177] underline-offset-4 hover:text-[#171827] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                >
-                  Reiniciar review
-                </Link>
-              ) : null}
-            </div>
-          </section>
-
-          <aside className="rounded-2xl border border-[#dce3f2] bg-white p-6 sm:p-8">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef1ff] text-primary">
-              <CalendarCheck2 className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <div className="mt-6 divide-y divide-[#e1e6f0]">
+    <OnboardingFrame isReview={isReview} reviewDetail="Post-agendamiento" centered>
+      <V3PageHead
+        className="!mb-0"
+        trail={
+          <div className="mb-5">
+            <V3Badge tone="ok">
+              <Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+              Listo
+            </V3Badge>
+          </div>
+        }
+        title="Tu llamada quedó agendada."
+        lead="En la reunión revisaremos tu proceso, los sistemas que usa tu equipo y cómo podría operarlo Ruka."
+        actions={
+          <>
+            <V3ButtonLink to="/">Volver a Ruka</V3ButtonLink>
+            {isReview ? (
+              <V3TextLink to="/register?onboardingDebug=1" arrow={false}>
+                Reiniciar review
+              </V3TextLink>
+            ) : null}
+          </>
+        }
+        aside={
+          <V3Card as="aside" variant="panel" className="lg:ml-auto lg:max-w-md">
+            <CalendarCheck2 className="h-9 w-9 text-v3-ok" strokeWidth={1.6} aria-hidden="true" />
+            <ul className="mt-6 divide-y divide-v3-line border-t border-v3-line">
               {successDetails.map(({ label, icon: Icon }) => (
-                <div key={label} className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
-                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-[#30364c] sm:text-base">{label}</p>
-                </div>
+                <li key={label} className="flex items-center gap-3.5 py-4 last:pb-0">
+                  <Icon className="h-5 w-5 shrink-0 text-v3-accent" aria-hidden="true" />
+                  <p className="font-semibold text-v3-fg">{label}</p>
+                </li>
               ))}
-            </div>
-          </aside>
-        </div>
-      </div>
-    </main>
+            </ul>
+          </V3Card>
+        }
+      />
+    </OnboardingFrame>
   );
 }

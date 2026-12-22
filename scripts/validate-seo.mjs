@@ -28,7 +28,7 @@ const routes = [
   },
   {
     path: "/about",
-    title: "Quiénes somos | Ruka.ai",
+    title: "Quiénes somos: historia y fundadores de Ruka.ai",
     canonical: `${siteOrigin}/about`,
     h1: "No empezamos con Ruka.",
     schema: ["Organization", "WebSite", "AboutPage", "Person", "BreadcrumbList"],
@@ -480,16 +480,16 @@ for (const requiredText of [
   );
 }
 for (const imagePath of [
-  "/assets/registro-compras/facturas-en-bandeja.png",
-  "/assets/registro-compras/factura-pendiente-recepcion.png",
-  "/assets/registro-compras/seleccion-recepcion.png",
-  "/assets/registro-compras/registro-diferencias.png",
-  "/assets/registro-compras/bloqueo-pago.png",
+  "/assets/registro-compras/facturas-en-bandeja.webp",
+  "/assets/registro-compras/factura-pendiente-recepcion.webp",
+  "/assets/registro-compras/seleccion-recepcion.webp",
+  "/assets/registro-compras/registro-diferencias.webp",
+  "/assets/registro-compras/bloqueo-pago.webp",
 ]) {
   await access(path.join(projectRoot, "dist", imagePath.slice(1)));
 }
 assert(
-  purchaseRegistrationHtml.includes('src="/assets/registro-compras/facturas-en-bandeja.png"'),
+  purchaseRegistrationHtml.includes('src="/assets/registro-compras/facturas-en-bandeja.webp"'),
   "/productos/registro-de-compras: la primera captura debe estar en el HTML inicial",
 );
 
@@ -782,6 +782,7 @@ for (const routePath of Object.keys(internalRoutes)) {
 const landing = JSON.parse(await readFile(path.join(projectRoot, "src/content/v3/seoContract.json"), "utf8"));
 const landingHtml = await readFile(routeFile(landing.path), "utf8");
 for (const failure of checkLanding(landingHtml, landing)) assert(false, `${landing.path}: ${failure}`);
+for (const { question, answer } of landing.faq) assert(llms.includes(`**${question}** ${answer}`), `llms.txt: falta la respuesta publicada (${question})`);
 assert(textContent(landingHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "") === landing.title, `${landing.path}: title distinto del contrato`);
 assert(getTagAttribute(landingHtml, "name", "description", "content") === landing.description, `${landing.path}: description distinta del contrato`);
 assert(landing.indexable || Object.hasOwn(internalRoutes, landing.path), `${landing.path}: una portada no indexable debe figurar en internalRouteSeo.json`);

@@ -16,7 +16,7 @@ export const v3Clients = {
   supporters: {
     title: "Con el apoyo de",
     items: [
-      { name: "Microsoft", logo: "/microsoft2.png", width: 1644, height: 351, ink: true },
+      { name: "Microsoft", logo: "/microsoft-560.webp", width: 560, height: 120, ink: true },
       { name: "500 Global", logo: "/500logo.png", width: 350, height: 351, ink: false },
       { name: "Start-Up Chile", logo: "/supporters/startup-chile.svg", width: 254, height: 23, ink: true },
       { name: "CORFO", logo: "/logocorfo.png", width: 500, height: 146, ink: true },

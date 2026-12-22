@@ -5,9 +5,11 @@ import {
   CopyResult,
   ResultAnnouncement,
   toolButton,
+  toolHeading,
   ToolPrivacy,
   WorkingState,
 } from "@/components/resources/ToolActions";
+import { ToolSelect } from "@/components/resources/ToolSelect";
 import { ToolDecision } from "@/components/resources/ToolDecision";
 import { ResourceNextStep } from "@/components/resources/ResourceNextStep";
 import {
@@ -23,8 +25,6 @@ export const marginTitle =
   "Calculadora de margen y markup: no son lo mismo | Ruka";
 export const marginDescription =
   "Calcula margen sobre venta y markup sobre costo. Compara ambos porcentajes y estima un precio objetivo con importes netos, sin registro ni envío de datos.";
-const control =
-  "mt-2 min-h-12 w-full rounded-lg border border-[#808ca2] bg-white px-4 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-red-600";
 const number = (value: number) =>
   new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 }).format(value);
 
@@ -91,6 +91,14 @@ export default function MarginTool() {
     { label: "40% de recargo", cost: "6000", price: "8400" },
     { label: "Venta bajo costo", cost: "6000", price: "5000" },
   ];
+  function loadExample(example: (typeof examples)[number]) {
+    setCost(example.cost);
+    setPrice(example.price);
+    setVisited({});
+    setNotice("");
+    setPriceBeforeTarget(null);
+    setExportError("");
+  }
   function reset() {
     setCost("6000");
     setPrice("10000");
@@ -113,288 +121,292 @@ export default function MarginTool() {
       eyebrow="Calculadora de margen y markup"
       lead="La diferencia está en la base: el margen se calcula sobre la venta; el markup, sobre el costo. Cambia el ejemplo y mira ambos."
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <ToolPrivacy />
-        <button onClick={reset} className={resourceLinkClass}>
-          <RotateCcw size={16} aria-hidden="true" /> Restablecer ejemplo
-        </button>
-      </div>
-      <div
-        className="mb-6 flex flex-wrap items-center gap-3 rounded-lg bg-[#f6f7fc] px-5 py-4"
-        aria-label="Ejemplos de margen"
-      >
-        <p className="mr-2 text-sm font-semibold">
-          Mismo costo, distinta venta
-        </p>
-        <select
-          aria-label="Cargar un ejemplo de margen"
-          value={examples.findIndex(
-            (example) => example.cost === cost && example.price === price,
-          )}
-          onChange={(event) => {
-            const example = examples[Number(event.target.value)];
-            setCost(example.cost);
-            setPrice(example.price);
-            setVisited({});
-            setNotice("");
-            setPriceBeforeTarget(null);
-            setExportError("");
-          }}
-          className="min-h-11 w-full rounded-lg border border-[#808ca2] bg-white px-3 text-base focus-visible:outline-primary md:hidden"
-        >
-          <option value={-1} disabled>
-            Tus propios datos
-          </option>
-          {examples.map((example, index) => (
-            <option key={example.label} value={index}>
-              {example.label}
-            </option>
-          ))}
-        </select>
-        {examples.map((example) => (
-          <button
-            type="button"
-            key={example.label}
-            aria-pressed={cost === example.cost && price === example.price}
-            onClick={() => {
-              setCost(example.cost);
-              setPrice(example.price);
-              setVisited({});
-              setNotice("");
-              setPriceBeforeTarget(null);
-              setExportError("");
-            }}
-            className={`hidden min-h-11 rounded-md md:inline-flex md:items-center border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${cost === example.cost && price === example.price ? "border-[#424ec0] bg-white text-[#343fad]" : "border-transparent text-[#505b70] hover:bg-white"}`}
-          >
-            {example.label}
-          </button>
-        ))}
-      </div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <WorkingState
-          example={examples.some((e) => e.cost === cost && e.price === price)}
-        />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <WorkingState
+            example={examples.some((e) => e.cost === cost && e.price === price)}
+          />
+          <ToolPrivacy />
+        </div>
         <a href="#target-workspace" className={resourceLinkClass + " text-sm"}>
           Calcular un precio objetivo{" "}
           <ArrowRight size={16} aria-hidden="true" />
         </a>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[.85fr_1.15fr]">
-        <div className="rounded-xl border border-[#dce2ed] bg-white p-5 sm:p-6">
-          <fieldset>
-            <legend className="mb-3 text-lg font-semibold">
-              Los datos de una unidad
-            </legend>
-            <p className="mb-6 text-sm leading-6 text-[#505b70]">
-              Costo y venta <strong>sin IVA</strong>, en la misma moneda y
-              unidad.
-            </p>
-            <div className="space-y-6">
-              {(
-                [
-                  [
-                    "margin-cost",
-                    "Costo neto por unidad",
-                    cost,
-                    setCost,
-                    metrics.ok === false && metrics.costInvalid,
-                  ],
-                  [
-                    "margin-price",
-                    "Precio de venta neto por unidad",
-                    price,
-                    setPrice,
-                    metrics.ok === false && metrics.priceInvalid,
-                  ],
-                ] as const
-              ).map(([id, label, value, setter, invalid]) => (
-                <div key={id}>
-                  <label htmlFor={id} className="text-sm font-medium">
-                    {label}
-                  </label>
-                  <input
-                    id={id}
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={value}
-                    onChange={(event) => {
-                      setter(event.target.value);
-                      setNotice("");
-                      setPriceBeforeTarget(null);
-                    }}
-                    onBlur={() => setVisited((v) => ({ ...v, [id]: true }))}
-                    className={control}
-                    aria-invalid={!!visited[id] && invalid}
-                    aria-describedby={
-                      visited[id] && invalid
-                        ? `${id}-hint`
-                        : "margin-input-help"
-                    }
-                  />
-                  {visited[id] && invalid && (
-                    <p
-                      id={`${id}-hint`}
-                      className="mt-2 text-xs leading-5 text-red-700"
-                    >
-                      {hint}
-                    </p>
-                  )}
-                </div>
+      <div className="v3-card v3-card--panel v3-card--flush">
+        <div
+          className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-v3-line p-5 sm:px-8"
+          aria-label="Ejemplos de margen"
+        >
+          <p className="text-sm font-semibold">Mismo costo, distinta venta</p>
+          <ToolSelect
+            aria-label="Cargar un ejemplo de margen"
+            value={examples.findIndex(
+              (example) => example.cost === cost && example.price === price,
+            )}
+            onChange={(event) =>
+              loadExample(examples[Number(event.target.value)])
+            }
+            className="w-full md:hidden"
+          >
+            <option value={-1} disabled>
+              Tus propios datos
+            </option>
+            {examples.map((example, index) => (
+              <option key={example.label} value={index}>
+                {example.label}
+              </option>
+            ))}
+          </ToolSelect>
+          <div className="hidden md:block">
+            <div className="v3-seg">
+              {examples.map((example) => (
+                <button
+                  type="button"
+                  key={example.label}
+                  aria-pressed={
+                    cost === example.cost && price === example.price
+                  }
+                  onClick={() => loadExample(example)}
+                  className="v3-seg__item"
+                >
+                  {example.label}
+                </button>
               ))}
             </div>
-            <p
-              id="margin-input-help"
-              className="mt-4 text-xs leading-5 text-[#60687a]"
-            >
-              Escribe sin separadores de miles; puedes usar coma o punto
-              decimal. No mezcles un costo por caja con una venta por unidad.
-            </p>
-            <Link
-              to="/herramientas/costo-unitario"
-              className={`${resourceLinkClass} mt-6 text-sm`}
-            >
-              Primero calcular mi costo unitario{" "}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </fieldset>
-        </div>
-        <section
-          aria-label="Resultado del margen y markup"
-          className="overflow-hidden rounded-xl border border-[#cdd3f4] bg-white p-5 shadow-[0_12px_40px_-28px_#17182750] sm:p-7"
-        >
-          <div className="-mx-5 -mt-5 mb-6 flex max-w-none items-center justify-between gap-3 bg-[#171827] px-5 py-4 text-white sm:-mx-7 sm:-mt-7 sm:px-7">
-            <p className="text-sm font-medium">Tu precio, explicado</p>
-            <span className="text-[11px] text-[#c7ceff]">RESULTADO</span>
           </div>
-          <div>
-            {metrics.ok ? (
-              <>
-                <p className="text-sm font-medium text-[#424ec0]">
-                  Mismo importe. Dos porcentajes distintos.
+          <button
+            type="button"
+            onClick={reset}
+            className={`${resourceLinkClass} text-sm md:ml-auto`}
+          >
+            <RotateCcw size={16} aria-hidden="true" /> Restablecer ejemplo
+          </button>
+        </div>
+        <div className="grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+          <div className="p-5 sm:p-8">
+            <fieldset>
+              <legend className="v3-h3 mb-3">Los datos de una unidad</legend>
+              <p className="mb-7 text-[15px] leading-6 text-v3-soft">
+                Costo y venta <strong>sin IVA</strong>, en la misma moneda y
+                unidad.
+              </p>
+              <div className="space-y-6">
+                {(
+                  [
+                    [
+                      "margin-cost",
+                      "Costo neto por unidad",
+                      cost,
+                      setCost,
+                      metrics.ok === false && metrics.costInvalid,
+                    ],
+                    [
+                      "margin-price",
+                      "Precio de venta neto por unidad",
+                      price,
+                      setPrice,
+                      metrics.ok === false && metrics.priceInvalid,
+                    ],
+                  ] as const
+                ).map(([id, label, value, setter, invalid]) => (
+                  <div key={id}>
+                    <label htmlFor={id} className="v3-label">
+                      {label}
+                    </label>
+                    <input
+                      id={id}
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={value}
+                      onChange={(event) => {
+                        setter(event.target.value);
+                        setNotice("");
+                        setPriceBeforeTarget(null);
+                      }}
+                      onBlur={() => setVisited((v) => ({ ...v, [id]: true }))}
+                      className="v3-input tabular-nums"
+                      aria-invalid={!!visited[id] && invalid}
+                      aria-describedby={
+                        visited[id] && invalid
+                          ? `${id}-hint`
+                          : "margin-input-help"
+                      }
+                    />
+                    {visited[id] && invalid && (
+                      <p
+                        id={`${id}-hint`}
+                        data-tone="danger"
+                        className="v3-hint"
+                      >
+                        {hint}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <p id="margin-input-help" className="v3-hint !mt-5">
+                Escribe sin separadores de miles; puedes usar coma o punto
+                decimal. No mezcles un costo por caja con una venta por unidad.
+              </p>
+              <Link
+                to="/herramientas/costo-unitario"
+                className={`${resourceLinkClass} mt-4 text-sm`}
+              >
+                Primero calcular mi costo unitario{" "}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </fieldset>
+          </div>
+          <section
+            aria-label="Resultado del margen y markup"
+            className="border-t border-v3-line bg-v3-sunk p-5 sm:p-8 lg:border-l lg:border-t-0"
+          >
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <p className="v3-h3">Tu precio, explicado</p>
+              <span className="text-[13px] font-medium text-v3-muted">
+                RESULTADO
+              </span>
+            </div>
+            <div>
+              {metrics.ok ? (
+                <>
+                  <p className="text-[15px] font-medium text-v3-accent">
+                    Mismo importe. Dos porcentajes distintos.
+                  </p>
+                  <dl className="mt-6 grid gap-6 sm:grid-cols-2">
+                    <div>
+                      <dt className="text-sm text-v3-soft">
+                        Margen sobre venta
+                      </dt>
+                      <dd className="v3-figure mt-3 break-all">
+                        {number(metrics.margin)}
+                        <span className="text-[.55em]">%</span>
+                      </dd>
+                      <dd className="mt-3 text-sm leading-6 text-v3-soft">
+                        {metrics.margin < 0
+                          ? `Por cada 100 vendidos, pierdes ${number(Math.abs(metrics.margin))} frente al costo ingresado.`
+                          : `De cada 100 vendidos, ${number(metrics.margin)} quedan después del costo ingresado.`}
+                      </dd>
+                    </div>
+                    <div className="border-t border-v3-line pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                      <dt className="text-sm text-v3-soft">
+                        Markup sobre costo
+                      </dt>
+                      <dd className="v3-figure mt-3 break-all">
+                        {number(metrics.markup)}
+                        <span className="text-[.55em]">%</span>
+                      </dd>
+                      <dd className="mt-3 text-sm leading-6 text-v3-soft">
+                        El precio está {number(Math.abs(metrics.markup))}%{" "}
+                        {metrics.markup < 0 ? "por debajo" : "por encima"} del
+                        costo.
+                      </dd>
+                    </div>
+                  </dl>
+                  <div className="mt-7 border-t border-v3-line pt-5">
+                    <p className="text-sm text-v3-soft">
+                      Venta menos costo por unidad
+                    </p>
+                    <p className="mt-2 break-all text-2xl font-semibold tabular-nums tracking-[-0.02em]">
+                      {number(metrics.contribution)}
+                    </p>
+                    <p className="mt-2 text-sm leading-6 text-v3-soft">
+                      {metrics.contribution < 0
+                        ? "Estás vendiendo por debajo del costo ingresado. "
+                        : ""}
+                      No es utilidad neta: faltan los gastos e impuestos que no
+                      hayas incluido.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <p className="v3-body rounded-v3-md border border-dashed border-v3-line-strong p-5">
+                  Ingresa un costo y un precio válidos. No mostramos un
+                  porcentaje con una base cero o incompleta.
                 </p>
-                <dl className="mt-6 grid gap-6 sm:grid-cols-2">
-                  <div>
-                    <dt className="text-sm">Margen sobre venta</dt>
-                    <dd className="mt-2 break-all text-5xl font-semibold tracking-tight tabular-nums">
-                      {number(metrics.margin)}
-                      <span className="text-2xl">%</span>
-                    </dd>
-                    <dd className="mt-3 text-sm leading-6 text-[#505b70]">
-                      {metrics.margin < 0
-                        ? `Por cada 100 vendidos, pierdes ${number(Math.abs(metrics.margin))} frente al costo ingresado.`
-                        : `De cada 100 vendidos, ${number(metrics.margin)} quedan después del costo ingresado.`}
-                    </dd>
-                  </div>
-                  <div className="border-t border-[#ccd2ef] pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
-                    <dt className="text-sm">Markup sobre costo</dt>
-                    <dd className="mt-2 break-all text-4xl font-semibold tracking-tight tabular-nums">
-                      {number(metrics.markup)}
-                      <span className="text-2xl">%</span>
-                    </dd>
-                    <dd className="mt-3 text-sm leading-6 text-[#505b70]">
-                      El precio está {number(Math.abs(metrics.markup))}%{" "}
-                      {metrics.markup < 0 ? "por debajo" : "por encima"} del
-                      costo.
-                    </dd>
-                  </div>
-                </dl>
-                <div className="mt-7 border-t border-[#ccd2ef] pt-5">
-                  <p className="text-sm">Venta menos costo por unidad</p>
-                  <p className="mt-2 break-all text-2xl font-semibold tabular-nums">
-                    {number(metrics.contribution)}
-                  </p>
-                  <p className="mt-2 text-sm leading-6 text-[#505b70]">
-                    {metrics.contribution < 0
-                      ? "Estás vendiendo por debajo del costo ingresado. "
-                      : ""}
-                    No es utilidad neta: faltan los gastos e impuestos que no
-                    hayas incluido.
-                  </p>
+              )}
+            </div>
+            {metrics.ok && metrics.margin >= 0 && (
+              <figure className="mt-6 border-t border-v3-line pt-5">
+                <figcaption className="mb-3 text-sm font-medium">
+                  Así se reparte tu precio de venta
+                </figcaption>
+                <div
+                  aria-hidden="true"
+                  className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-v3-wash"
+                >
+                  <div
+                    className="h-full bg-v3-control"
+                    style={{ width: `${100 - metrics.margin}%` }}
+                  />
+                  <div
+                    className="h-full bg-v3-brand"
+                    style={{ width: `${metrics.margin}%` }}
+                  />
                 </div>
-              </>
-            ) : (
-              <p className="py-8 leading-7">
-                Ingresa un costo y un precio válidos. No mostramos un porcentaje
-                con una base cero o incompleta.
+                <div className="mt-3 flex flex-wrap justify-between gap-2 text-[13px] tabular-nums text-v3-soft">
+                  <span>Costo · {number(100 - metrics.margin)}%</span>
+                  <span className="font-semibold text-v3-accent">
+                    Margen · {number(metrics.margin)}%
+                  </span>
+                </div>
+              </figure>
+            )}
+            <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <ResultAnnouncement
+                text={summary || "Completa los datos para calcular."}
+              />
+              <CopyResult text={summary} disabled={!metrics.ok} />
+              <button
+                type="button"
+                disabled={!metrics.ok}
+                onClick={download}
+                className={toolButton}
+              >
+                <Download size={16} aria-hidden="true" /> Descargar CSV
+              </button>
+            </div>
+            {exportError && (
+              <p role="alert" className="mt-3 text-sm text-v3-danger">
+                {exportError}
               </p>
             )}
-          </div>
-          {metrics.ok && metrics.margin >= 0 && (
-            <figure className="mt-6 border-t border-[#e1e5ec] pt-5">
-              <figcaption className="mb-3 text-sm font-medium">
-                Así se reparte tu precio de venta
-              </figcaption>
-              <div
-                aria-hidden="true"
-                className="flex h-4 overflow-hidden rounded-full bg-[#eef0ff]"
-              >
-                <div
-                  className="h-full bg-[#8790a3]"
-                  style={{ width: `${100 - metrics.margin}%` }}
-                />
-                <div
-                  className="h-full bg-primary"
-                  style={{ width: `${metrics.margin}%` }}
-                />
-              </div>
-              <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs tabular-nums text-[#505b70]">
-                <span>Costo · {number(100 - metrics.margin)}%</span>
-                <span className="font-semibold text-[#424ec0]">
-                  Margen · {number(metrics.margin)}%
-                </span>
-              </div>
-            </figure>
-          )}
-          <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <ResultAnnouncement
-              text={summary || "Completa los datos para calcular."}
-            />
-            <CopyResult text={summary} disabled={!metrics.ok} />
-            <button
-              type="button"
-              disabled={!metrics.ok}
-              onClick={download}
-              className={toolButton}
+            <p
+              role="status"
+              className="mt-3 text-[13px] leading-5 text-v3-ok empty:mt-0"
             >
-              <Download size={16} aria-hidden="true" /> Descargar CSV
-            </button>
-          </div>
-          {exportError && (
-            <p role="alert" className="mt-3 text-sm text-red-700">
-              {exportError}
+              {notice}
             </p>
-          )}
-          <p role="status" className="mt-3 text-xs leading-5 text-[#24573c]">
-            {notice}
-          </p>
-        </section>
+          </section>
+        </div>
       </div>
       <section
         id="target-workspace"
-        className="mt-8 grid scroll-mt-28 gap-7 rounded-xl border border-[#dce2ed] bg-[#f7f8fc] p-5 sm:p-7 md:grid-cols-2"
+        className="v3-card mt-6 max-md:!p-5 grid scroll-mt-28 gap-x-12 gap-y-8 md:grid-cols-2"
       >
         <div>
-          <p className="text-sm font-medium text-[#424ec0]">
+          <p className="text-sm font-semibold text-v3-accent">
             De un porcentaje a un precio
           </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-tight">
+          <h2 className={`${toolHeading} mt-3`}>
             ¿Qué precio necesito para mi margen?
           </h2>
-          <p className="mt-3 max-w-lg leading-7 text-[#505b70]">
+          <p className="v3-body mt-4 max-w-lg">
             Usamos el mismo costo anterior. Este es un cálculo orientativo, no
             una recomendación de precio: revisa demanda, merma, comisiones y
             otros gastos.
           </p>
           {metrics.ok && (
-            <p className="mt-5 text-sm tabular-nums">
+            <p className="mt-6 border-t border-v3-line pt-4 text-sm tabular-nums text-v3-soft">
               Costo neto que estamos usando:{" "}
-              <strong>{number(metrics.cost)}</strong>
+              <strong className="text-v3-fg">{number(metrics.cost)}</strong>
             </p>
           )}
         </div>
         <div>
-          <label htmlFor="target-margin" className="font-medium">
+          <label htmlFor="target-margin" className="v3-label">
             Margen objetivo sobre venta (%)
           </label>
           <input
@@ -405,11 +417,11 @@ export default function MarginTool() {
             onChange={(e) => setTarget(e.target.value)}
             type="text"
             inputMode="decimal"
-            className={control}
+            className="v3-input tabular-nums"
             aria-describedby="target-margin-hint"
           />
           <div
-            className="mt-2 flex flex-wrap gap-2"
+            className="v3-seg v3-seg--block mt-3"
             aria-label="Márgenes de referencia"
           >
             {[20, 30, 40, 50].map((value) => (
@@ -418,66 +430,70 @@ export default function MarginTool() {
                 type="button"
                 onClick={() => setTarget(String(value))}
                 aria-pressed={target === String(value)}
-                className="min-h-11 min-w-14 rounded-md px-3 text-sm font-medium text-[#424ec0] hover:bg-white focus-visible:ring-2 focus-visible:ring-primary aria-pressed:bg-white aria-pressed:shadow-sm"
+                className="v3-seg__item !px-2 tabular-nums"
               >
                 {value}%
               </button>
             ))}
           </div>
-          <p
-            id="target-margin-hint"
-            className="mt-2 text-xs leading-5 text-[#60687a]"
-          >
+          <p id="target-margin-hint" className="v3-hint">
             Desde 0 y menor que 100. Un margen de 100% no tiene precio finito
             con costo positivo.
           </p>
-          <p role="status" className="mt-5 break-words text-xl font-semibold">
-            {targetPrice === null
-              ? "Revisa el costo y el margen objetivo."
-              : `Precio neto orientativo: ${number(targetPrice)}`}
-          </p>
+          <div className="mt-6 rounded-v3-md bg-v3-sunk p-5">
+            <p
+              role="status"
+              className="break-words text-xl font-semibold tabular-nums tracking-[-0.014em]"
+            >
+              {targetPrice === null
+                ? "Revisa el costo y el margen objetivo."
+                : `Precio neto orientativo: ${number(targetPrice)}`}
+            </p>
+            {targetPrice !== null && (
+              <div className="mt-4">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={applyTarget}
+                    disabled={targetPrice > 1e12}
+                    className={toolButton}
+                  >
+                    Aplicar a mi precio de venta
+                  </button>
+                  {priceBeforeTarget !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrice(priceBeforeTarget);
+                        setPriceBeforeTarget(null);
+                        setNotice("Precio anterior recuperado.");
+                      }}
+                      className={toolButton}
+                    >
+                      Deshacer
+                    </button>
+                  )}
+                </div>
+                {targetPrice > 1e12 && (
+                  <p data-tone="danger" className="v3-hint">
+                    Este precio supera el límite de la calculadora.
+                  </p>
+                )}
+                {metrics.ok && (
+                  <p className="mt-3 text-sm leading-6 text-v3-soft">
+                    Frente a tu venta actual:{" "}
+                    <strong>
+                      {targetPrice - metrics.price >= 0 ? "+" : ""}
+                      {number(targetPrice - metrics.price)}
+                    </strong>{" "}
+                    por unidad.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
           {targetPrice !== null && (
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={applyTarget}
-                disabled={targetPrice > 1e12}
-                className={toolButton}
-              >
-                Aplicar a mi precio de venta
-              </button>
-              {priceBeforeTarget !== null && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPrice(priceBeforeTarget);
-                    setPriceBeforeTarget(null);
-                    setNotice("Precio anterior recuperado.");
-                  }}
-                  className={toolButton + " ml-2 mt-2"}
-                >
-                  Deshacer
-                </button>
-              )}
-              {targetPrice > 1e12 && (
-                <p className="mt-2 text-xs text-red-700">
-                  Este precio supera el límite de la calculadora.
-                </p>
-              )}
-              {metrics.ok && (
-                <p className="mt-3 text-sm leading-6 text-[#505b70]">
-                  Frente a tu venta actual:{" "}
-                  <strong>
-                    {targetPrice - metrics.price >= 0 ? "+" : ""}
-                    {number(targetPrice - metrics.price)}
-                  </strong>{" "}
-                  por unidad.
-                </p>
-              )}
-            </div>
-          )}
-          {targetPrice !== null && (
-            <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-[#505b70]">
+            <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-v3-soft">
               <ArrowRight
                 size={16}
                 aria-hidden="true"
@@ -491,34 +507,36 @@ export default function MarginTool() {
       </section>
       <ToolDecision kind="margin" />
       <ResourceNextStep path={marginPath} />
-      <section className="mt-10 grid gap-8 lg:grid-cols-2">
+      <section className="v3-block grid gap-x-16 gap-y-12 lg:grid-cols-2">
         <div>
-          <h2 className="text-2xl font-semibold">Las fórmulas, a la vista.</h2>
-          <dl className="mt-5 space-y-5 leading-7">
-            <div>
+          <h2 className={toolHeading}>Las fórmulas, a la vista.</h2>
+          <dl className="mt-6 divide-y divide-v3-line border-y border-v3-line">
+            <div className="py-4">
               <dt className="font-semibold">Margen (%)</dt>
-              <dd>(Precio − costo) ÷ precio × 100</dd>
+              <dd className="mt-1 text-v3-soft">
+                (Precio − costo) ÷ precio × 100
+              </dd>
             </div>
-            <div>
+            <div className="py-4">
               <dt className="font-semibold">Markup (%)</dt>
-              <dd>(Precio − costo) ÷ costo × 100</dd>
+              <dd className="mt-1 text-v3-soft">
+                (Precio − costo) ÷ costo × 100
+              </dd>
             </div>
-            <div>
+            <div className="py-4">
               <dt className="font-semibold">Precio con margen objetivo</dt>
-              <dd>Costo ÷ (1 − margen ÷ 100)</dd>
+              <dd className="mt-1 text-v3-soft">Costo ÷ (1 − margen ÷ 100)</dd>
             </div>
           </dl>
         </div>
         <div>
-          <h2 className="text-2xl font-semibold">
-            Un ejemplo que evita confusiones.
-          </h2>
-          <p className="mt-5 leading-7 text-[#505b70]">
+          <h2 className={toolHeading}>Un ejemplo que evita confusiones.</h2>
+          <p className="v3-body mt-6">
             Con costo 6.000 y venta 10.000, quedan 4.000: margen 40% y markup
             66,67%. Si solo sumas 40% al costo, vendes a 8.400 y el margen baja
             a 28,57%.
           </p>
-          <p className="mt-4 leading-7 text-[#505b70]">
+          <p className="v3-body mt-4">
             Para un plato, incluye cantidades y rendimientos consistentes. Esta
             calculadora no construye una receta ni convierte peso en volumen.
             Los resultados se redondean solo al mostrarlos.

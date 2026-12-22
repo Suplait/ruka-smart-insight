@@ -9,19 +9,19 @@
   "files": [
     {
       "path": "src/components/resources/ApiPaths.tsx",
-      "sha256": "a638e4d0fa5efd6735c61fa8b2ccabbeb5e1e7273fe4f2f4f401c0172d717803"
+      "sha256": "07e0f834ab79ad16bbcce86ff5079aa1645ba8accf0116f8b3062d64ed7163a5"
     },
     {
       "path": "src/components/resources/ApiReadiness.tsx",
-      "sha256": "87f8d9d35d2232f199decf3f37eda6d68af82b856875f762e1065f915fd76ec4"
+      "sha256": "ee7ee6fcbb67a15068c6462ae2bdda2f23b8fa6fd8f10697ea6a893c487743d2"
     },
     {
       "path": "src/components/resources/ApiRequestEditor.tsx",
-      "sha256": "09b5f58df4988240fefa5010351faf04999d55b7ad163566fc98bc04a3366929"
+      "sha256": "f2695a197bc536d8269089d647f6cac88e0a7917fdde53608d842b8b5b448e70"
     },
     {
       "path": "src/components/resources/ApiDeliveryGuide.tsx",
-      "sha256": "4746c091e16d6aaf8f4dac3ee87b8a2eb7653d72796f8bc58aaea448490cb878"
+      "sha256": "c6965c2c7b6f20d353efac15703b67492563cfcd336529ce1e86cd6b5c710cf5"
     },
     {
       "path": "src/utils/developerWorkbench.ts",
@@ -33,27 +33,27 @@
     },
     {
       "path": "src/components/resources/ComparisonDecision.tsx",
-      "sha256": "b2959c82c47bea307e87628bda88a77ab53b878c0bd3884d1c516b27c2711201"
+      "sha256": "c3ac8c96c93bddfa9132ee944796be09735be890b2dea85f2ca08c3cabdad1bd"
     },
     {
       "path": "src/components/resources/ComparisonReadiness.tsx",
-      "sha256": "01e7c13ea84a487d1217cc81a3919fb6260bcbc65b358e22ecedf58e452831cc"
+      "sha256": "bf076d324c87d0a45ae3d619081b8723e8682976347653cd4662c544f726b7bf"
     },
     {
       "path": "src/components/resources/ComparisonQuestions.tsx",
-      "sha256": "45ef4d564baaf9e3a7328e34be9b443b773d05d5d00556427871f14911b8be3c"
+      "sha256": "c12015e0449a00c0864084c4ed3582af614ff5da6abc9c333ec4209269f4a100"
     },
     {
       "path": "src/components/suppliers/SupplierActions.tsx",
-      "sha256": "3a407bfcffddafdbcec1d47b0558e29da481bcdc310a78143bf02b6959103336"
+      "sha256": "615e5011139833ca9539a741ee73a6590deb2d9543d432a816204e1e30a75e61"
     },
     {
       "path": "src/components/suppliers/SupplierRutCheck.tsx",
-      "sha256": "c3edf093fe6d7a1168539aa2cb3bf17219cc6ee5992d64686535e0417164b2c4"
+      "sha256": "d03b2be4e54be4a49d43341078c34eebc1a014d851b9aac534ed1e2e44cbca22"
     },
     {
       "path": "src/components/suppliers/SupplierDetails.tsx",
-      "sha256": "58a797c404c40c9747a5c11931fd78c9a882abf3e8435505b52ec1028fcdab3d"
+      "sha256": "cc37da7d3853b7d64fedcd8971a933ca0c3262a67798e00e8ee827e0a554a823"
     },
     {
       "path": "src/utils/supplierWorkspace.ts",
@@ -61,7 +61,7 @@
     },
     {
       "path": "src/components/resources/ResourceNextStep.tsx",
-      "sha256": "b1ef4e319ba54c8d903ffd86d889c80a73931c129a21f724e04342d5c2b4da7b"
+      "sha256": "d59256a2346267e20c8556dfdb43734c1b62939e8b3bb27412fe1fce357af568"
     },
     {
       "path": "src/utils/resourceJourney.ts",
@@ -73,15 +73,15 @@
     },
     {
       "path": "src/components/resources/GuideNavigation.tsx",
-      "sha256": "05450f53134dd93be982f314f7d1c59eb99edc745bd0d164a5b7a6abaf46763c"
+      "sha256": "9f0fc585a380239e16f6fa39d3a81d97aba93fdda4ab59483d43e53b74277bf6"
     },
     {
       "path": "src/components/resources/CodeExample.tsx",
-      "sha256": "bd4889815c17668de39ee24307a3f85386aff66372818c20e8a04c9e222b1011"
+      "sha256": "c074579256909719d4cb797f2218e9d0d24862124ae8bf30c1638258c12cb50e"
     },
     {
       "path": "src/components/resources/ResourceLoading.tsx",
-      "sha256": "9065e05586c24e0d28402e9a037f2b02fd630665a65117e8f4339bb099ad6ca1"
+      "sha256": "0ed1d52ac066d367028e8c8cf01b2dc81f0a0d5b6c47938e6be628c8c926387d"
     },
     {
       "path": "src/utils/supplierDirectory.ts",
@@ -101,7 +101,7 @@
     },
     {
       "path": "src/components/resources/ResourceLayout.tsx",
-      "sha256": "bc2ff1cfa630acce18e215f94ab27d52f3b9db39bd35cf9fe4010ae47a8296f3"
+      "sha256": "7fa8ec954b912bfcb1034625a56bad8bbdba2de6751bba81bb5768de06ad7fab"
     },
     {
       "path": "config/capabilities.json",
@@ -141,23 +141,23 @@
     },
     {
       "path": "src/components/resources/BillingDocumentGuide.tsx",
-      "sha256": "b0787594c4e22e8e4ceb6b1da7fd48a582bfcc70c05d3998f1c11f0f1adf8ba2"
+      "sha256": "d8ba04f4801094e22230771fb370f8db69e1a6d82222c0bb021d1bf98b4ca5c4"
     },
     {
       "path": "src/components/resources/BillingStatusGuide.tsx",
-      "sha256": "d77daa660be82b81e977acbef48264b5f71f7b3ca675db6291c03e38be2971c4"
+      "sha256": "b9f2ca8d45b70508e1353a718440bc44e9a98c48fd15ba562b804d2fb8425fd2"
     },
     {
       "path": "src/components/resources/BillingPreparation.tsx",
-      "sha256": "76e6541e2ebd0c954e5394e580c97a6f9241e135cbd22d3ba47d0ebcfaeb0abd"
+      "sha256": "fef0b64e5114ddb577b22f79ef0a0bafe3c45ace9bdde710d43398d7885c77b6"
     },
     {
       "path": "src/components/resources/BillingCapture.tsx",
-      "sha256": "557a004bb8d3f3dd15776bb8fad6a6feafb4bfa2e51b5df9d4e07c5c5f53b11f"
+      "sha256": "7e3ab8388e0000e7710794992eb233d247c99edd2710cfdf8a643bf6c2c060ee"
     },
     {
       "path": "src/components/resources/BillingTeamwork.tsx",
-      "sha256": "2bcb8fb300c1c3fad5f5e7a7c8bfc1626c67c92d5ca0de8185ab4d666691fa98"
+      "sha256": "b7dff8958cb6cef2f071e0c0181b1fe6d9ee66d0dfd3d47eaa61a3a8a85387d6"
     },
     {
       "path": "src/content/comparisons.json",
@@ -185,59 +185,59 @@
     },
     {
       "path": "src/pages/Accountants.tsx",
-      "sha256": "c75f41df3b94ee7085f136035784126393ba134ff2f331b76d9910c727d26135"
+      "sha256": "a33adec96d0c5d24c3654785e62cf7c42a7ddeb7747e5a09032ea873816d6925"
     },
     {
       "path": "src/pages/ApiGuide.tsx",
-      "sha256": "bcab4dff3794b40010f7a7531356973229b693bdf21ec6c6327ab87d0c77d6a7"
+      "sha256": "c3df551f46e52135ae38359e0a325afd3c633ee581acdd7aa259e2866867a6f2"
     },
     {
       "path": "src/pages/Compare.tsx",
-      "sha256": "9d62314ba6f4a7d4dcf88f199561da6630d06f4ff552a97c4dea7329d25a989e"
+      "sha256": "c529e9d58acfaff059d7462339d823e0169d07bcef22eb5e18a74b90766983ed"
     },
     {
       "path": "src/pages/Developers.tsx",
-      "sha256": "6a9e00c8728425db899ae93ad56114565362f7dc30dd66040d6efa817bb84b89"
+      "sha256": "6e57972d1a636fcd8b4a34761e64b2575c38b11374293ec033fce9d7c736929a"
     },
     {
       "path": "src/pages/FacturacionElectronica.tsx",
-      "sha256": "dffebb7eda190d3da36cc97d8ba5bf88f0ef2edcae9cbeeb6642581fc6793c02"
+      "sha256": "411c28891f562a9b9e932ca32d5077c2e7b7dad146c8b7e49ab7230fdaa0de43"
     },
     {
       "path": "src/pages/Help.tsx",
-      "sha256": "6dcd1ad3692e758d44efe33d3dea012cbbea94ad675b642c86bdbd57aa6627ef"
+      "sha256": "655215a0d471978ef9c5195868cad8757d8497215e1c0cc4eb91dfe077b13453"
     },
     {
       "path": "src/pages/MarginTool.tsx",
-      "sha256": "34ce30f17a80e1f45db6c31a3ff967e8f85626c7c674bd9d564bc4e9f936de2d"
+      "sha256": "03d82d9073b35cf663663123b6331686c595f6b21bcfcb274f5324e330b32b4f"
     },
     {
       "path": "src/pages/PurchaseCostTool.tsx",
-      "sha256": "4b4c0bc0e242821562d8aa848868ca7998bc6e7eafb1164c1a38d25b8ad3c0bc"
+      "sha256": "fdbbd6a2ce55afd834e8eb51075b0c3a148f3510aa1eeff689fceecbe4dff28c"
     },
     {
       "path": "src/pages/PurchaseGuides.tsx",
-      "sha256": "297891997e1369c28b7386e663dae696fde412d1b172bb94ad865ef4a3502f9b"
+      "sha256": "f55e6b3e82886328168c5d0db123b879c9c485a670a2dfdd898335ae057dbd5b"
     },
     {
       "path": "src/pages/Resources.tsx",
-      "sha256": "2b71959a09ed7adf0858e5b8a22befd38bd8a879d2fce28313983af6bdcbc795"
+      "sha256": "0b1c382b955c618f5e7edfafc5c667bd46fa79d46001fc44511cc89743f39aa3"
     },
     {
       "path": "src/pages/Security.tsx",
-      "sha256": "d45f09b025c5ef0e373654a7df7b4127f213780d798297a6a72f7e6dd482427b"
+      "sha256": "79678fa7618a96cb411f22d46aea843c39a7cfef892fc330ea6f1675e8ca3979"
     },
     {
       "path": "src/pages/Suppliers.tsx",
-      "sha256": "34c33ff3b611c7b474786d454a16ab2bf43fab4250755203430829dc25976f2d"
+      "sha256": "7103671ed2f17d9622d78812bfda0c4467fae87e87863812b90043b768cce2e7"
     },
     {
       "path": "src/pages/Updates.tsx",
-      "sha256": "9020e8993e8100396734a8cd4bdf87f515c60d488588d1b9691d08222825f4ce"
+      "sha256": "b605d1a6ba5de8aecacf9b794ab7af8b06140812d4b388c22e9c099d8b1c5983"
     },
     {
       "path": "src/pages/IntegrationGuide.tsx",
-      "sha256": "06979a58d1398bb1a515831248023a532c74a6306141a4da1935dbc4c8d9ec58"
+      "sha256": "8cfe336078c7e14e3cd64c6fd449c6ac5f268b7433dab2cf2b1c20242a583f95"
     },
     {
       "path": "public/api/examples/ruka-purchases.mjs",
@@ -249,15 +249,15 @@
     },
     {
       "path": "src/components/suppliers/SuppliersIndex.tsx",
-      "sha256": "bd82ce4857ccf5950534dc2857eaea93287e628163df10889a662d4f322b34e4"
+      "sha256": "35f4a2c15251aafa01c2c7514df63317e811eac0b5e8dc3a9dc0fde9b3a1d4c6"
     },
     {
       "path": "src/components/suppliers/SupplierProfileView.tsx",
-      "sha256": "73159efc9c68b4a6a02ca59c8e0b879e9e960abcfac7caf1b54e32b19c88e62e"
+      "sha256": "de12a29d932672cde345ef3e54de9e770a4abca5c966076411702b16a23fb17c"
     },
     {
       "path": "src/components/suppliers/SupplierShell.tsx",
-      "sha256": "1df13fde16e9cb71ab382fc1d0a26d24b17b45d5e8fe224175d99dc641219177"
+      "sha256": "e411f1cc523c6e2afc32364a929e8ff4a40497cddb112c6eb5d95e155e0eb247"
     },
     {
       "path": "src/utils/supplierPresentation.ts",
@@ -273,19 +273,19 @@
     },
     {
       "path": "src/pages/ReconciliationExample.tsx",
-      "sha256": "4c945fc18dd60f85da2f983efbb40b577a69f94c0cead338a13544cf5453b35e"
+      "sha256": "4060e374ba14465227de55cf9261df379d79962662dea75763cda8fa9949dd02"
     },
     {
       "path": "src/components/resources/ToolDirectory.tsx",
-      "sha256": "9b01e9f9151565e74aad8bc0e7d566946b59b7e1c4e063cb9122b5d3a3b87f3f"
+      "sha256": "a2b6e57c54ddabe311b997f6a2b7912291dc09656bc293b7595ab6e9f5f0b9b1"
     },
     {
       "path": "src/components/resources/ToolQuestions.tsx",
-      "sha256": "198d3d557034b45dba57fc38cb81718bbdaf2007c1e629edd9e8110bc9d3a27d"
+      "sha256": "b65ba9a2cebc5b20b651005c51bc6eef9c625457c720823f492741a5cc4aaefb"
     },
     {
       "path": "src/components/resources/ToolNavigation.tsx",
-      "sha256": "b5f80f2596e4618b96794bf436723a34f4fcb2eb3503b63eb17fe8a0e911dbda"
+      "sha256": "2f1421bbeaec8c6ec961d2ae98d4fe54b7cafceb7038335459bdd670fff49552"
     },
     {
       "path": "src/content/toolGuides.ts",
@@ -293,7 +293,7 @@
     },
     {
       "path": "src/components/suppliers/SupplierPurchaseReview.tsx",
-      "sha256": "2c40b23260dc37e6abb2d66c23a5514f22af33606cbe079a6baf37799274bb10"
+      "sha256": "034bf5196846f74aa54d15c94d78806d1b8e8167c46f7f74d07405c60edde02e"
     },
     {
       "path": "src/content/comparisonExperience.ts",
@@ -301,11 +301,11 @@
     },
     {
       "path": "src/components/resources/ComparisonTasks.tsx",
-      "sha256": "0cbd17bc03951dfa0c531be52ccf97269f060a29162493c4a3835351998ce0d7"
+      "sha256": "ab9433cbd86ea882af00f2cfe878891ace7eb953d1913de3f7bc458594226d80"
     },
     {
       "path": "src/components/resources/ApiExplorer.tsx",
-      "sha256": "8aa8ce4ad6a94f77d1c50138aa9d64fcb5e09ffc323315f65294af3200dd87bc"
+      "sha256": "724b9c972febc8ae76b36f57762a29600969f6cc19c9583e9a661a019c7d582c"
     },
     {
       "path": "src/content/developerExperience.ts",
@@ -313,11 +313,11 @@
     },
     {
       "path": "src/components/resources/ToolActions.tsx",
-      "sha256": "57a5f05dbcd07c0f9cd3fc75fffba6c8279a480172a0c5aabcab6add11ca6327"
+      "sha256": "1ce8823f5d86a837c4853161a1a437c8294366525699dc6a7c331b791fb683e3"
     },
     {
       "path": "src/components/resources/ToolDecision.tsx",
-      "sha256": "a872cedb020d8a2f3c331faf22d5d48cfebca50f6e5ca394386e80fd29ef05cf"
+      "sha256": "6bd37adc0cc8831de2404cf213cd5335dc94e0e157092e719e813dead7febeb2"
     },
     {
       "path": "src/content/siiExchange.ts",

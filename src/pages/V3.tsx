@@ -1,4 +1,5 @@
 import "@/styles/v3/base.css";
+import "@/styles/v3/system.css";
 import figtreeLatin from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
 import { useEffect, useRef } from "react";
 import { Helmet } from "react-helmet";

@@ -58,6 +58,9 @@
 
 /* ------------------------------------------------------------------ 1. Tokens */
 
+/* The document takes the tokens too, for what Radix mounts outside the root. Inside :is(), a browser without
+   :has() drops only that copy: written bare, it would discard the whole rule and leave the page unstyled. */
+:is(html:has(.v3-root)),
 .v3-root {
   /* Page (ink) */
   --v3-bg: #070a13;
@@ -75,6 +78,12 @@
   --v3-brand-wash: rgb(78 104 235 / 0.14);
   --v3-on-brand: #ffffff;
   --v3-ok: #7fe0d0; /* a finished step, said on the ink */
+  --v3-ok-wash: rgb(127 224 208 / 0.12);
+  --v3-warn: #f2cf6b;
+  --v3-warn-wash: rgb(242 207 107 / 0.12);
+  --v3-danger: #ff9ecb;
+  --v3-danger-wash: rgb(255 122 184 / 0.13);
+  --v3-control: #6b7490; /* edge of a form control: 3:1 on every ink surface */
   --v3-ledger: rgb(173 186 255 / 0.05); /* rules of «el libro» */
   --v3-selection: rgb(78 104 235 / 0.45);
 
@@ -205,6 +214,7 @@
 }
 
 @media (min-width: 768px) {
+  :is(html:has(.v3-root)),
   .v3-root {
     --v3-gutter: 32px;
     --v3-cols: 8;
@@ -218,6 +228,7 @@
 }
 
 @media (min-width: 1024px) {
+  :is(html:has(.v3-root)),
   .v3-root {
     --v3-gutter: 48px;
     --v3-cols: 12;
@@ -227,6 +238,7 @@
 }
 
 @media (min-width: 1280px) {
+  :is(html:has(.v3-root)),
   .v3-root {
     --v3-sec: 104px;
     --v3-head-gap: 56px;
@@ -240,7 +252,13 @@
 html:has(.v3-root),
 html:has(.v3-root) body {
   overflow-x: clip;
-  background: #070a13; /* --v3-bg: the tokens live on .v3-root, below this element */
+  background: var(--v3-bg);
+}
+
+/* What Radix mounts outside the root (dialogs, menus, toasts) keeps the page's voice. */
+html:has(.v3-root) body {
+  color: var(--v3-fg);
+  font-family: var(--v3-font);
 }
 
 /* Anchors land below the fixed header (desktop) and above the fixed bar (phones). */
@@ -281,7 +299,8 @@ html:has(.v3-root) {
   color: var(--v3-on-brand);
 }
 
-.v3-root :focus-visible {
+.v3-root :focus-visible,
+html:has(.v3-root) [role="dialog"] :focus-visible {
   outline: 2px solid var(--v3-brand-soft);
   outline-offset: 3px;
 }

@@ -139,6 +139,8 @@
   "heroImage": {
     "kind": "diagram",
     "src": "/blog/2026-10/conciliacion-dos-vs-tres-documentos.svg",
+    "width": 1200,
+    "height": 630,
     "alt": "Mismos documentos, distinto alcance del control",
     "caption": "Diagrama explicativo propio de Ruka. Esquema conceptual, no una captura de la plataforma ni un resultado de cliente."
   }

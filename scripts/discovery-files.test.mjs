@@ -42,3 +42,13 @@ test("social title wraps wide words without dropping text", async () => {
   await assert.rejects(() => wrapPreviewTitle("Una guía " + "W".repeat(100)), /editorial review/);
   await assert.rejects(() => wrapPreviewTitle("  "), /editorial review/);
 });
+
+test("reader keeps disclosed panels, literal code and separated labels", () => {
+  const text = htmlToMarkdown('<main><button aria-controls="p2">B</button><div id="p2" hidden><p>Panel dos</p></div><pre><code>start_date=1\n  .then()</code></pre><ul><li><strong>Título</strong>Detalle</li><li><svg></svg></li></ul><p><a href="/a">Uno</a><a href="/b">Dos</a></p><details><summary><h3>Pregunta</h3></summary><p>R</p></details></main>', "https://www.ruka.ai/example");
+  assert.match(text, /Panel dos/);
+  assert.ok(text.includes("```\nstart_date=1\n  .then()\n```"));
+  assert.match(text, /\*\*Título\*\* Detalle/);
+  assert.match(text, /\/a\) \[Dos\]/);
+  assert.match(text, /### Pregunta/);
+  assert.ok(!text.includes("### ###") && !/^-\s*$/m.test(text));
+});

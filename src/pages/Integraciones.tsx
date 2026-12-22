@@ -1,10 +1,14 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Database, FileText, Landmark, Plug, Search, Store, X, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 import { MarketingSeo } from "@/components/seo/MarketingSeo";
+import { V3ButtonLink, V3TextLink } from "@/components/v3/ds/V3Actions";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Disclosure } from "@/components/v3/ds/V3Reading";
+import { V3Card } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import integrationGuides from "@/content/integrationGuides.json";
+import { cn } from "@/lib/utils";
 
 type Family = "Documentos" | "Gestión" | "Ventas" | "Fuentes propias";
 type Integration = { name: string; family: Family; logo?: string; detail: string; Icon?: LucideIcon };
@@ -48,6 +52,40 @@ const faqs = [
   { question: "¿Una integración permite leer y escribir información?", answer: "Depende del sistema, sus permisos y el proceso acordado. Antes de implementar definimos exactamente qué información se lee y qué acciones puede ejecutar Ruka." },
 ] as const;
 
+/** The iDTECloud wordmark is half white: it is the one logo that needs the ink instead of the light tile. */
+const inkLogos = new Set(["iDTECloud"]);
+
+/** A system of the catalog. With a published guide, the whole card opens it. */
+function IntegrationCard({ item }: { item: Integration }) {
+  const { Icon, logo } = item;
+  const guide = integrationGuides.find((entry) => entry.name === item.name);
+  return (
+    <V3Card as="li" className={cn("relative !flex items-center gap-3.5 !p-4", guide && "v3-card--link focus-within:!border-v3-accent")}>
+      {logo ? (
+        <span className={cn("v3-tile h-16 w-24 !px-2.5 shrink-0", inkLogos.has(item.name) ? "border border-v3-line !bg-v3-sunk" : "!bg-white")}>
+          <img src={logo} alt={`Logo de ${item.name}`} className="max-h-9 max-w-full object-contain" loading="lazy" />
+        </span>
+      ) : Icon ? (
+        <span className="grid h-16 w-24 shrink-0 place-items-center rounded-v3-sm bg-v3-wash text-v3-accent">
+          <Icon className="h-6 w-6" aria-hidden="true" />
+        </span>
+      ) : null}
+      <span className="min-w-0">
+        <span className="block font-semibold text-v3-fg">{item.name}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-v3-muted">{item.detail}</span>
+        {guide && (
+          <Link to={`/integraciones/${guide.slug}`} className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-v3-accent after:absolute after:inset-0 after:rounded-v3-lg after:content-['']">
+            <span>
+              Ver alcance y requisitos <span className="sr-only">de {item.name}</span>
+            </span>
+            <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
+          </Link>
+        )}
+      </span>
+    </V3Card>
+  );
+}
+
 export default function Integraciones() {
   const [query, setQuery] = useState("");
   const normalized = query.trim().toLocaleLowerCase("es");
@@ -57,112 +95,111 @@ export default function Integraciones() {
   })).filter((family) => family.items.length), [normalized]);
 
   return (
-    <div className="min-h-screen bg-[#fbfcff] text-[#171827]">
-      <MarketingSeo
-        path="/integraciones"
-        name="Integraciones"
-        title="Integraciones de Ruka | ERP, POS, SII y más"
-        description="Ruka trabaja con SII, ERP, sistemas contables, POS, bancos, archivos y sistemas propios para automatizar procesos sin reemplazar tus herramientas."
-        faqs={faqs}
-        primaryEntity={{
-          "@type": "ItemList",
-          "@id": "https://www.ruka.ai/integraciones#catalogo",
-          name: "Sistemas y fuentes con los que trabaja Ruka",
-          numberOfItems: integrations.length,
-          itemListElement: integrations.map((integration, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            item: {
-              "@type": "Thing",
-              name: integration.name,
-              description: integration.detail,
-            },
-          })),
-        }}
-      />
-      <Navbar />
-      <main>
-        <section className="overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pb-24 sm:pt-36">
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-20">
-            <div>
-              <p className="text-sm font-semibold text-primary">Integraciones</p>
-              <h1 className="mt-5 max-w-4xl text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.04em] sm:text-7xl">Trabajamos donde ya vive tu operación.</h1>
+    <V3PageShell
+      stickyAction={false}
+      seo={
+          <MarketingSeo
+          path="/integraciones"
+          name="Integraciones"
+          title="Integraciones de Ruka | ERP, POS, SII y más"
+          description="Ruka trabaja con SII, ERP, sistemas contables, POS, bancos, archivos y sistemas propios para automatizar procesos sin reemplazar tus herramientas."
+          faqs={faqs}
+          primaryEntity={{
+            "@type": "ItemList",
+            "@id": "https://www.ruka.ai/integraciones#catalogo",
+            name: "Sistemas y fuentes con los que trabaja Ruka",
+            numberOfItems: integrations.length,
+            itemListElement: integrations.map((integration, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              item: {
+                "@type": "Thing",
+                name: integration.name,
+                description: integration.detail,
+              },
+            })),
+          }}
+        />
+      }
+    >
+      <div className="v3-page">
+        <div className="v3-container">
+          <V3PageHead
+            trail={<V3Trail parents={[{ label: "Ruka", to: "/" }]} current="Integraciones" />}
+            title="Trabajamos donde ya vive tu operación."
+            lead="Sistemas de gestión, facturadores, POS, bancos, archivos o desarrollos propios. Conectamos lo que Ruka necesita sin pedirte que cambies los sistemas que ya usas."
+          >
+            <div className="relative mt-8 w-full max-w-xl">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-v3-accent" aria-hidden="true" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} className="v3-input !min-h-14 !pl-12 !pr-14" placeholder="Busca SII, SAP, Toteat..." aria-label="Buscar una integración" />
+              {query ? (
+                <button type="button" onClick={() => setQuery("")} className="absolute right-1.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-v3-md text-v3-soft transition-colors hover:bg-v3-wash hover:text-v3-fg" aria-label="Limpiar búsqueda">
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
             </div>
-            <div>
-              <p className="max-w-2xl text-lg leading-8 text-[#5c6477]">Sistemas de gestión, facturadores, POS, bancos, archivos o desarrollos propios. Conectamos lo que Ruka necesita sin pedirte que cambies los sistemas que ya usas.</p>
-              <div className="relative mt-7 max-w-xl">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary" aria-hidden="true" />
-                <input value={query} onChange={(event) => setQuery(event.target.value)} className="h-14 w-full rounded-xl border border-[#cfd6e5] bg-white pl-12 pr-12 text-base text-[#202231] shadow-[0_10px_35px_rgba(37,49,90,0.06)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#8b94a7] focus:border-primary focus:shadow-[0_0_0_4px_rgba(80,101,233,0.1)]" placeholder="Busca SII, SAP, Toteat..." aria-label="Buscar una integración" />
-                {query ? <button type="button" onClick={() => setQuery("")} className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[#687084] hover:bg-[#eef1f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Limpiar búsqueda"><X className="h-4 w-4" /></button> : null}
-              </div>
-            </div>
-          </div>
-        </section>
+          </V3PageHead>
 
-        <section className="border-y border-[#dfe4ef] bg-white px-5 py-16 sm:px-8 sm:py-20" aria-live="polite">
-          <div className="mx-auto max-w-7xl">
+          <section aria-live="polite">
             {groups.length ? (
-              <div className="divide-y divide-[#dfe4ef] border-y border-[#dfe4ef]">
-                {groups.map(({ name, description, Icon, items }) => (
-                  <section key={name} className="grid gap-7 py-10 lg:grid-cols-[16rem_1fr] lg:gap-12">
-                    <div>
-                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eef1ff] text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-                      <h2 className="mt-4 text-xl font-semibold">{name}</h2>
-                      <p className="mt-2 text-sm leading-6 text-[#697286]">{description}</p>
-                    </div>
-                    <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-                      {items.map((item) => {
-                        const ItemIcon = item.Icon;
-                        const guide = integrationGuides.find((entry) => entry.name === item.name);
-                        return (
-                          <li key={item.name} className="flex min-h-20 items-center gap-4 border-b border-[#e8ebf2] py-4">
-                            <span className="flex h-10 w-20 shrink-0 items-center justify-center">
-                              {item.logo ? <img src={item.logo} alt={`Logo de ${item.name}`} className="max-h-8 max-w-[5rem] object-contain" loading="lazy" /> : ItemIcon ? <ItemIcon className="h-5 w-5 text-[#657087]" aria-hidden="true" /> : null}
-                            </span>
-                            <span className="min-w-0"><span className="block text-sm font-semibold text-[#252838]">{item.name}</span><span className="mt-1 block text-xs leading-5 text-[#737c8e]">{item.detail}</span>{guide && <Link to={`/integraciones/${guide.slug}`} className="mt-1 inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-[#424ec0] underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary">Ver alcance y requisitos <span className="sr-only">de {item.name}</span><ArrowRight size={13} aria-hidden="true" /></Link>}</span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))}
-              </div>
+              groups.map(({ name, description, Icon, items }) => (
+                <section key={name} className="grid gap-6 border-t border-v3-line py-10 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10 lg:py-12">
+                  <div>
+                    <h2 className="v3-h3 flex items-center gap-3">
+                      <Icon className="h-5 w-5 shrink-0 text-v3-accent" aria-hidden="true" />
+                      {name}
+                    </h2>
+                    <p className="v3-small mt-2 max-w-[34ch] text-v3-muted">{description}</p>
+                  </div>
+                  <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {items.map((item) => (
+                      <IntegrationCard key={item.name} item={item} />
+                    ))}
+                  </ul>
+                </section>
+              ))
             ) : (
-              <div className="py-16 text-center">
-                <p className="text-2xl font-semibold">No encontramos “{query}” en el catálogo.</p>
-                <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-[#667084]">Probablemente también podamos conectarlo. Revisamos contigo cómo acceder a su información.</p>
-                <Link to="/register" className="mt-7 inline-flex min-h-12 items-center rounded-full bg-primary px-6 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">Cuéntanos qué sistema usas <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </div>
+              <V3Card variant="dashed" className="grid justify-items-center !py-14 text-center">
+                <p className="v3-h3 max-w-full [overflow-wrap:anywhere]">No encontramos “{query}” en el catálogo.</p>
+                <p className="v3-body mt-3 max-w-xl">Probablemente también podamos conectarlo. Revisamos contigo cómo acceder a su información.</p>
+                <V3ButtonLink to="/register" className="mt-7">
+                  Cuéntanos qué sistema usas
+                </V3ButtonLink>
+              </V3Card>
             )}
-          </div>
-        </section>
+          </section>
 
-        <section className="px-5 py-20 sm:px-8 sm:py-28">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+          <section className="v3-block !mt-10 grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
             <div>
-              <p className="text-sm font-semibold text-primary">Cómo conectamos</p>
-              <h2 className="mt-4 text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.04em]">La integración empieza por el proceso.</h2>
-              <p className="mt-5 text-lg leading-8 text-[#5d6578]">No conectamos herramientas por acumular logos. Definimos qué información necesita Ruka y qué debe hacer con ella.</p>
-              <Link to="/desarrolladores" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded font-semibold text-[#424ec0] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">¿Construyes tu propia integración? Explora la API <ArrowRight size={17} className="shrink-0" aria-hidden="true" /></Link>
+              <p className="v3-page-head__eyebrow">Cómo conectamos</p>
+              <h2 className="v3-h2">La integración empieza por el proceso.</h2>
+              <p className="v3-body mt-5">No conectamos herramientas por acumular logos. Definimos qué información necesita Ruka y qué debe hacer con ella.</p>
+              <V3TextLink to="/desarrolladores" className="mt-4">
+                ¿Construyes tu propia integración? Explora la API
+              </V3TextLink>
             </div>
-            <ol className="grid gap-4 sm:grid-cols-3">
+            <ol className="self-center">
               {["Muéstranos el trabajo manual", "Revisamos fuentes y accesos", "Conectamos el flujo necesario"].map((step, index) => (
-                <li key={step} className="border-t-2 border-[#cfd6e8] pt-5"><span className="font-mono text-sm font-semibold text-primary">0{index + 1}</span><p className="mt-4 text-lg font-semibold leading-7">{step}</p></li>
+                <li key={step} className="flex items-baseline gap-5 border-b border-v3-line py-6 first:pt-0 last:border-b-0 last:pb-0 sm:gap-8">
+                  <span className="v3-num text-sm font-semibold text-v3-accent">0{index + 1}</span>
+                  <p className="v3-h3">{step}</p>
+                </li>
               ))}
             </ol>
-          </div>
-        </section>
+          </section>
 
-        <section className="border-t border-[#dfe4ef] bg-white px-5 py-20 sm:px-8 sm:py-24">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-            <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.04em]">Preguntas sobre conexiones.</h2>
-            <div className="border-t border-[#dfe4ef]">
-              {faqs.map((faq) => <details key={faq.question} className="group border-b border-[#dfe4ef] py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{faq.question}<span className="text-primary transition-transform duration-200 group-open:rotate-45" aria-hidden="true">+</span></summary><p className="max-w-3xl pt-4 text-base leading-7 text-[#626a7d]">{faq.answer}</p></details>)}
+          <section className="v3-block grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+            <h2 className="v3-h2">Preguntas sobre conexiones.</h2>
+            <div className="v3-disclosures self-start">
+              {faqs.map((faq) => (
+                <V3Disclosure key={faq.question} summary={faq.question}>
+                  <p>{faq.answer}</p>
+                </V3Disclosure>
+              ))}
             </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+          </section>
+        </div>
+      </div>
+    </V3PageShell>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowRight,
   Calculator,
   FileCheck2,
   BookOpen,
@@ -13,6 +13,8 @@ import {
   ResourceLayout,
   resourceLinkClass,
 } from "@/components/resources/ResourceLayout";
+import { toolHeading } from "@/components/resources/ToolActions";
+import { V3Card } from "@/components/v3/ds/V3Surface";
 import { ToolDirectory } from "@/components/resources/ToolDirectory";
 import { siiExchangePath } from "@/content/siiExchange";
 
@@ -185,6 +187,12 @@ export default function Resources() {
     (total, group) => total + group.items.length,
     0,
   );
+  const hasTools = filtered.some((group) =>
+    group.items.some(
+      (item) =>
+        item.href.startsWith("/herramientas/") && item.href !== siiExchangePath,
+    ),
+  );
   return (
     <ResourceLayout
       catalog
@@ -194,14 +202,14 @@ export default function Resources() {
       description="Calculadoras, guías y ejemplos para entender tus costos, revisar compras y conectar los sistemas que ya usas."
       eyebrow="Recursos de Ruka"
     >
-      <div className="mb-10 grid gap-4 border-y border-[#dce2ed] py-4 lg:grid-cols-[1fr_420px] lg:items-center">
-        <nav aria-label="Tareas" className="flex flex-wrap gap-x-6 gap-y-1">
+      <div className="mb-10 grid gap-x-8 gap-y-3 border-y border-v3-line py-4 lg:mb-12 lg:grid-cols-[1fr_420px] lg:items-center">
+        <nav aria-label="Tareas" className="flex flex-wrap gap-x-7 gap-y-1">
           {groups.map((group) => (
             <a
               href={`#${group.id}`}
               key={group.id}
               onClick={() => setQuery("")}
-              className={`${resourceLinkClass} text-sm`}
+              className={resourceLinkClass}
             >
               {group.id[0].toUpperCase() + group.id.slice(1)}
             </a>
@@ -215,7 +223,7 @@ export default function Resources() {
             <Search
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-3.5 text-[#60687a]"
+              className="pointer-events-none absolute left-3.5 top-[15px] text-v3-muted"
             />
             <input
               id="resource-search"
@@ -223,14 +231,14 @@ export default function Resources() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Busca una tarea: costos, API, recepción…"
-              className="min-h-11 w-full rounded-lg border border-[#808ca2] bg-[#f8f9fc] pl-10 pr-12 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 [&::-webkit-search-cancel-button]:appearance-none"
+              className={`v3-input !pl-11 ${query ? "!pr-12" : "!pr-3"} [&::-webkit-search-cancel-button]:appearance-none`}
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Limpiar búsqueda"
-                className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-lg focus-visible:outline-primary"
+                className="absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-v3-md text-v3-soft hover:text-v3-fg"
               >
                 <X size={17} aria-hidden="true" />
               </button>
@@ -239,83 +247,91 @@ export default function Resources() {
         </div>
       </div>
       {query && (
-        <p role="status" className="mb-6 text-sm text-[#505b70]">
+        <p role="status" className="mb-6 text-sm text-v3-soft">
           {count} {count === 1 ? "recurso encontrado" : "recursos encontrados"}
         </p>
       )}
       {count === 0 && (
-        <section className="rounded-xl bg-[#f8f9fc] p-8">
-          <h2 className="text-xl font-semibold">No encontramos esa tarea.</h2>
-          <p className="mt-3 leading-7 text-[#505b70]">
+        <V3Card as="section" variant="dashed">
+          <h2 className="v3-h3">No encontramos esa tarea.</h2>
+          <p className="v3-body mt-3">
             Prueba con compras, costos o facturación, o vuelve a explorar todas
             las categorías.
           </p>
           <button
             type="button"
             onClick={() => setQuery("")}
-            className={`${resourceLinkClass} mt-4`}
+            className="v3-btn v3-btn--ghost mt-5"
           >
             Ver todos los recursos
           </button>
-        </section>
+        </V3Card>
       )}
       <ToolDirectory
         paths={filtered.flatMap((group) =>
           group.items.map((item) => item.href),
         )}
       />
-      <div className="space-y-16">
+      <div
+        className={
+          hasTools
+            ? undefined
+            : "[&>section:first-child]:!mt-0 [&>section:first-child]:!border-t-0 [&>section:first-child]:!pt-0"
+        }
+      >
         {filtered
           .map((group) => ({
             ...group,
             items: group.items.filter(
-              (item) => item.href === siiExchangePath || !item.href.startsWith("/herramientas/"),
+              (item) =>
+                item.href === siiExchangePath ||
+                !item.href.startsWith("/herramientas/"),
             ),
           }))
           .filter((group) => group.items.length > 0)
           .map(({ id, icon: Icon, title, lead, items }) => (
-            <section key={id} id={id} className="scroll-mt-28">
-              <header className="mb-6 flex items-start gap-3">
+            <section
+              key={id}
+              id={id}
+              className="v3-block grid scroll-mt-20 gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.6fr)]"
+            >
+              <header>
                 <Icon
-                  size={22}
+                  size={24}
+                  strokeWidth={1.75}
                   aria-hidden="true"
-                  className="mt-1 shrink-0 text-[#424ec0]"
+                  className="text-v3-accent"
                 />
-                <div>
-                  <h2 className="text-2xl font-semibold leading-tight tracking-tight">
-                    {title}
-                  </h2>
-                  <p className="mt-2 leading-7 text-[#505b70]">{lead}</p>
-                </div>
+                <h2 className={`${toolHeading} mt-4 max-w-[16ch]`}>{title}</h2>
+                <p className="v3-body mt-3 max-w-[36ch]">{lead}</p>
               </header>
-              <div
-                className={`grid gap-4 ${id === "calcular" ? "lg:grid-cols-3" : "md:grid-cols-2"}`}
-              >
+              <ul className="v3-card v3-card--flush divide-y divide-v3-line self-start">
                 {items.map((item) => (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#dce2ed] bg-white transition-[border-color,box-shadow] duration-150 hover:border-[#a9b1ef] hover:shadow-[0_4px_18px_-8px_rgba(23,24,39,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  >
-                    <div className="flex flex-1 flex-col p-6">
-                      <h3 className="text-xl font-semibold leading-7 tracking-tight">
-                        {item.title}
-                      </h3>
-                      <p className="mb-5 mt-3 max-w-xl text-sm leading-6 text-[#505b70]">
-                        {item.text}
-                      </p>
-                      <span className="mt-auto flex min-h-8 items-center justify-between gap-4 text-sm font-semibold text-[#424ec0]">
+                  <li key={item.href}>
+                    <Link
+                      to={item.href}
+                      className="group grid gap-x-8 gap-y-3 px-5 py-5 transition-colors duration-150 hover:bg-v3-wash focus-visible:!-outline-offset-2 motion-reduce:transition-none sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+                    >
+                      <div>
+                        <h3 className="text-lg font-semibold leading-snug tracking-[-0.012em] text-v3-fg">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 max-w-[54ch] text-[15px] leading-6 text-v3-soft">
+                          {item.text}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-v3-accent">
                         {item.label}
-                        <ArrowUpRight
-                          size={18}
+                        <ArrowRight
+                          size={16}
                           aria-hidden="true"
-                          className="shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                          className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none"
                         />
                       </span>
-                    </div>
-                  </Link>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           ))}
       </div>
