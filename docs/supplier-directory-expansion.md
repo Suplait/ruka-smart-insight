@@ -230,8 +230,8 @@ node scripts/suppliers/catalog/process-approved-expansion.mjs /ruta/privada/lote
 ```
 
 El comando prepara el lote y ejecuta la verificación en vivo antes de
-activarlo en PostgreSQL. Configurar `SLACK_LANDING_FICHAS_WEBHOOK_URL`
-con el webhook entrante de **#ruka-landing-fichas**. Si falla la entrega
+activarlo en PostgreSQL. Configurar el secreto `SLACK_TOKEN` del bot con permiso `chat:write` y
+la variable `SLACK_CHANNEL_RUKA_LANDING_FICHAS` con el ID del canal. Si falla la entrega
 pública, el lote queda en staging. Corregir la entrega y ejecutar el
 mismo comando. El reporte cuenta nuevas altas una vez. Un fallo de
 Slack se registra en el runner sin revertir la activación. Los lunes,

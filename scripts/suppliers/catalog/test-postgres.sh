@@ -109,10 +109,13 @@ const { entries } = JSON.parse(await readFile(`${process.env.EXPANSION_TEST_OUTP
 const sitemap = supplierSitemapFiles([...profiles.map(row => ({ slug: row.slug, lastmod: row.reviewedAt })), ...entries]);
 globalThis.fetch = async (url, options) => {
   const { origin, pathname } = new URL(url);
-  if (origin === "https://hooks.slack.com") {
+  if (origin === "https://slack.com" && pathname === "/api/chat.postMessage") {
+    if (options.headers.Authorization !== "Bearer synthetic" || JSON.parse(options.body).channel !== "C123") {
+      throw new Error("Unexpected Slack token or channel");
+    }
     const { appendFile } = await import("node:fs/promises");
     await appendFile(`${process.env.EXPANSION_TEST_OUTPUT}/slack.log`, options.body + "\n");
-    return new Response("ok");
+    return Response.json({ ok: true });
   }
   if (origin !== "https://www.ruka.ai") throw new Error("Unexpected live request in fixture");
   if (pathname === "/robots.txt") {
@@ -133,7 +136,7 @@ globalThis.fetch = async (url, options) => {
 JS
 activate_fixture() {
   EXPANSION_TEST_OUTPUT="$cluster/rendered" PGUSER=test_catalog_importer \
-    SLACK_LANDING_FICHAS_WEBHOOK_URL=https://hooks.slack.com/services/T123/B123/synthetic \
+    SLACK_TOKEN=synthetic SLACK_CHANNEL_RUKA_LANDING_FICHAS=C123 \
     NODE_OPTIONS="--import=$cluster/fixture-fetch.mjs" \
     node scripts/suppliers/catalog/process-approved-expansion.mjs "$cluster/approved.json" "$render_digest"
 }
@@ -147,7 +150,7 @@ rg -q '1 fichas activadas tras verificar HTML, JSON y sitemap' "$cluster/rendere
 PGUSER=test_catalog_reader psql -XAt -v ON_ERROR_STOP=1 -c "SELECT (SELECT count(*) FROM directory.searchable_suppliers) = 1001 AND EXISTS (SELECT FROM directory.public_suppliers WHERE slug = 'qa-expansion')" | rg '^t$'
 psql -Xq -v ON_ERROR_STOP=1 -c "UPDATE directory.expansion_publications SET published_at = (date_trunc('week', now() AT TIME ZONE 'America/Santiago') - interval '3 days') AT TIME ZONE 'America/Santiago'"
 EXPANSION_TEST_OUTPUT="$cluster/rendered" PGUSER=test_catalog_importer \
-  SLACK_LANDING_FICHAS_WEBHOOK_URL=https://hooks.slack.com/services/T123/B123/synthetic \
+  SLACK_TOKEN=synthetic SLACK_CHANNEL_RUKA_LANDING_FICHAS=C123 \
   NODE_OPTIONS="--import=$cluster/fixture-fetch.mjs" \
   node scripts/suppliers/catalog/process-approved-expansion.mjs --weekly-summary
 rg -q '1 altas activas publicadas la semana anterior y 0 lotes en staging' "$cluster/rendered/slack.log"

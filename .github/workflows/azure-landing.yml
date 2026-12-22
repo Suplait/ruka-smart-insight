@@ -130,7 +130,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Process the approved batch or send the weekly summary
         env:
-          SLACK_LANDING_FICHAS_WEBHOOK_URL: ${{ secrets.SLACK_LANDING_FICHAS_WEBHOOK_URL }}
+          SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
+          SLACK_CHANNEL_RUKA_LANDING_FICHAS: ${{ vars.SLACK_CHANNEL_RUKA_LANDING_FICHAS }}
         run: |
           set -euo pipefail
           umask 077

@@ -4,22 +4,21 @@ import { fileURLToPath } from "node:url";
 import { prepareExpansion } from "./expansion.mjs";
 import { runSql } from "./psql.mjs";
 
-const webhook = process.env.SLACK_LANDING_FICHAS_WEBHOOK_URL ?? "";
-const hook = URL.canParse(webhook) ? new URL(webhook) : null;
-if (hook?.origin !== "https://hooks.slack.com" || !/^\/services\/[A-Z0-9]+\/[A-Z0-9]+\/[A-Za-z0-9]+$/.test(hook.pathname) ||
-    hook.search || hook.hash || hook.username || hook.password) {
-  throw new Error("Configure the incoming webhook for #ruka-landing-fichas");
+const token = process.env.SLACK_TOKEN;
+const channel = process.env.SLACK_CHANNEL_RUKA_LANDING_FICHAS;
+if (!token || !/^[CG][A-Z0-9]+$/.test(channel ?? "")) {
+  throw new Error("Configure the Slack bot token and channel ID for #ruka-landing-fichas");
 }
 async function notify(text, context) {
   try {
-    const response = await fetch(hook, {
+    const response = await fetch("https://slack.com/api/chat.postMessage", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ channel, text }),
       redirect: "error",
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) throw new Error();
+    if (!response.ok || (await response.json()).ok !== true) throw new Error();
     return true;
   } catch {
     console.error("Slack notification failed", context);
