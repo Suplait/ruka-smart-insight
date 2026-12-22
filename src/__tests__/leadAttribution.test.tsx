@@ -38,6 +38,21 @@ describe("independent lead acquisition evidence", () => {
     expect(result.analytics_consent).toBe("unknown");
   });
 
+  it("keeps the click id of TikTok, and the records stored before it existed", async () => {
+    window.history.replaceState({}, "", "/?utm_source=google&utm_campaign=search");
+    const first = (await collector())();
+    const old = JSON.parse(localStorage.getItem("ruka_lead_attribution_v1")!);
+    delete old.first_touch.ttclid;
+    delete old.last_non_direct_touch.ttclid;
+    localStorage.setItem("ruka_lead_attribution_v1", JSON.stringify(old));
+    vi.resetModules();
+    window.history.replaceState({}, "", "/hoteles?ttclid=E.C.P.abc");
+    const next = (await collector())();
+    expect(next.anonymous_id).toBe(first.anonymous_id);
+    expect(next.first_touch).toMatchObject({ utm_source: "google", ttclid: null });
+    expect(next.last_non_direct_touch).toMatchObject({ ttclid: "E.C.P.abc", utm_source: null });
+  });
+
   it("preserves route order and campaign evidence before the collector loads", async () => {
     const { queueLeadNavigation } = await import("@/utils/leadNavigation");
     window.history.replaceState({}, "", "/?utm_source=google&utm_term=inventario");

@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { SupplierProfileView } from "@/components/suppliers/SupplierProfileView";
-import { searchAttribution } from "@/utils/v3Onboarding";
+import { originAttribution } from "@/utils/v3Onboarding";
 import records from "../../config/supplier-profiles.json";
 import type { SupplierProfile } from "@/types/supplier";
 
@@ -25,7 +25,7 @@ const invitation = () => {
 const params = (url: URL) => Object.fromEntries(url.searchParams);
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); arriveFrom(""); });
-afterEach(() => { cleanup(); localStorage.clear(); arriveFrom(""); window.history.replaceState({}, "", "/"); });
+afterEach(() => { vi.restoreAllMocks(); cleanup(); localStorage.clear(); arriveFrom(""); window.history.replaceState({}, "", "/"); });
 
 describe("search visits on their way to the portal", () => {
   it.each([
@@ -39,29 +39,90 @@ describe("search visits on their way to the portal", () => {
     ["https://www.ecosia.org/", "ecosia"],
   ])("names %s as an organic visit", (referrer, source) => {
     arriveFrom(referrer);
-    expect(searchAttribution()).toEqual({ utm_source: source, utm_medium: "organic" });
+    expect(originAttribution()).toEqual({ utm_source: source, utm_medium: "organic" });
   });
 
-  it.each(["", "not a url", "https://mail.google.com/", "https://gemini.google.com/", "https://google.com.example.org/", "https://notbing.com/", "https://www.tiktok.com/", "https://onboarding.ruka.ai/"])(
-    "does not turn «%s» into a search",
+  it.each(["", "not a url", "https://mail.google.com/", "https://gemini.google.com/", "https://google.com.example.org/", "https://notbing.com/", "https://nottiktok.com/", "https://tiktok.com.example.org/", "https://netflix.com/", "https://onboarding.ruka.ai/"])(
+    "does not name «%s»",
     (referrer) => {
       arriveFrom(referrer);
-      expect(searchAttribution()).toEqual({});
+      expect(originAttribution()).toEqual({});
     },
   );
 
   it("remembers the search after a full page load inside the site, and only while the record lives", () => {
     remember({ referrer_origin: "https://www.google.com" });
     arriveFrom("https://www.ruka.ai/proveedores");
-    expect(searchAttribution()).toEqual({ utm_source: "google", utm_medium: "organic" });
+    expect(originAttribution()).toEqual({ utm_source: "google", utm_medium: "organic" });
     remember({ referrer_origin: "https://www.google.com" }, -1);
-    expect(searchAttribution()).toEqual({});
+    expect(originAttribution()).toEqual({});
   });
 
   it("prefers where this visit came from over an older search", () => {
     remember({ referrer_origin: "https://www.google.com" });
     arriveFrom("https://www.linkedin.com/");
-    expect(searchAttribution()).toEqual({});
+    expect(originAttribution()).toEqual({ utm_source: "linkedin", utm_medium: "social" });
+    arriveFrom("https://www.example.org/");
+    expect(originAttribution()).toEqual({});
+  });
+});
+
+describe("social visits on their way to the portal", () => {
+  const browse = (agent: string) => vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(agent);
+
+  it.each([
+    ["https://www.tiktok.com/", "tiktok"],
+    ["https://l.instagram.com/", "instagram"],
+    ["https://lm.facebook.com/", "facebook"],
+    ["https://www.linkedin.com/", "linkedin"],
+    ["https://lnkd.in/", "linkedin"],
+    ["android-app://com.linkedin.android/", "linkedin"],
+    ["https://m.youtube.com/", "youtube"],
+    ["https://t.co/", "x"],
+  ])("names %s as a social visit", (referrer, source) => {
+    arriveFrom(referrer);
+    expect(originAttribution()).toEqual({ utm_source: source, utm_medium: "social" });
+  });
+
+  it.each([
+    ["Mozilla/5.0 (iPhone) Mobile/21F90 musical_ly_35.1.0 JsSdk/2.0 BytedanceWebview/d8a21c6", "tiktok"],
+    ["Mozilla/5.0 (iPhone) Mobile/21F90 Instagram 340.0.3.27.90", "instagram"],
+    ["Mozilla/5.0 (iPhone) Mobile/21F90 [FBAN/FBIOS;FBAV/470.0.0.40.104]", "facebook"],
+    ["Mozilla/5.0 (iPhone) Mobile/21F90 [LinkedInApp]/9.29", "linkedin"],
+  ])("names the app when it sends no referrer: %s", (agent, source) => {
+    browse(agent);
+    expect(originAttribution()).toEqual({ utm_source: source, utm_medium: "social" });
+  });
+
+  it("trusts a referrer over the name of the app", () => {
+    browse("Mozilla/5.0 Instagram 340.0");
+    arriveFrom("https://www.google.com/");
+    expect(originAttribution()).toEqual({ utm_source: "google", utm_medium: "organic" });
+  });
+
+  it("names a TikTok ad without UTMs, even when its click id is too long for the portal", () => {
+    const ad = { stage: "explore", objective: "prices", utm_source: "tiktok", utm_medium: "paid_social", utm_campaign: "directorio-precios" };
+    arriveFrom("https://www.tiktok.com/", "?ttclid=E.C.P.abc-123");
+    expect(params(invitation())).toEqual({ ...ad, ttclid: "E.C.P.abc-123" });
+    cleanup();
+    arriveFrom("https://www.tiktok.com/", `?ttclid=${"a".repeat(600)}`);
+    expect(params(invitation())).toEqual(ad);
+  });
+
+  it("keeps the UTMs of a TikTok ad that has them", () => {
+    arriveFrom("https://www.tiktok.com/", "?utm_source=tiktok&utm_medium=cpc&utm_campaign=gastro&ttclid=abc");
+    expect(params(invitation())).toMatchObject({ utm_source: "tiktok", utm_medium: "cpc", utm_campaign: "gastro", ttclid: "abc" });
+  });
+
+  it("carries the long click id of Meta", () => {
+    const fbclid = `IwY2xjaw${"a".repeat(170)}_aem_b`;
+    arriveFrom("https://l.instagram.com/", `?fbclid=${fbclid}`);
+    expect(params(invitation())).toEqual({ stage: "explore", objective: "prices", fbclid });
+  });
+
+  it("names the network when the click id cannot be sent", () => {
+    arriveFrom("https://l.instagram.com/", `?fbclid=${"a".repeat(600)}`);
+    expect(params(invitation())).toMatchObject({ utm_source: "instagram", utm_medium: "social", utm_campaign: "directorio-precios" });
   });
 });
 
