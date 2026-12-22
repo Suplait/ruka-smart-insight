@@ -617,6 +617,7 @@
 
 .pm-check__result > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--v3-s-5);
 }
 
@@ -701,6 +702,13 @@
   flex-wrap: wrap;
   gap: var(--v3-s-3) var(--v3-s-5);
   align-items: center;
+}
+
+/* Its text is long: on a narrow phone it takes two lines instead of pushing the prices out. */
+.pm-answer__acts .v3-btn {
+  flex: 0 1 auto;
+  line-height: 1.25;
+  white-space: normal;
 }
 
 @media (min-width: 560px) {

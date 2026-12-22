@@ -52,17 +52,20 @@ export function productFacts(item) {
   const sale = saleOf(item.unit, spec);
   const comma = sale.includes(", ") ? "," : "";
   const price = `${capital(sale)}${comma} se vendió en promedio a ${pesos(item.price)} ${at} el ${longDay(item.date)} de ${item.date.slice(0, 4)}, con IVA.${apart ? ` ${item.size.size > 1 ? "Son" : "Equivale a"} ${each}.` : ""}`;
-  const year = item.year && (moved(item.year.ratio) ? `Es un ${moreOrLess(item.year.ratio)} que en las mismas fechas de ${item.year.year}.` : `Cuesta lo mismo que en las mismas fechas de ${item.year.year}.`);
+  const year = item.year && (moved(item.year.ratio) ? `A ${pesos(item.price)}, ${plural ? "cuestan" : "cuesta"} un ${moreOrLess(item.year.ratio)}` : `${plural ? "Cuestan" : "Cuesta"} ${item.year.ratio ? "casi " : ""}lo mismo`) + ` que en las mismas fechas de ${item.year.year}.`;
   // The middle price of each year, not the lowest and highest price seen: those are wider.
   const before = item.normal && `En estas semanas de ${list(item.normal.years.map(String))} su precio típico fue de ${item.normal.high / item.normal.low > 1.1 ? `${pesos(item.normal.low)} a ${pesos(item.normal.high)}, según el año; lo habitual fue ${pesos(item.normal.price)}` : `unos ${pesos(item.normal.price)}`}.`;
   const normal = item.normal && `${capital(words.the)} ${name} ${be} ${verdictWord(item.normal.verdict, product)} para la fecha. ${before}`;
 
   const same = item.markets.filter((row) => row.match === "igual");
   const cheapest = same.length >= 2 ? same[0] : null;
+  // Several markets can share the lowest price. When all of them do, there is no cheapest one.
+  const tied = cheapest ? same.filter((row) => row.price === cheapest.price) : [];
+  const lowest = cheapest && { names: list(tied.map((row) => marketBySlug.get(row.market).short)), all: tied.length === same.length, rows: tied, date: tied.every((row) => row.date === cheapest.date) ? cheapest.date : null };
   return {
     name, words, plural, spec, sale, unit, theUnit, at, kind, apart, each, date, be, now,
     sentences: { price, year: year || "", normal: normal || "" },
-    same, cheapest,
+    same, cheapest, lowest,
     variety: varietyName(item.variety, product),
     quality: qualityName(item.quality, product),
   };
@@ -106,7 +109,7 @@ export function productQuestions(item, facts) {
   });
   if (facts.cheapest) questions.push({
     question: `¿Dónde ${facts.plural ? "están más baratos" : product.gender === "f" ? "está más barata" : "está más barato"} ${words.the} ${name}?`,
-    answer: `Entre los mercados que informaron la misma variedad, calidad y formato esta semana, el menor precio es el de ${marketBySlug.get(facts.cheapest.market).short}: ${pesos(facts.cheapest.price)} ${unit.startsWith("kilo") ? "el kilo" : theUnit} (${dayAndMonth(facts.cheapest.date)}). Suma el flete antes de decidir.`,
+    answer: `${facts.lowest.all ? `Esta semana da lo mismo: los ${facts.same.length} mercados que informaron la misma variedad, calidad y formato tienen el mismo precio` : `Entre los mercados que informaron la misma variedad, calidad y formato esta semana, el menor precio es el de ${facts.lowest.names}`}: ${pesos(facts.cheapest.price)} ${unit.startsWith("kilo") ? "el kilo" : theUnit}${facts.lowest.date ? ` (${dayAndMonth(facts.lowest.date)})` : ""}. Suma el flete antes de decidir.`,
   });
   const { cheap, dear } = monthNames(item.calendar);
   if (cheap.length) questions.push({

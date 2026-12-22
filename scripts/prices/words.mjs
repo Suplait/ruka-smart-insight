@@ -57,7 +57,7 @@ export const unitWithArticle = (unit) => {
 };
 
 const gendered = (text, product) => text.replace(/a ?\(o\)/g, product.gender === "f" ? "a" : "o").replace(/o ?\(a\)/g, product.gender === "f" ? "a" : "o");
-const VARIETY_NAMES = { "Crimpson Seedless": "Crimson Seedless", Wonderfull: "Wonderful", "Start Ruby": "Star Ruby", Clemenuless: "Clemenules", "Sin especificar (morado)": "morado", "americana O Klondike": "americana" };
+const VARIETY_NAMES = { "Crimpson Seedless": "Crimson Seedless", Wonderfull: "Wonderful", "Start Ruby": "Star Ruby", Clemenuless: "Clemenules", "Sin especificar (morado)": "morado", "americana O Klondike": "americana", Rojas: "roja", Negras: "negra", Amarillas: "amarilla" };
 const LOWER_VARIETY = /^(Larga vida|Semiduro|Dulce|Choclero|Camote|Cuatro|Zafiro|Morrón|American|Amarill|Cristal|Rosad|Verde|Clementina|Blanca|Conconin|Escarola|Marina|Español|Milanesa|Morad|Francesa|Crespo|Chilen|Argentin|Cacho|Rojas|Negras|Amarillas|Pulpa|Conservero|Tuna|Calameño|Caramelo|Tahití|Chin)/;
 /** Variety as a reader would say it, or "" when ODEPA does not name one. */
 export function varietyName(variety, product) {

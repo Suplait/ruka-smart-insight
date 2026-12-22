@@ -75,7 +75,7 @@ export function startChecker(root: HTMLElement, data: CheckData, product: string
       brief("¿Es el precio por ese formato?");
       answer.replaceChildren(
         node("p", { class: "pm-answer__title" }, "¿Es el precio por ese formato?"),
-        node("p", { class: "v3-body" }, `Te daría ${pesos(shown(result.mine))} ${words.per}, y ${data.at} está a ${pesos(shown(result.wholesale))}. Revisa si lo que escribiste es por ${option.unit} o ${words.per}.`),
+        node("p", { class: "v3-body" }, `Te daría ${pesos(shown(result.mine))} ${words.per}, y ${data.at} está a ${pesos(shown(result.wholesale))}. ${option.size !== 1 ? `Revisa si lo que escribiste es por ${option.unit} o ${words.per}.` : `Aquí se compara ${words.per}.${result.ratio > 0 ? " Si ese es el total de una caja, un saco o una malla, divídelo por lo que trae." : ""}`}`),
       );
       return;
     }

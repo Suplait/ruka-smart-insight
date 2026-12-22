@@ -167,6 +167,68 @@ describe("what a price says", () => {
     }
   });
 
+  it("calls dear only what is more than 10% over the usual price", () => {
+    const today = "2026-12-22";
+    const verdict = (price: number) => readPrice(series((iso) => (iso >= "2026-12-01" ? price : 100), today), toDay(today)).normal?.verdict;
+    expect([verdict(110), verdict(111), verdict(90), verdict(89)]).toEqual(["normal", "caro", "normal", "barato"]);
+  });
+
+  type Changed = { market: string; days: number[]; prices: number[] };
+  /** The invented history with some product or market changed, and the pages it gives. */
+  const altered = async (change: (item: Changed, slug: string) => void) => {
+    const history = await fillStore(await folder(), TODAY);
+    for (const [slug, all] of history.products) for (const item of all.values()) change(item, slug);
+    const model = await buildModel({ load: (slug: string) => history.series(slug), consumer: history.consumer, ...history.days(), published: products.map(({ slug }: { slug: string }) => slug) });
+    history.state.pages = { "/precios-mayoristas/tomate": { hash: "x", published: TODAY, modified: TODAY } };
+    return { history, model, page: async (name: string) => (await renderSection({ history, frame, today: TODAY, status })).files.get(`md/${name}.md`)! };
+  };
+  const cutAt = (item: Changed, day: string) => {
+    const keep = item.days.filter((each) => each <= toDay(day)).length;
+    item.days.length = keep;
+    item.prices.length = keep;
+  };
+
+  it("compares two markets only on the same day", async () => {
+    const same = await altered(() => {});
+    expect(await same.page("mercado/talca")).toMatch(/Frente a Lo Valledor/);
+    const late = await altered((item) => { if (item.market === "talca") cutAt(item, "2026-12-21"); });
+    expect(await late.page("mercado/talca")).not.toMatch(/Frente a Lo Valledor|más barato Talca/);
+  }, 30_000);
+
+  it("leaves out of the lowest price a market without prices this week", async () => {
+    const { model } = await altered((item) => { if (item.market === "talca") cutAt(item, "2026-12-11"); });
+    const tomate = model.items.find(({ product }: { product: { slug: string } }) => product.slug === "tomate");
+    expect(tomate.markets.map(({ market }: { market: string }) => market)).toEqual(["lo-valledor", "vega-central-mapocho"]);
+  }, 30_000);
+
+  it("names every market that shares the lowest price", async () => {
+    const level = (...slugs: string[]) => altered((item, slug) => { if (slug === "tomate" && slugs.includes(item.market)) item.prices[item.prices.length - 1] = 3000; });
+    const two = await (await level("lo-valledor", "talca")).page("tomate");
+    expect(two).toMatch(/Lo Valledor y Talca tienen el menor precio entre los 3 mercados/);
+    expect(two.match(/· Menor precio/g)).toHaveLength(2);
+    const all = await (await level("lo-valledor", "talca", "vega-central-mapocho")).page("tomate");
+    expect(all).toMatch(/Los 3 mercados .* tienen el mismo precio: \$3\.000\./);
+    expect(all).not.toMatch(/· Menor precio/);
+  }, 30_000);
+
+  it("says what the other markets have when its own stopped reporting", async () => {
+    const page = await (await altered((item, slug) => { if (slug === "tomate" && item.market === "lo-valledor") cutAt(item, "2026-12-10"); })).page("tomate");
+    expect(page).toMatch(/Sin precio reciente en Lo Valledor\. El último: jueves 10 de diciembre/);
+    expect(page).toMatch(/\[Talca\]/);
+    expect(page).not.toMatch(/Precio del tomate hoy|para la fecha/);
+  }, 30_000);
+
+  it("puts whole months in the table, each with its middle price", async () => {
+    const { page, history } = await altered(() => {});
+    const papa = history.series("papa").find(({ market }: { market: string }) => market === "lo-valledor");
+    const prices = papa.prices.filter((_: number, index: number) => papa.days[index] >= toDay("2025-12-01") && papa.days[index] <= toDay("2025-12-31")).sort((a: number, b: number) => a - b);
+    const pesos = (value: number) => "$" + Math.round(value).toLocaleString("es-CL");
+    const half = Math.floor(prices.length / 2);
+    const middle = prices.length % 2 ? prices[half] : (prices[half - 1] + prices[half]) / 2;
+    expect(prices.length).toBeGreaterThan(20);
+    expect(await page("papa")).toContain(`| Dic 2025 | ${pesos(middle).replace(/^(\$\d)(\d{3})$/, "$1.$2")} |`);
+  }, 30_000);
+
   it("draws an axis when the price never moved", () => {
     const marks = ticks(10000, 10000);
     expect(marks[0]).toBeLessThan(10000);
@@ -228,6 +290,7 @@ describe("what a price says", () => {
     expect(pending({ notes: [], week: "2026-12-18" }, "2026-12-25")).toBeNull();
     expect(pending({ notes: [], week: "2026-12-18" }, "2026-12-28")).toMatch(/semanal no termina desde el 2026-12-18/);
     expect(pending({ notes: ["Hoja desconocida: X"], week: null }, TODAY)).toBe("Hoja desconocida: X");
+    expect(pending({ notes: [], week: TODAY, pages: { "/precios-mayoristas/papa": {}, "/precios-mayoristas/quinoto": {} } }, TODAY)).toMatch(/ya publicadas: \/precios-mayoristas\/quinoto$/);
   });
 });
 
@@ -330,6 +393,14 @@ describe("what gets published", () => {
     expect((await readdir(path.join(root, "versiones"))).sort()).toEqual(["2", "3", "4"]);
     expect(await readFile(path.join(root, "publicado/html/index.html"), "utf8")).toBe("4");
     expect((await History.open(root)).state.pages["/precios-mayoristas/papa"].published).toBe(TODAY);
+  });
+
+  it("leaves nothing behind when a version cannot be written", async () => {
+    const root = await folder();
+    await publish(root, "1", new Map([["html/index.html", "uno"]]));
+    await expect(publish(root, "2", new Map([["html/index.html", "dos"], ["html/index.html/papa", "tres"]]))).rejects.toThrow();
+    expect(await readdir(path.join(root, "versiones"))).toEqual(["1"]);
+    expect(await readFile(path.join(root, "publicado/html/index.html"), "utf8")).toBe("uno");
   });
 
   it("writes numbers that a spreadsheet opens without running formulas", () => {

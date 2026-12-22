@@ -12,7 +12,7 @@ const COLUMNS = ["fecha", "mercado", "producto", "variedad", "calidad", "unidad"
 /** The market of most references: without it the section is not up to date, whatever the others say. */
 const REFERENCE = "lo-valledor";
 /** Whether this version of the catalog can draw a page. After going back to an older release some may be unknown. */
-const drawable = (path) => {
+export const drawable = (path) => {
   const name = path.slice(SECTION.length + 1);
   return !name || name === "datos" || productBySlug.has(name) || marketBySlug.has(name.replace(/^mercado\//, ""));
 };

@@ -114,10 +114,16 @@ export class History {
 export async function publish(root, id, files) {
   const folder = path.join(root, "versiones", id);
   await rm(folder, { recursive: true, force: true });
-  for (const [name, content] of files) {
-    const file = path.join(folder, name);
-    await mkdir(path.dirname(file), { recursive: true });
-    await writeFile(file, content);
+  try {
+    for (const [name, content] of files) {
+      const file = path.join(folder, name);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, content);
+    }
+  } catch (error) {
+    // Half a version is of no use, and on a full disk it takes the space the next attempt needs.
+    await rm(folder, { recursive: true, force: true });
+    throw error;
   }
   const next = path.join(root, ".publicado");
   await rm(next, { force: true });

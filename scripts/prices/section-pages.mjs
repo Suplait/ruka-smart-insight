@@ -28,7 +28,7 @@ function productRow(item) {
   const { product, chart } = item;
   const line = sparkline(chart.year.filter((_, index) => index % 3 === 0 || index === chart.year.length - 1).map(([day, price]) => [day, price]), chart.start, chart.end);
   const unit = capital(unitName(item.unit));
-  return html`<tr data-search="${[product.name, product.plural, ...(product.aliases ?? []), item.variety].join(" ")}" data-category="${product.category}" data-name="${product.slug}">
+  return html`<tr data-search="${[product.name, product.plural, ...(product.aliases ?? []), specName(item, product, { noun: false }), unitName(item.unit)].join(" ")}" data-category="${product.category}" data-name="${product.slug}">
 <th scope="row"><a href="${productPath(product.slug)}">${capital(product.name)}</a><span class="pm-sub">${capital(specName(item, product, { noun: false }))}</span></th>
 <td class="pm-num">${pesos(item.price)}<span class="pm-sub">${unit}</span></td>
 <td class="pm-each">${item.size && item.size.size !== 1 ? html`<span class="pm-num">${pesos(item.each)}</span><span class="pm-sub">${capital(KINDS[item.size.kind].per)}</span>` : ""}</td>
@@ -94,8 +94,9 @@ ${source(page, { csv: `${SECTION}/hoy.csv`, csvLabel: "Descargar todos los preci
   return page;
 }
 
-/** How a market stands against another one, over exactly the same goods. */
+/** How a market stands against another one, over exactly the same goods of the same day. */
 function against(model, slug, other) {
+  if (model.lastDays.get(slug) !== model.lastDays.get(other)) return null;
   const key = (product, row) => `${product.slug}|${row.variety}|${row.quality}|${row.unit}`;
   const theirs = new Map(model.marketTables.get(other).flatMap(({ product, rows }) => rows.map((row) => [key(product, row), row.price])));
   const byProduct = new Map();
@@ -141,7 +142,7 @@ export function marketPage(model, market, meta) {
     const reference = model.items.find((item) => item.product === product);
     const alike = (row) => (reference ? Number(row.variety === reference.variety && row.unit === reference.unit && row.quality === reference.quality) : 0);
     const main = [...all].sort((a, b) => alike(b) - alike(a) || Number(isFirst(b.quality)) - Number(isFirst(a.quality)) || b.volume - a.volume)[0];
-    return [main, ...all.filter((row) => row !== main)].map((row, index) => html`<tr data-search="${[product.name, product.plural, ...(product.aliases ?? []), row.variety].join(" ")}" data-category="${product.category}" data-name="${product.slug}"${raw(index ? ' data-extra=""' : "")}>
+    return [main, ...all.filter((row) => row !== main)].map((row, index) => html`<tr data-search="${[product.name, product.plural, ...(product.aliases ?? []), varietyName(row.variety, product), qualityName(row.quality, product), unitName(row.unit)].join(" ")}" data-category="${product.category}" data-name="${product.slug}"${raw(index ? ' data-extra=""' : "")}>
 <th scope="row">${pages.has(product.slug) ? html`<a href="${productPath(product.slug)}">${capital(product.name)}</a>` : capital(product.name)}<span class="pm-sub">${capital([varietyName(row.variety, product), qualityName(row.quality, product)].filter(Boolean).join(", "))}</span></th>
 <td class="pm-num">${pesos(row.price)}<span class="pm-sub">${capital(unitName(row.unit))}</span></td>
 <td class="pm-each">${row.each && Math.round(row.each) !== row.price ? html`<span class="pm-num">${pesos(row.each)}</span><span class="pm-sub">${capital(KINDS[row.kind].per)}</span>` : ""}</td>
@@ -172,7 +173,7 @@ export function dataPage(model, meta) {
   const heading = "Cómo se calculan los precios mayoristas";
   const questions = [
     { question: "¿Puedo usar estos datos?", answer: "Sí. Los precios son de ODEPA y se pueden reproducir citando la fuente. Los cálculos de Ruka también, si nos citas con el enlace a la página." },
-    { question: "¿Por qué a veces el precio no es de hoy?", answer: "Porque ODEPA no publica todos los días, y no todos los mercados informan todos los productos. En ese caso mostramos el último precio con su fecha y no escribimos que es de hoy." },
+    { question: "¿Por qué a veces el precio no es de hoy?", answer: "Porque ODEPA no publica todos los días, y no todos los mercados informan todos los productos. En ese caso mostramos el último precio con su fecha. Si ese precio es más de tres días anterior al último boletín, el título deja de decir «hoy»." },
     { question: "¿Por qué un precio puede ser distinto al de otro sitio?", answer: "Porque la misma verdura tiene varios precios el mismo día: cambia por mercado, variedad, calidad y formato. Cada página dice exactamente cuál usa." },
     { question: "¿Descuentan la inflación?", answer: "No. Son pesos de cada fecha. Una comparación con años anteriores incluye la inflación de ese período." },
     { question: "Encontré un error. ¿Qué hago?", answer: "Escríbenos desde la página de contacto con el producto, el mercado y la fecha. Lo contrastamos con el boletín de ODEPA." },
@@ -206,7 +207,7 @@ export function dataPage(model, meta) {
 <ul><li><strong>Boletín diario:</strong> el precio del día. Sale normalmente antes del mediodía.</li><li><strong>Archivo anual de precios mayoristas:</strong> la historia desde 2023. ODEPA la actualiza y corrige cada semana.</li><li><strong>Precios al consumidor:</strong> ferias y supermercados de Santiago, una vez por semana.</li></ul>
 <h2 id="referencia">Qué precio mostramos primero</h2>
 <p>Una misma verdura tiene muchos precios el mismo día. Por eso cada producto tiene una referencia fija: un mercado, una variedad, una calidad y un formato. Casi siempre es Lo Valledor, porque es el que informa más precios.</p>
-<p>Si esa referencia pasa más de tres días sin precio, usamos la siguiente de una lista que tampoco cambia. La página siempre dice cuál es. Cuando ningún mercado informó un precio en una semana, mostramos el último con su fecha, sin decir si está caro o barato.</p>
+<p>Si esa referencia pasa más de tres días sin precio, usamos la siguiente de una lista que tampoco cambia. La página siempre dice cuál es. Cuando ninguna de esa lista tiene precio en una semana, mostramos el último con su fecha, sin decir si está caro o barato.</p>
 <h2 id="comparaciones">Cómo comparamos</h2>
 <ul><li><strong>En una semana:</strong> el precio más cercano a siete días antes, con dos días de margen.</li><li><strong>En un año:</strong> la mediana de las mismas tres semanas del año anterior.</li><li><strong>Para la fecha:</strong> la mediana de estas semanas en los tres años anteriores. El rango va del año más barato al más caro. Si el precio está más de un 10% arriba, decimos «caro»; más de un 10% abajo, «barato».</li><li><strong>Menor precio entre mercados:</strong> sólo compite la misma variedad, calidad y formato, con precios de los últimos siete días. El porcentaje sale sólo entre precios del mismo día.</li><li><strong>Meses más baratos o más caros:</strong> nombramos sólo los que se repitieron en al menos tres de cada cuatro años.</li></ul>
 <p>Nunca comparamos un saco con una malla ni una variedad con otra. Si falta historia, escribimos «sin dato».</p>

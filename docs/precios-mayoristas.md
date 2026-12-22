@@ -68,12 +68,17 @@ GitHub envía un correo.
 4. «La lectura semanal no termina» significa que el viernes falló `--week`.
    Córrelo de nuevo; los precios del día siguen saliendo mientras tanto.
 5. Si los datos quedaron mal, `run.sh <carpeta> --seed` rehace la historia
-   completa y conserva las páginas publicadas.
+   y conserva las páginas publicadas. El archivo anual llega hasta el viernes
+   anterior: después lee con `--bulletin` los boletines de esta semana que
+   falten, como en la instalación.
 
 ## Cambiar algo
 
 - **Producto nuevo:** agrégalo a `catalog.mjs` con su referencia fija. Aparece
-  solo cuando tiene datos suficientes. Una página publicada no se elimina.
+  solo cuando tiene datos suficientes.
+- **Quitar o renombrar un producto:** no lo hagas sin más. Su página daría 404
+  y `estado.json` lo avisa. Crea antes una redirección 301 y borra su registro
+  de `datos/estado.json`.
 - **Imágenes para compartir:** `node scripts/prices/social-images.mjs --store
   <carpeta con historia> <producto>`. Necesita Google Chrome.
 - **Ver las páginas en tu computador:** compila el sitio y corre

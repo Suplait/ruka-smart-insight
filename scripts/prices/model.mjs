@@ -9,7 +9,7 @@ import { MONTHS, qualityName } from "./words.mjs";
  * the page says so.
  */
 export const RULES = {
-  /** With an older price the page only says when it was: no change, no verdict and no comparison among markets. */
+  /** With an older price the page only says when it was: no change and no verdict. */
   fresh: 7,
   /**
    * The reference waits this long for its own market before moving to the next one, so the chart does not jump every
@@ -97,7 +97,8 @@ export function readPrice(series, day) {
   const detail = series.detail.find(([seen]) => seen === day);
   const lastYear = earlierYears(series, day, 10, 3).find(({ year }) => year === Number(toIso(day).slice(0, 4)) - 1);
   const normal = usual(series, day);
-  const ratio = normal && price / normal.price - 1;
+  // Rounded: 110 / 100 - 1 is a hair over 0.1, and «más de un 10%» has to mean it.
+  const ratio = normal && Math.round((price / normal.price - 1) * 1e6) / 1e6;
   return {
     price,
     min: detail?.[1] ?? price,
@@ -229,11 +230,10 @@ function season(all, day) {
 /** The nearest thing each market sold this week to the reference, and how alike it is. */
 function acrossMarkets(all, reference, lastDays) {
   const own = measure(reference.series.unit);
+  const latest = Math.max(...lastDays.values());
   const rows = [];
   for (const { slug } of markets) {
-    const lastDay = lastDays.get(slug);
-    if (!lastDay) continue;
-    const options = all.filter((series) => series.market === slug && series.days.length && last(series.days) >= lastDay - RULES.sameWeek && isFirst(series.quality)).map((series) => {
+    const options = all.filter((series) => series.market === slug && series.days.length && last(series.days) >= latest - RULES.sameWeek && isFirst(series.quality)).map((series) => {
       const size = measure(series.unit);
       const same = series.variety === reference.series.variety && series.quality === reference.series.quality;
       const match = same && series.unit === reference.series.unit ? "igual" : same && size && own && size.kind === own.kind ? "formato" : series.variety === reference.series.variety ? "calidad" : "variedad";
@@ -246,7 +246,9 @@ function acrossMarkets(all, reference, lastDays) {
     const price = priceAt(series, day);
     rows.push({ market: slug, variety: series.variety, quality: series.quality, unit: series.unit, price, each: size ? price / size.size : null, kind: size?.kind ?? null, match, date: toIso(day) });
   }
-  return rows.sort((a, b) => (a.each ?? a.price) - (b.each ?? b.price));
+  // At the same price nobody has to travel: the market of the page goes first, then the newest price.
+  const home = ({ market }) => Number(market === reference.series.market);
+  return rows.sort((a, b) => (a.each ?? a.price) - (b.each ?? b.price) || home(b) - home(a) || b.date.localeCompare(a.date));
 }
 
 const grade = (quality) => (/^(extra|super)/i.test(quality) ? 0 : /^especial/i.test(quality) ? 1 : isFirst(quality) ? 2 : /^(2a|segunda)/i.test(quality) ? 4 : /^(3a|tercera)/i.test(quality) ? 5 : 3);
@@ -281,14 +283,15 @@ function shelf(product, reference, consumer, day) {
     const exact = pool.find((item) => item.quality === reference.series.quality) ?? [...pool].sort((a, b) => b.points[point].places - a.points[point].places || (b.points[point].week > a.points[point].week ? 1 : -1))[0];
     return exact && { price: exact.points[point].price, places: exact.points[point].places, week: exact.points[point].week, variety: exact.variety, quality: exact.quality };
   };
-  const feria = read("feria");
-  const supermercado = read("supermercado");
+  // Only the newest week: two prices of different weeks cannot be compared with one wholesale price.
+  const newest = [read("feria")?.week ?? "", read("supermercado")?.week ?? ""].sort()[1];
+  const [feria, supermercado] = ["feria", "supermercado"].map(read).map((point) => (point?.week === newest ? point : null));
   if (!feria && !supermercado) return null;
   // Those two are a whole week, some days old: the wholesale price has to be of that same week.
   const week = toDay((supermercado ?? feria).week);
   const same = between(reference.series, week - 6, week).map(([, price]) => price);
   const wholesale = same.length ? { price: median(same) / own.size, week: toIso(week) } : { price: priceAt(reference.series, reference.day) / own.size, week: null };
-  return { kind, wholesale, feria: feria ?? null, supermercado: supermercado ?? null, sameVariety: sameVariety.length > 0 || variety === PLAIN_VARIETY };
+  return { kind, wholesale, feria, supermercado, sameVariety: sameVariety.length > 0 || variety === PLAIN_VARIETY };
 }
 
 /** Whether a product has enough recent data to deserve a page, and of which kind. */
@@ -351,7 +354,7 @@ export async function buildModel({ load, consumer, lastDays, calendarDays, publi
       chart: chartData(days, day, product, series),
       calendar: calendar(days, day),
       season: season(all, last(calendarDays)),
-      markets: fresh ? acrossMarkets(all, reference, lastDays) : [],
+      markets: acrossMarkets(all, reference, lastDays),
       rows: fresh ? marketRows(all, series.market, lastDays.get(series.market) ?? day, day === lastDays.get(series.market) ? 0 : RULES.fresh) : [],
       shelf: fresh ? shelf(product, reference, consumer, day) : null,
     });

@@ -62,6 +62,16 @@ describe("the answer while somebody types", () => {
     expect(node("[data-pm-empty]").hidden).toBe(false);
   });
 
+  it("does not repeat the same measure when the price already is by the kilo", () => {
+    startChecker(node("#check"), { place: "Lo Valledor", at: "en Lo Valledor", date: "22 de diciembre", options: [{ name: "palta", unit: "kilo, en caja de 17 kilos", the: "el kilo", price: 3300, size: 1, kind: "kilo" }], shelf: null }, "palta");
+    type("60000");
+    vi.advanceTimersByTime(500);
+    expect(node("[data-pm-answer]").textContent).toMatch(/Aquí se compara por kilo\. Si ese es el total de una caja/);
+    type("100");
+    vi.advanceTimersByTime(500);
+    expect(node("[data-pm-answer]").textContent).toMatch(/Aquí se compara por kilo\.$/);
+  });
+
   it("shows an example in the terms of the choice beside it", () => {
     const price = node<HTMLInputElement>('[name="price"]');
     expect(price.placeholder).toBe("10.000");
@@ -123,21 +133,26 @@ describe("the frame without React", () => {
 describe("the list of prices", () => {
   it("searches without accents and also in the formats the short list leaves out", () => {
     document.body.innerHTML = `<div data-pm-tools hidden><input type="search"><button data-category="" aria-pressed="true"></button><button data-category="fruta"></button><button data-pm-more aria-pressed="false"></button></div><p data-pm-count></p>
-      <ul data-pm-list data-short><li data-search="Limón" data-name="limon" data-category="fruta"></li><li data-search="Papa Asterix" data-name="papa" data-category="verdura"></li><li data-search="Papa Cardinal" data-name="papa" data-category="verdura" data-extra></li></ul><p data-pm-nothing hidden></p>`;
+      <ul data-pm-list data-short><li data-search="Limón limones primera, amarillo malla de 18 kilos" data-name="limon" data-category="fruta"></li><li data-search="Espinaca" data-name="espinaca" data-category="verdura"></li><li data-search="Papa Asterix" data-name="papa" data-category="verdura"></li><li data-search="Papa Cardinal" data-name="papa" data-category="verdura" data-extra></li></ul><p data-pm-nothing hidden></p>`;
     startLists();
     const input = document.querySelector("input")!;
-    const visible = () => [...document.querySelectorAll<HTMLElement>("li")].filter((row) => !row.hidden).map((row) => row.dataset.search);
+    const visible = () => [...document.querySelectorAll<HTMLElement>("li")].filter((row) => !row.hidden).map((row) => row.dataset.name);
     const type = (text: string) => { input.value = text; input.dispatchEvent(new Event("input")); };
-    expect(document.querySelector("[data-pm-count]")!.textContent).toBe("2 productos");
-    type("limon");
-    expect(visible()).toEqual(["Limón"]);
+    expect(document.querySelector("[data-pm-count]")!.textContent).toBe("3 productos");
+    for (const text of ["limon", "Limón amarillo", "malla de limones"]) {
+      type(text);
+      expect(visible(), text).toEqual(["limon"]);
+    }
+    // From the start of a word: «pina» is not «espinaca».
+    type("piña");
+    expect(visible()).toEqual([]);
     type("cardinal papa");
-    expect(visible()).toEqual(["Papa Cardinal"]);
+    expect(visible()).toEqual(["papa"]);
     expect(document.querySelector("[data-pm-count]")!.textContent).toBe("1 producto");
     type("mango");
     expect(document.querySelector<HTMLElement>("[data-pm-nothing]")!.hidden).toBe(false);
     type("");
     document.querySelectorAll<HTMLButtonElement>("[data-category]")[1].click();
-    expect(visible()).toEqual(["Limón"]);
+    expect(visible()).toEqual(["limon"]);
   });
 });

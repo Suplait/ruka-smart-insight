@@ -20,13 +20,14 @@ import { sheetProblem, tooOld } from "./checks.mjs";
 import { combine, consumerSnapshot, toDay } from "./history.mjs";
 import { parseConsumer, parseWholesale } from "./odepa.mjs";
 import { CONSUMER_DATA, WHOLESALE_DATA, bulletinAddress, downloadBulletin, yearlyFile } from "./odepa-files.mjs";
-import { renderSection } from "./render.mjs";
+import { drawable, renderSection } from "./render.mjs";
 import { FIRST_YEAR, History, publish, writeWhole } from "./store.mjs";
 
 /** Corrections older than this no longer change a page. */
 const CORRECTED_DAYS = 120;
 /** ODEPA's corrections are read every Friday night. */
 const WEEK_DAYS = 7;
+const TOO_OLD = "tiene más de una semana, la recupera --week";
 const santiago = (at) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(at).map(({ type, value }) => [type, value]));
   return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
@@ -35,9 +36,13 @@ const santiago = (at) => {
 const inCatalog = (quotes) => quotes.filter(({ product }) => productByOdepa.has(product));
 
 /** Prices of one year of open data, by day and market, so they enter in order. */
-async function readYear(year, since = "") {
+async function readYear(year, today, since = "") {
   const stream = await yearlyFile(WHOLESALE_DATA, year);
-  if (!stream) return null;
+  if (!stream) {
+    // Only in January can the file of the new year be missing. Any other time ODEPA changed something.
+    if (today < `${year}-02`) return [];
+    throw new Error(`ODEPA no entrega el archivo de ${year}`);
+  }
   const days = new Map();
   for await (const quote of parseWholesale(stream)) {
     if (quote.date < since || !productByOdepa.has(quote.product)) continue;
@@ -68,10 +73,9 @@ async function readConsumer(history, today) {
 export async function seed(history, today) {
   history.state = { pages: history.state?.pages ?? {}, bulletin: null, week: null };
   for (let year = FIRST_YEAR; year <= Number(today.slice(0, 4)); year += 1) {
-    const days = await readYear(year);
-    if (!days && year < Number(today.slice(0, 4))) throw new Error(`ODEPA no entrega el archivo de ${year}`);
-    for (const [, byMarket] of days ?? []) for (const quotes of byMarket.values()) history.add(quotes);
-    console.log(`${year}: ${days?.length ?? 0} días`);
+    const days = await readYear(year, today);
+    for (const [, byMarket] of days) for (const quotes of byMarket.values()) history.add(quotes);
+    console.log(`${year}: ${days.length} días`);
   }
   await readConsumer(history, today);
   history.state.week = today;
@@ -84,7 +88,7 @@ export async function seed(history, today) {
 export async function week(history, today) {
   const since = new Date(Date.parse(today) - CORRECTED_DAYS * 86_400_000).toISOString().slice(0, 10);
   for (let year = Number(since.slice(0, 4)); year <= Number(today.slice(0, 4)); year += 1) {
-    for (const [date, byMarket] of (await readYear(year, since)) ?? []) for (const [market, quotes] of byMarket) {
+    for (const [date, byMarket] of await readYear(year, today, since)) for (const [market, quotes] of byMarket) {
       if (date > today || combine(quotes).length < history.count(market, date) * 0.6) continue;
       history.drop(market, date);
       history.add(quotes);
@@ -104,7 +108,7 @@ export function readSheets(history, { sheets, unknown }, today, { asked = false 
     const prices = combine(inCatalog(quotes).map((quote) => ({ ...quote, market, date })));
     if (!prices.length) continue;
     if (tooOld(date, toDay(today))) {
-      if (asked) notes.push(`${kind} de ${market} (${date}): tiene más de una semana, la recupera --week`);
+      if (asked) notes.push(`${kind} de ${market} (${date}): ${TOO_OLD}`);
       continue;
     }
     const problem = sheetProblem({ market, kind, date, prices }, history, toDay(today));
@@ -115,9 +119,10 @@ export function readSheets(history, { sheets, unknown }, today, { asked = false 
 }
 
 /** What somebody should look at, or null. One place for it: a later run without news must not clear a failure. */
-export function pending({ notes, week: read }, today) {
+export function pending({ notes, week: read, pages }, today) {
   const late = read && toDay(today) - toDay(read) > WEEK_DAYS ? [`La lectura semanal no termina desde el ${read}`] : [];
-  return [...(notes ?? []), ...late].join(". ") || null;
+  const gone = Object.keys(pages ?? {}).filter((page) => !drawable(page));
+  return [...(notes ?? []), ...late, ...(gone.length ? [`Esta versión del sitio no tiene páginas ya publicadas: ${gone.join(", ")}`] : [])].join(". ") || null;
 }
 
 async function main() {
@@ -145,7 +150,7 @@ async function main() {
       }
     }
     if (changed) {
-      history.state.notes = values.render || values.week ? history.state.notes ?? [] : notes;
+      history.state.notes = values.render || values.week ? (history.state.notes ?? []).filter((note) => !(values.week && note.endsWith(TOO_OLD))) : notes;
       const status = { revisado: now.toISOString(), problema: pending(history.state, today) };
       const { files, model } = await renderSection({ history, frame, today, status });
       // In this order: if the pages cannot be written, the next run reads the same bulletin again.

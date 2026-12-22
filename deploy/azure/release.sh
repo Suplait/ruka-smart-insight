@@ -65,7 +65,12 @@ if [[ -n ${RUKA_ORIGIN_IP:-} ]]; then
   prices=200
   [[ -e $root/current/scripts/prices ]] || prices=404
   if [[ $(probe /) != 200 || $(probe /proveedores) != 200 || $(probe /webinar) != 410 || $(probe /precios-mayoristas/papa) != "$prices" ]]; then
-    if [[ -n $previous ]]; then swap "$previous"; else unlink "$root/current"; fi
+    if [[ -n $previous ]]; then
+      swap "$previous"
+      render_prices "$root/$previous" || echo "The price pages keep the frame of the release that failed." >&2
+    else
+      unlink "$root/current"
+    fi
     echo "Origin smoke check failed. Release was reverted." >&2
     exit 1
   fi
