@@ -19,7 +19,7 @@ Ruka conecta información de plataformas como SII, ERP, POS, planillas, correo y
 - [Costos y margen](https://www.ruka.ai/productos/panel-control): Ruka costea cada producto o receta con los precios de las facturas de compra y muestra el margen contra el precio de venta.
 - [Stock e inventario](https://www.ruka.ai/productos/stock): Ruka calcula el inventario teórico con compras y consumos, y lo compara con los conteos físicos.
 - [Integraciones](https://www.ruka.ai/integraciones): sistemas y fuentes con los que Ruka puede trabajar, incluyendo SII, ERP, POS, archivos y desarrollos propios.
-- [Precios mayoristas de hoy](https://www.ruka.ai/precios-mayoristas): precio diario de frutas y verduras en los mercados mayoristas de Chile, con datos de ODEPA. Una página por producto y por mercado; cada una tiene versión Markdown agregando .md. Los datos completos están en https://www.ruka.ai/precios-mayoristas/hoy.csv y el método en https://www.ruka.ai/precios-mayoristas/datos.
+- [Precios mayoristas de hoy](https://www.ruka.ai/precios-mayoristas): precio diario de frutas y verduras en los mercados mayoristas de Chile, con datos de ODEPA. Una página por producto y por mercado; cada una tiene versión Markdown agregando .md. Los precios del último día están en https://www.ruka.ai/precios-mayoristas/hoy.csv; la historia desde 2023 de cada producto, en /precios-mayoristas/<producto>.csv (por ejemplo, https://www.ruka.ai/precios-mayoristas/papa.csv); y el método, en https://www.ruka.ai/precios-mayoristas/datos.
 - [Precios](https://www.ruka.ai/#precios): planes estándar de Ruka según el volumen mensual de documentos, publicados en la página principal.
 - [Política de privacidad](https://www.ruka.ai/privacy)
 - [Términos y condiciones](https://www.ruka.ai/terms)

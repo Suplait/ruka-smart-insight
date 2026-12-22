@@ -9,9 +9,16 @@ import { productPage } from "./product-page.mjs";
 import { dataPage, hubPage, marketPage } from "./section-pages.mjs";
 
 const COLUMNS = ["fecha", "mercado", "producto", "variedad", "calidad", "unidad", "precio_promedio_con_iva", "precio_minimo_con_iva", "precio_maximo_con_iva", "precio_por_kilo_o_unidad", "medida"];
+/** The market of most references: without it the section is not up to date, whatever the others say. */
+const REFERENCE = "lo-valledor";
+/** Whether this version of the catalog can draw a page. After going back to an older release some may be unknown. */
+const drawable = (path) => {
+  const name = path.slice(SECTION.length + 1);
+  return !name || name === "datos" || productBySlug.has(name) || marketBySlug.has(name.replace(/^mercado\//, ""));
+};
 /** A cell that starts like a formula is kept as text when a spreadsheet opens the file. */
 const cell = (value) => {
-  const text = String(value ?? "").replace(/^([=+@\t])/, "'$1");
+  const text = String(value ?? "").replace(/^([=+@\t-])/, "'$1");
   return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
 const csv = (rows) => `\ufeff${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
@@ -45,6 +52,8 @@ export async function renderSection({ history, frame, today, status }) {
     files.set(`html/${name ? `${name}/` : ""}index.html`, document_(frame.html, page, frame.site));
     files.set(`md/${name || "index"}.md`, markdown(page, ORIGIN));
   }
+  // A page of a newer release keeps its record, so it returns with it; the others go on.
+  for (const path of Object.keys(pages)) if (!drawable(path)) next[path] = pages[path];
   const lost = Object.keys(pages).filter((path) => !next[path]);
   if (lost.length) throw new Error(`Faltarían páginas ya publicadas: ${lost.join(", ")}`);
   for (const item of model.items) files.set(`html/${item.product.slug}.csv`, csv([COLUMNS.slice(0, 7), ...historyRows(item)]));
@@ -56,7 +65,7 @@ export async function renderSection({ history, frame, today, status }) {
   }
   files.set("html/hoy.csv", csv([COLUMNS, ...current]));
   files.set("html/sitemap.xml", sitemap(all));
-  files.set("html/estado.json", `${JSON.stringify({ ...status, fecha: model.latest })}\n`);
+  files.set("html/estado.json", `${JSON.stringify({ ...status, fecha: toIso(model.lastDays.get(REFERENCE) ?? 0) })}\n`);
   history.state.pages = next;
   return { files, model };
 }

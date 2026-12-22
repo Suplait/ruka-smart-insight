@@ -46,15 +46,16 @@ function position(days, day) {
 }
 
 /**
- * A price more than twice or under half of what the series showed in its last five days is usually a typing error. It
- * waits, and enters once another day within a week confirms the new level.
+ * A price more than three times or under a third of what the series showed in its last five days is usually a typing
+ * error. It waits, and enters once another day within a week confirms the new level. In 2023-2026, three out of four of
+ * the prices that only doubled or halved turned out to be true.
  */
 function plausible(series, at, day, price) {
   const recent = [];
   for (let index = at - 1; index >= 0 && recent.length < 5 && series.days[index] >= day - 14; index -= 1) recent.push(series.prices[index]);
   if (recent.length < 3) return true;
   const ratio = price / median(recent);
-  if (ratio <= 2 && ratio >= 0.5) return true;
+  if (ratio <= 3 && ratio >= 1 / 3) return true;
   return (series.held ?? []).some(([held, value]) => held < day && day - held <= 7 && price / value < 1.3 && price / value > 0.77);
 }
 

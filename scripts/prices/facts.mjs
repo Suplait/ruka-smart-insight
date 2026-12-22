@@ -46,18 +46,21 @@ export function productFacts(item) {
   const each = apart ? `${pesos(item.each)} ${kind.per}` : "";
   const date = fullDate(item.date);
   const be = plural ? "están" : "está";
+  // «Hoy» only names a price of these days; out of season the page says when it was.
+  const now = item.today ? " hoy" : "";
 
   const sale = saleOf(item.unit, spec);
   const comma = sale.includes(", ") ? "," : "";
   const price = `${capital(sale)}${comma} se vendió en promedio a ${pesos(item.price)} ${at} el ${longDay(item.date)} de ${item.date.slice(0, 4)}, con IVA.${apart ? ` ${item.size.size > 1 ? "Son" : "Equivale a"} ${each}.` : ""}`;
-  const year = item.year && (moved(item.year.ratio) ? `Es un ${moreOrLess(item.year.ratio)} que en las mismas fechas de ${item.year.date.slice(0, 4)}.` : `Cuesta lo mismo que en las mismas fechas de ${item.year.date.slice(0, 4)}.`);
-  const before = item.normal && `En estas semanas de ${list(item.normal.years.map(String))} costó ${item.normal.high / item.normal.low > 1.1 ? `entre ${pesos(item.normal.low)} y ${pesos(item.normal.high)}; lo habitual fue ${pesos(item.normal.price)}` : `cerca de ${pesos(item.normal.price)}`}.`;
-  const normal = item.normal && `${capital(words.the)} ${name} ${be} ${verdictWord(item.normal.verdict, product)} para la fecha. ${plural ? before.replace(" costó ", " costaron ") : before}`;
+  const year = item.year && (moved(item.year.ratio) ? `Es un ${moreOrLess(item.year.ratio)} que en las mismas fechas de ${item.year.year}.` : `Cuesta lo mismo que en las mismas fechas de ${item.year.year}.`);
+  // The middle price of each year, not the lowest and highest price seen: those are wider.
+  const before = item.normal && `En estas semanas de ${list(item.normal.years.map(String))} su precio típico fue de ${item.normal.high / item.normal.low > 1.1 ? `${pesos(item.normal.low)} a ${pesos(item.normal.high)}, según el año; lo habitual fue ${pesos(item.normal.price)}` : `unos ${pesos(item.normal.price)}`}.`;
+  const normal = item.normal && `${capital(words.the)} ${name} ${be} ${verdictWord(item.normal.verdict, product)} para la fecha. ${before}`;
 
   const same = item.markets.filter((row) => row.match === "igual");
   const cheapest = same.length >= 2 ? same[0] : null;
   return {
-    name, words, plural, spec, sale, unit, theUnit, at, kind, apart, each, date, be,
+    name, words, plural, spec, sale, unit, theUnit, at, kind, apart, each, date, be, now,
     sentences: { price, year: year || "", normal: normal || "" },
     same, cheapest,
     variety: varietyName(item.variety, product),
@@ -65,14 +68,24 @@ export function productFacts(item) {
   };
 }
 
-/** The three cheapest and the three dearest months, in the order of the year. Under 5% there is nothing to plan with. */
+/**
+ * The three cheapest and the three dearest months, in the order of the year: only the ones that went the same way in
+ * three of every four years. Under 5% there is nothing to plan with.
+ */
 export function monthNames(calendar) {
   if (!calendar) return { cheap: [], dear: [] };
-  const known = calendar.months.filter((month) => month.ratio !== null);
+  const known = calendar.months.filter((month) => month.ratio !== null && month.steady >= 0.75);
   const order = [...known].sort((a, b) => a.ratio - b.ratio);
   const names = (chosen) => known.filter((month) => chosen.includes(month)).map((month) => month.name);
   return { cheap: names(order.slice(0, 3).filter((month) => month.ratio <= -0.05)), dear: names(order.slice(-3).filter((month) => month.ratio >= 0.05)) };
 }
+
+/** «De 2023 a 2026», or each year when one is missing in between. */
+export const spanOf = ({ years }) => (years[years.length - 1] - years[0] === years.length - 1 ? `De ${years[0]} a ${years[years.length - 1]}` : `En ${list(years.map(String))}`);
+/** «cuesta», or «cuestan las cien unidades». */
+export const costs = (unit) => (unitWithArticle(unit).startsWith("las ") ? "cuestan" : "cuesta");
+/** People look for «el saco de papas», in plural, when what is sold holds many. */
+export const manyOf = (item) => (/^\$\/(saco|malla|caja|bandeja|bins)\b/.test(item.unit) && item.product.category !== "hierba" ? item.product.plural : item.product.name);
 
 /** Questions people type, answered with today's numbers. Only the ones the data can answer. */
 export function productQuestions(item, facts) {
@@ -80,11 +93,11 @@ export function productQuestions(item, facts) {
   const { name, words, sale, unit, theUnit, at, kind, apart, date } = facts;
   const questions = [];
   if (apart && kind) questions.push({
-    question: `¿Cuánto cuesta ${kind.the} de ${name} hoy?`,
-    answer: `Al por mayor, ${pesos(item.each)} ${kind.per} con IVA, según ${sale} ${at} (${date}). Es un precio de volumen: en la feria o el supermercado pagas más.`,
+    question: `¿Cuánto cuesta ${kind.the} de ${name}${facts.now}?`,
+    answer: `Al por mayor, ${pesos(item.each)} ${kind.per} con IVA, según ${sale} ${at} (${date}). Es un precio de volumen.`,
   });
   questions.push({
-    question: `¿Cuánto cuesta ${saleOf(item.unit, name)}?`,
+    question: `¿Cuánto ${costs(item.unit)} ${saleOf(item.unit, manyOf(item))}?`,
     answer: `${pesos(item.price)} en promedio ${at}, con IVA (${date}). ${item.min < item.max ? `Ese día se vendió entre ${pesos(item.min)} y ${pesos(item.max)}, según el vendedor y la calidad del lote. ` : ""}Sin IVA son ${pesos(item.price / IVA)}.`,
   });
   if (item.normal) questions.push({
@@ -98,7 +111,7 @@ export function productQuestions(item, facts) {
   const { cheap, dear } = monthNames(item.calendar);
   if (cheap.length) questions.push({
     question: `¿En qué mes ${facts.plural ? "bajan" : "baja"} ${words.the} ${name}?`,
-    answer: `Entre ${item.calendar.years[0]} y ${item.calendar.years[item.calendar.years.length - 1]}, ${facts.plural ? "estuvieron más baratos" : product.gender === "f" ? "estuvo más barata" : "estuvo más barato"} en ${list(cheap)}${dear.length ? ` y más ${facts.plural ? "caros" : product.gender === "f" ? "cara" : "caro"} en ${list(dear)}` : ""}. Es lo que pasó en promedio: cada año cambia con la cosecha.`,
+    answer: `${spanOf(item.calendar)}, ${facts.plural ? "estuvieron más baratos" : product.gender === "f" ? "estuvo más barata" : "estuvo más barato"} en ${list(cheap)}${dear.length ? ` y más ${facts.plural ? "caros" : product.gender === "f" ? "cara" : "caro"} en ${list(dear)}` : ""}. Se repitió en al menos tres de cada cuatro años, pero la cosecha puede cambiarlo.`,
   });
   questions.push({
     question: "¿Estos precios incluyen IVA?",

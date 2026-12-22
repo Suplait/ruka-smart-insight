@@ -1,16 +1,20 @@
 // @vitest-environment node
-import { mkdtemp, readFile, readdir, readlink, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, readlink, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { markets, products } from "../../scripts/prices/catalog.mjs";
 import { sheetProblem } from "../../scripts/prices/checks.mjs";
 import { fillStore } from "../../scripts/prices/fixture.mjs";
+import { ticks } from "../../scripts/prices/chart.mjs";
+import { monthNames, productQuestions, productFacts } from "../../scripts/prices/facts.mjs";
 import { combine, record, toDay } from "../../scripts/prices/history.mjs";
+import { buildModel, readPrice } from "../../scripts/prices/model.mjs";
 import { parseBulletin, parseWholesale } from "../../scripts/prices/odepa.mjs";
 import { renderSection } from "../../scripts/prices/render.mjs";
 import { History, publish } from "../../scripts/prices/store.mjs";
 import { pricesTemplate } from "../../scripts/prices/template.mjs";
-import { readSheets } from "../../scripts/prices/update.mjs";
+import { pending, readSheets } from "../../scripts/prices/update.mjs";
 import { trouble } from "../../scripts/prices/watch.mjs";
 import { BODY_MARK, HEAD_MARK } from "../../scripts/prices/layout.mjs";
 
@@ -101,7 +105,13 @@ describe("what enters the history", () => {
     expect(combine([{ ...quote(TODAY, 100), volume: 30 }, { ...quote(TODAY, 200), volume: 10, max: 250 }])).toMatchObject([{ avg: 125, min: 100, max: 250, volume: 40 }]);
   });
 
-  it("holds a price that doubles until another day confirms it", () => {
+  it("lets a real rise in, also when the price doubles", () => {
+    const product = new Map();
+    for (const day of ["14", "15", "16", "17"]) record(product, quote(`2026-12-${day}`, 10000));
+    expect(record(product, quote("2026-12-18", 23500))).toBe(true);
+  });
+
+  it("holds a price ten times higher until another day confirms it", () => {
     const product = new Map();
     for (const day of ["14", "15", "16", "17"]) expect(record(product, quote(`2026-12-${day}`, 10000))).toBe(true);
     expect(record(product, quote("2026-12-18", 100000))).toBe(false);
@@ -135,6 +145,89 @@ describe("what enters the history", () => {
     expect(notes).toEqual(["Hortalizas de arica (2026-12-28): tiene fecha futura"]);
     expect(history.count("talca", TODAY)).toBe(1);
     expect(history.count("concepcion", "2026-10-01")).toBe(0);
+    // Asked for by hand, a sheet that is too old is not left out in silence.
+    expect(readSheets(history, parseBulletin(workbook([sheet("Hortalizas_Vega Monumental", "2026-10-01", rows)])), TODAY, { asked: true })).toEqual(["Hortalizas de concepcion (2026-10-01): tiene más de una semana, la recupera --week"]);
+  });
+});
+
+describe("what a price says", () => {
+  /** One price every weekday since 2023, from the date it is given. */
+  const series = (price: (iso: string) => number, last: string) => {
+    const days: number[] = [];
+    for (let day = toDay("2023-01-02"); day <= toDay(last); day += 1) if (![2, 3].includes(day % 7)) days.push(day);
+    return { market: "lo-valledor", variety: "Asterix", quality: "Primera", unit: "$/saco 25 kilos", days, prices: days.map((day) => price(new Date(day * 86_400_000).toISOString().slice(0, 10))), detail: [] };
+  };
+
+  it("names the right years on the last days of December", () => {
+    for (const day of ["2026-12-30", "2026-12-31", "2027-01-04"]) {
+      const { year, normal } = readPrice(series(() => 1000, day), toDay(day));
+      const now = Number(day.slice(0, 4));
+      expect(year?.year, day).toBe(now - 1);
+      expect(normal?.years, day).toEqual([now - 3, now - 2, now - 1]);
+    }
+  });
+
+  it("draws an axis when the price never moved", () => {
+    const marks = ticks(10000, 10000);
+    expect(marks[0]).toBeLessThan(10000);
+    expect(marks[marks.length - 1]).toBeGreaterThanOrEqual(10000);
+    expect(ticks(0, 0).length).toBeGreaterThan(1);
+  });
+
+  it("only names the months that repeat almost every year", () => {
+    const month = (name: string, ratio: number, steady: number) => ({ name, ratio, steady });
+    expect(monthNames({ months: [month("enero", -0.3, 1), month("febrero", -0.4, 0.5), month("marzo", 0.2, 0.75), month("abril", 0.5, 0.5), month("mayo", 0.02, 1)], years: [] })).toEqual({ cheap: ["enero"], dear: ["marzo"] });
+  });
+
+  it("does not call «hoy» a price of another season", async () => {
+    const history = await fillStore(await folder(), TODAY);
+    const papa = history.products.get("papa");
+    // Every market stopped reporting it in September.
+    for (const item of papa.values()) {
+      const keep = item.days.filter((day: number) => day <= toDay("2026-09-01")).length;
+      item.days.length = item.prices.length = keep;
+      item.detail = [];
+    }
+    history.state.pages["/precios-mayoristas/papa"] = { hash: "x", published: "2026-08-01", modified: "2026-08-01" };
+    const { files, model } = await renderSection({ history, frame, today: TODAY, status });
+    const item = model.items.find(({ product }: { product: { slug: string } }) => product.slug === "papa");
+    expect([item.fresh, item.today, item.week, item.normal]).toEqual([false, false, null, null]);
+    const text = files.get("md/papa.md")!;
+    expect(text).not.toMatch(/\bhoy\b|para la fecha/);
+    expect(text).toMatch(/1 de septiembre de 2026/);
+    expect(files.get("html/papa/index.html")).toContain("<title>Precio de la papa en Chile");
+    expect(files.get("md/tomate.md")).toMatch(/Precio del tomate hoy/);
+  });
+
+  it("leaves a market that stopped reporting for one that still does", async () => {
+    const history = await fillStore(await folder(), TODAY);
+    for (const all of history.products.values()) for (const item of all.values()) if (item.market === "lo-valledor") {
+      const keep = item.days.filter((day: number) => day <= toDay("2026-12-01")).length;
+      item.days.length = item.prices.length = keep;
+    }
+    // Asparagus is the one product here whose list of references goes on to a market that still reports.
+    const asparagus = history.products.get("esparragos");
+    const talca = [...asparagus.values()].find((item: { market: string }) => item.market === "talca");
+    asparagus.set("la-calera", { ...talca, market: "la-calera" });
+    const model = await buildModel({ load: (slug: string) => history.series(slug), consumer: history.consumer, ...history.days() });
+    const item = model.items.find(({ product }: { product: { slug: string } }) => product.slug === "esparragos");
+    expect([item.market, item.fresh, item.today]).toEqual(["la-calera", true, true]);
+    history.state.pages = Object.fromEntries(products.map(({ slug }: { slug: string }) => [`/precios-mayoristas/${slug}`, { hash: "x", published: TODAY, modified: TODAY }]));
+    const { files } = await renderSection({ history, frame, today: TODAY, status });
+    // The watch looks at this date: the others reporting must not hide that the reference is missing.
+    expect(JSON.parse(files.get("html/estado.json")!).fecha).toBe("2026-12-01");
+  });
+
+  it("promises nothing about shops in the price of a kilo", async () => {
+    const history = await fillStore(await folder(), TODAY);
+    const model = await buildModel({ load: (slug: string) => history.series(slug), consumer: history.consumer, ...history.days() });
+    for (const item of model.items) for (const { answer } of productQuestions(item, productFacts(item))) expect(answer).not.toMatch(/supermercado pagas más/);
+  });
+
+  it("keeps a failure in sight until it is solved", () => {
+    expect(pending({ notes: [], week: "2026-12-18" }, "2026-12-25")).toBeNull();
+    expect(pending({ notes: [], week: "2026-12-18" }, "2026-12-28")).toMatch(/semanal no termina desde el 2026-12-18/);
+    expect(pending({ notes: ["Hoja desconocida: X"], week: null }, TODAY)).toBe("Hoja desconocida: X");
   });
 });
 
@@ -191,9 +284,43 @@ describe("what gets published", () => {
   });
 
   it("never drops a page that is already public", async () => {
-    history.state.pages["/precios-mayoristas/mercado/inventado"] = { hash: "x", published: TODAY, modified: TODAY };
+    const silent = markets.find(({ slug }: { slug: string }) => !history.days().lastDays.has(slug))!.slug;
+    history.state.pages[`/precios-mayoristas/mercado/${silent}`] = { hash: "x", published: TODAY, modified: TODAY };
     await expect(renderSection({ history, frame, today: TODAY, status })).rejects.toThrow(/Faltarían páginas/);
-    delete history.state.pages["/precios-mayoristas/mercado/inventado"];
+    delete history.state.pages[`/precios-mayoristas/mercado/${silent}`];
+  });
+
+  it("goes on after returning to a release without some page, and remembers it", async () => {
+    const newer = { hash: "x", published: TODAY, modified: TODAY };
+    history.state.pages["/precios-mayoristas/producto-de-otra-version"] = newer;
+    const { files } = await renderSection({ history, frame, today: TODAY, status });
+    expect(history.state.pages["/precios-mayoristas/producto-de-otra-version"]).toEqual(newer);
+    expect(files.get("html/sitemap.xml")).not.toContain("producto-de-otra-version");
+    delete history.state.pages["/precios-mayoristas/producto-de-otra-version"];
+  });
+
+  it("hides from session recordings what somebody pays", () => {
+    const html = first.files.get("html/papa/index.html")!;
+    expect(html).toMatch(/<div class="[^"]*pm-check"[^>]*data-clarity-mask="true"/);
+  });
+
+  it("starts again over damaged files without forgetting which pages are public", async () => {
+    const broken = await folder();
+    const before = await fillStore(broken, TODAY);
+    before.state.pages = { "/precios-mayoristas/papa": { hash: "x", published: TODAY, modified: TODAY } };
+    await before.save();
+    await writeFile(path.join(broken, "datos/productos/papa.json"), "{");
+    await expect(History.open(broken)).rejects.toThrow();
+    const again = await History.open(broken, { empty: true });
+    expect(again.series("tomate")).toEqual([]);
+    expect(Object.keys(again.state.pages)).toEqual(["/precios-mayoristas/papa"]);
+  });
+
+  it("does not publish active text that came in a name", () => {
+    const [{ quotes }] = parseBulletin(workbook([sheet("Hortalizas_Agronor", TODAY, [["Papa", "[Compra](https://malo.example)<script>", "=1+1|x", 10, 5000, 4000, 4500, `$/saco 25 kilos ${"x".repeat(90)}`, ""]])])).sheets;
+    expect(quotes[0].variety).toBe("Compra(https//malo.example)script");
+    expect(quotes[0].quality).toBe("11x");
+    expect(quotes[0].unit.length).toBeLessThanOrEqual(60);
   });
 
   it("publishes whole versions and keeps three", async () => {

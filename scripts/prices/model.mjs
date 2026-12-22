@@ -9,9 +9,12 @@ import { MONTHS, qualityName } from "./words.mjs";
  * the page says so.
  */
 export const RULES = {
-  /** A price older than this many days is not «el precio de hoy» of any line. */
-  fresh: 10,
-  /** The reference waits this long for its own market before moving to the next one, so the chart does not jump every day. */
+  /** With an older price the page only says when it was: no change, no verdict and no comparison among markets. */
+  fresh: 7,
+  /**
+   * The reference waits this long for its own market before moving to the next one, so the chart does not jump every
+   * day. It is also how old a price can be on a page that says «hoy».
+   */
   patience: 3,
   /** Working window for comparing markets among themselves. */
   sameWeek: 7,
@@ -69,24 +72,32 @@ function change(series, price, day, back, slack) {
   return before && { ratio: price / before[1] - 1, price: before[1], date: toIso(before[0]) };
 }
 
-/** Same series, same weeks of earlier years. */
+/** Same series, same weeks of earlier years. The year is counted back from today: 364 days before 31 December is 1 January. */
 function earlierYears(series, day, slack, minimum) {
+  const now = Number(toIso(day).slice(0, 4));
   const years = [];
   for (let back = 1; back <= 3; back += 1) {
     const prices = between(series, yearsAgo(day, back) - slack, yearsAgo(day, back) + slack).map(([, price]) => price);
-    if (prices.length >= minimum) years.push({ year: Number(toIso(yearsAgo(day, back)).slice(0, 4)), price: median(prices) });
+    if (prices.length >= minimum) years.push({ year: now - back, price: median(prices) });
   }
   return years;
 }
 
-/** What a price means today: against last week, last month, last year and the same dates of earlier years. */
+/** What the same weeks used to cost: the middle of three years, each one read by its own middle price. */
+function usual(series, day) {
+  const years = earlierYears(series, day, 14, 4);
+  if (years.length < 2) return null;
+  const prices = years.map((year) => year.price);
+  return { price: median(prices), low: Math.min(...prices), high: Math.max(...prices), years: years.map(({ year }) => year).reverse() };
+}
+
+/** What a price means today: against last week, last year and the same dates of earlier years. */
 export function readPrice(series, day) {
   const price = priceAt(series, day);
   const detail = series.detail.find(([seen]) => seen === day);
-  const [lastYear] = earlierYears(series, day, 10, 3).filter(({ year }) => year === Number(toIso(yearsAgo(day, 1)).slice(0, 4)));
-  const years = earlierYears(series, day, 14, 4);
-  const normal = years.length >= 2 ? median(years.map((year) => year.price)) : null;
-  const ratio = normal && price / normal - 1;
+  const lastYear = earlierYears(series, day, 10, 3).find(({ year }) => year === Number(toIso(day).slice(0, 4)) - 1);
+  const normal = usual(series, day);
+  const ratio = normal && price / normal.price - 1;
   return {
     price,
     min: detail?.[1] ?? price,
@@ -95,9 +106,8 @@ export function readPrice(series, day) {
     date: toIso(day),
     day,
     week: change(series, price, day, 7, 2),
-    month: change(series, price, day, 28, 4),
-    year: lastYear ? { ratio: price / lastYear.price - 1, price: Math.round(lastYear.price), date: toIso(yearsAgo(day, 1)) } : null,
-    normal: normal ? { price: Math.round(normal), low: Math.round(Math.min(...years.map((year) => year.price))), high: Math.round(Math.max(...years.map((year) => year.price))), ratio, years: years.map(({ year }) => year).reverse(), verdict: ratio > RULES.normal ? "caro" : ratio < -RULES.normal ? "barato" : "normal" } : null,
+    year: lastYear ? { ratio: price / lastYear.price - 1, price: Math.round(lastYear.price), year: lastYear.year } : null,
+    normal: normal ? { price: Math.round(normal.price), low: Math.round(normal.low), high: Math.round(normal.high), ratio, years: normal.years, verdict: ratio > RULES.normal ? "caro" : ratio < -RULES.normal ? "barato" : "normal" } : null,
   };
 }
 
@@ -106,7 +116,8 @@ const lineSeries = (all, line) => all.filter((series) => series.market === line.
 
 /**
  * The reference of a product today. Lines are tried in their fixed order: the first with a price from the last days of
- * its market, then the freshest one within ten days, then the last price known (out of season).
+ * its market, then the freshest one of the week, then the last price known (out of season). A market that stopped
+ * reporting does not hold the reference: the week counts from the last day of any market.
  */
 export function pickReference(product, all, lastDays) {
   const options = product.lines.map((line) => {
@@ -120,8 +131,10 @@ export function pickReference(product, all, lastDays) {
     return { line, series: today[0], siblings: series.filter((item) => item !== today[0]), day, behind: (lastDays.get(line.market) ?? day) - day };
   }).filter(Boolean);
   if (!options.length) return null;
-  const current = options.find(({ behind }) => behind <= RULES.patience) ?? [...options].sort((a, b) => a.behind - b.behind)[0];
-  return { ...current, fresh: current.behind <= RULES.fresh };
+  const latest = Math.max(...lastDays.values());
+  const recent = options.filter(({ day }) => latest - day <= RULES.fresh);
+  const current = recent.find(({ behind }) => behind <= RULES.patience) ?? [...recent].sort((a, b) => a.behind - b.behind)[0] ?? [...options].sort((a, b) => b.day - a.day)[0];
+  return { ...current, fresh: recent.length > 0, today: latest - current.day <= RULES.patience };
 }
 
 /** One price per day of a line. The reference grade counts first; the days without it take the sibling with most volume. */
@@ -132,19 +145,21 @@ function lineDays(reference) {
   return [...days].sort((a, b) => a[0] - b[0]).map(([day, [price, quality]]) => ({ day, price, quality }));
 }
 
-/** Weekly points of the last year and, behind them, the range of the same weeks of the three years before. */
-function chartData(days, day, product) {
+/**
+ * Prices of the last year and, behind them, the same weeks of the three years before: the cheapest year, the dearest and
+ * what was usual. The last weeks read the grade of today, as the text of the page does; before its season, all of them.
+ */
+function chartData(days, day, product, series) {
   const start = day - 364;
   const inYear = days.filter((point) => point.day >= start && point.day <= day);
+  const line = { days: days.map((point) => point.day), prices: days.map((point) => point.price) };
   const band = [];
-  for (let week = start; week <= day; week += 7) {
-    const years = [];
-    for (let back = 1; back <= 3; back += 1) {
-      const center = yearsAgo(week, back);
-      const prices = days.filter((point) => Math.abs(point.day - center) <= 10).map((point) => point.price);
-      if (prices.length >= 3) years.push(median(prices));
-    }
-    if (years.length >= 2) band.push([week, Math.round(Math.min(...years)), Math.round(Math.max(...years))]);
+  // Backwards, to change of grade once at most: going back and forth would draw jumps that no price made.
+  let own = series;
+  for (let week = day; week >= start; week -= 7) {
+    if (own !== line && !usual(own, week)) own = line;
+    const before = usual(own, week);
+    if (before) band.unshift([week, Math.round(before.low), Math.round(before.high), Math.round(before.price)]);
   }
   const weeks = new Map();
   for (const point of days) {
@@ -161,7 +176,10 @@ function chartData(days, day, product) {
   };
 }
 
-/** Months in which the product is usually cheaper or dearer, against the median of its own year. */
+/**
+ * Months in which the product is usually cheaper or dearer, against the median of its own year. `steady` is the share
+ * of years that went the same way: one strange year moves an average, not a custom.
+ */
 function calendar(days, day) {
   const years = new Map();
   const lastYear = Number(toIso(day).slice(0, 4));
@@ -172,10 +190,12 @@ function calendar(days, day) {
     years.get(year)[month - 1].push(price);
   }
   const usable = [...years].filter(([, months]) => months.filter((prices) => prices.length >= 3).length >= 10);
-  if (usable.length < 2) return null;
+  if (usable.length < 3) return null;
   const months = MONTHS.map((name, month) => {
     const ratios = usable.filter(([, all]) => all[month].length >= 3).map(([, all]) => median(all[month]) / median(all.filter((prices) => prices.length >= 3).map((prices) => median(prices))) - 1);
-    return { name, ratio: ratios.length >= 2 ? mean(ratios) : null, spread: ratios.length >= 2 ? [Math.min(...ratios), Math.max(...ratios)] : null };
+    if (ratios.length < 3) return { name, ratio: null, steady: 0 };
+    const ratio = mean(ratios);
+    return { name, ratio, steady: ratios.filter((each) => each * ratio > 0).length / ratios.length };
   });
   if (months.filter(({ ratio }) => ratio !== null).length < 10) return null;
   return { months, years: usable.map(([year]) => year) };
@@ -240,10 +260,10 @@ export function marketRows(all, market, lastDay, slack = 0) {
   }).sort((a, b) => grade(a.quality) - grade(b.quality) || b.volume - a.volume || a.price - b.price);
 }
 
-/** Street market and supermarket of Santiago, for the same variety when ODEPA follows it. */
+/** Street market and supermarket of Santiago against a wholesale price of Santiago, for the same variety when ODEPA follows it. */
 function shelf(product, reference, consumer, day) {
   const own = measure(reference.series.unit);
-  if (!own || !consumer) return null;
+  if (!own || !consumer || marketBySlug.get(reference.series.market).city !== "Santiago") return null;
   const kind = product.piece && own.kind !== "kilo" ? product.piece : own.kind;
   if (!["kilo", "unidad"].includes(kind)) return null;
   const items = Object.entries(consumer.items).filter(([key]) => {
@@ -264,7 +284,11 @@ function shelf(product, reference, consumer, day) {
   const feria = read("feria");
   const supermercado = read("supermercado");
   if (!feria && !supermercado) return null;
-  return { kind, wholesale: priceAt(reference.series, reference.day) / own.size, feria: feria ?? null, supermercado: supermercado ?? null, sameVariety: sameVariety.length > 0 || variety === PLAIN_VARIETY };
+  // Those two are a whole week, some days old: the wholesale price has to be of that same week.
+  const week = toDay((supermercado ?? feria).week);
+  const same = between(reference.series, week - 6, week).map(([, price]) => price);
+  const wholesale = same.length ? { price: median(same) / own.size, week: toIso(week) } : { price: priceAt(reference.series, reference.day) / own.size, week: null };
+  return { kind, wholesale, feria: feria ?? null, supermercado: supermercado ?? null, sameVariety: sameVariety.length > 0 || variety === PLAIN_VARIETY };
 }
 
 /** Whether a product has enough recent data to deserve a page, and of which kind. */
@@ -293,6 +317,7 @@ export function publishable(all, calendarDays) {
  */
 export async function buildModel({ load, consumer, lastDays, calendarDays, published = [] }) {
   const known = new Set(published);
+  const latest = Math.max(...lastDays.values());
   const items = [];
   const marketTables = new Map(markets.map(({ slug }) => [slug, []]));
   for (const product of products) {
@@ -306,22 +331,24 @@ export async function buildModel({ load, consumer, lastDays, calendarDays, publi
     if (!kind && !known.has(product.slug)) continue;
     const reference = pickReference(product, all, lastDays);
     if (!reference) continue;
-    const { series, day, fresh } = reference;
+    const { series, day, fresh, today } = reference;
     const days = lineDays(reference);
     const size = measure(series.unit);
     const reading = readPrice(series, day);
+    // «Está cara para la fecha» about a price of another season would be false.
+    if (!fresh) Object.assign(reading, { week: null, year: null, normal: null });
     const lastYear = days.filter((point) => point.day > day - 365 && point.day <= day);
     const ordered = [...lastYear].sort((a, b) => a.price - b.price);
     items.push({
-      product, kind: kind ?? "fuera de temporada", fresh,
+      product, kind: kind ?? "fuera de temporada", fresh, today, latest: toIso(latest),
       market: series.market, variety: series.variety, quality: series.quality, unit: series.unit, size,
       ...reading,
       each: size ? reading.price / size.size : null,
-      rank: lastYear.length >= 60 ? lastYear.filter((point) => point.price < reading.price).length / lastYear.length : null,
+      seen: lastYear.length,
       low: ordered[0] && { price: ordered[0].price, date: toIso(ordered[0].day) },
       high: last(ordered) && { price: last(ordered).price, date: toIso(last(ordered).day) },
       days: days.filter((point) => point.day <= day),
-      chart: chartData(days, day, product),
+      chart: chartData(days, day, product, series),
       calendar: calendar(days, day),
       season: season(all, last(calendarDays)),
       markets: fresh ? acrossMarkets(all, reference, lastDays) : [],
@@ -329,6 +356,5 @@ export async function buildModel({ load, consumer, lastDays, calendarDays, publi
       shelf: fresh ? shelf(product, reference, consumer, day) : null,
     });
   }
-  const latest = Math.max(...lastDays.values());
   return { items, marketTables, lastDays, latest: toIso(latest), byName: productByOdepa, marketBySlug };
 }

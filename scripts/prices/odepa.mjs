@@ -31,11 +31,13 @@ const HEADERS = { producto: "product", variedad: "variety", "variedad tipo": "va
 const headerKey = (value) => HEADERS[plain(value)] ?? (/^vari/.test(plain(value)) ? "variety" : /^unidad de/.test(plain(value)) ? "unit" : undefined);
 
 export const PLAIN_VARIETY = "Sin especificar";
+/** Names go straight to public pages: only what a name needs, and never a long text. */
+const label = (value) => tidy(value).replace(/[^\p{L}\d .,()/$%'-]/gu, "").slice(0, 60).trim();
 /** One price as ODEPA reports it. `volume` in units of sale; prices in pesos with VAT. */
 function quote(raw) {
   const { min, max, avg } = raw;
   if (![min, max, avg].every((value) => Number.isFinite(value) && value > 0) || min > max || avg < min * 0.99 || avg > max * 1.01) return null;
-  return { ...raw, product: tidy(raw.product), variety: tidy(raw.variety) || PLAIN_VARIETY, quality: tidy(raw.quality), unit: tidy(raw.unit), origin: tidy(raw.origin), volume: Number.isFinite(raw.volume) ? raw.volume : 0 };
+  return { ...raw, product: tidy(raw.product), variety: label(raw.variety) || PLAIN_VARIETY, quality: label(raw.quality), unit: label(raw.unit), origin: tidy(raw.origin), volume: Number.isFinite(raw.volume) ? raw.volume : 0 };
 }
 
 /**

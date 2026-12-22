@@ -57,14 +57,17 @@ function start() {
   if (plot && data.year) {
     const show = startChart(plot, data as ChartData);
     const range = document.querySelector<HTMLElement>("[data-pm-range]");
+    const span = document.querySelector<HTMLElement>("[data-pm-span]");
     if (range) {
       range.hidden = false;
       range.addEventListener("click", (event) => {
         const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-range]") : null;
         if (!button) return;
         for (const other of range.querySelectorAll("[data-range]")) other.setAttribute("aria-pressed", String(other === button));
-        show(button.dataset.range === "all" ? "all" : "year");
-        document.querySelector<HTMLElement>("[data-band-key]")?.toggleAttribute("hidden", button.dataset.range === "all");
+        const all = button.dataset.range === "all";
+        show(all ? "all" : "year");
+        for (const key of document.querySelectorAll("[data-band-key]")) key.toggleAttribute("hidden", all);
+        if (span) span.textContent = (all && span.dataset.all) || "en 12 meses";
       });
     }
   }
@@ -72,7 +75,8 @@ function start() {
   if (check && data.check) startChecker(check, data.check, product);
   document.querySelector("[data-pm-jump]")?.addEventListener("click", (event) => {
     event.preventDefault();
-    document.getElementById("comparar")?.scrollIntoView();
+    // On a phone the keyboard takes half of the screen: the form goes to the top, without its heading.
+    (window.matchMedia("(min-width: 1024px)").matches ? document.getElementById("comparar") : check)?.scrollIntoView();
     document.getElementById("pm-price")?.focus({ preventScroll: true });
   });
   copies(product);

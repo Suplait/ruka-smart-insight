@@ -37,23 +37,22 @@ export class History {
     this.changed = new Set();
   }
 
-  static async open(root) {
+  /** `empty` starts the prices again and only remembers which pages are public: it also opens over damaged files. */
+  static async open(root, { empty = false } = {}) {
     const history = new History(root);
     await mkdir(path.join(root, "datos/productos"), { recursive: true });
     for (const slug of productBySlug.keys()) {
+      if (empty) {
+        history.products.set(slug, new Map());
+        history.changed.add(slug);
+        continue;
+      }
       const series = await readJson(path.join(root, "datos/productos", `${slug}.json`), []);
       history.products.set(slug, new Map(series.map((item) => [seriesKey(item), item])));
     }
-    history.consumer = await readJson(path.join(root, "datos/consumo.json"), { items: {} });
+    history.consumer = empty ? { items: {} } : await readJson(path.join(root, "datos/consumo.json"), { items: {} });
     history.state = await readJson(path.join(root, "datos/estado.json"), null);
     return history;
-  }
-
-  clear() {
-    for (const slug of this.products.keys()) {
-      this.products.set(slug, new Map());
-      this.changed.add(slug);
-    }
   }
 
   /** Prices of one market and day, already checked. Returns how many wait for a second day to confirm them. */

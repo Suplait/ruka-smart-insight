@@ -1,7 +1,8 @@
 import { drawChart } from "../../scripts/prices/chart.mjs";
 
 type Point = [day: number, price: number];
-export type ChartData = { start: number; end: number; year: Point[]; band: [day: number, low: number, high: number][]; all: Point[] };
+type Week = [day: number, low: number, high: number, usual: number];
+export type ChartData = { start: number; end: number; year: Point[]; band: Week[]; all: Point[] };
 
 const pesos = (value: number) => `$${Math.round(value).toLocaleString("de-DE")}`;
 const day = (value: number) => new Intl.DateTimeFormat("es-CL", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(value * 86_400_000).replace(/[.,]/g, "");
@@ -12,8 +13,8 @@ export function startChart(plot: HTMLElement, data: ChartData) {
   const cursor = find<HTMLElement>("[data-cursor]");
   const tip = find<HTMLElement>("[data-tip]");
   const views = {
-    year: { points: data.year.map(([at, price]): Point => [at + data.start, price]), band: data.band.map(([at, low, high]): [number, number, number] => [at + data.start, low, high]), start: data.start, end: data.end },
-    all: { points: data.all, band: [], start: data.all[0]?.[0] ?? data.start, end: data.end },
+    year: { points: data.year.map(([at, price]): Point => [at + data.start, price]), band: data.band.map(([at, low, high, price]): Week => [at + data.start, low, high, price]), start: data.start, end: data.end },
+    all: { points: data.all, band: [] as Week[], start: data.all[0]?.[0] ?? data.start, end: data.end },
   };
   let view: "year" | "all" = "year";
   let drawn = drawChart(views.year);
@@ -29,18 +30,21 @@ export function startChart(plot: HTMLElement, data: ChartData) {
     index = Math.max(0, Math.min(points.length - 1, next));
     const [at, price] = points[index];
     const x = drawn.x(at);
-    for (const node of [cursor, tip]) node.style.setProperty("--x", `${x}%`);
+    cursor.style.setProperty("--x", `${x}%`);
     cursor.style.setProperty("--y", `${drawn.y(price)}%`);
-    tip.style.setProperty("--side", x > 55 ? "1" : "0");
     const usual = band.find(([week]) => Math.abs(week - at) <= 4);
     const value = document.createElement("strong");
     value.textContent = pesos(price);
-    tip.replaceChildren(value, view === "all" ? `Semana del ${day(at)}` : day(at), ...(usual ? [document.createElement("br"), `Años anteriores: ${pesos(usual[1])} a ${pesos(usual[2])}`] : []));
+    tip.replaceChildren(value, view === "all" ? `Semana del ${day(at)}` : day(at), ...(usual ? [document.createElement("br"), `Lo habitual: ${pesos(usual[3])}`, document.createElement("br"), `Otros años: ${pesos(usual[1])} a ${pesos(usual[2])}`] : []));
     cursor.hidden = false;
     tip.hidden = false;
+    // Beside the pointer, on the side with room, and always whole inside the chart.
+    const room = plot.clientWidth - tip.offsetWidth;
+    const from = (x / 100) * plot.clientWidth;
+    tip.style.setProperty("--left", `${Math.max(0, Math.min(room, x > 55 ? from - tip.offsetWidth - 14 : from + 14))}px`);
   };
 
-  plot.addEventListener("pointermove", (event) => {
+  const point = (event: PointerEvent) => {
     const box = plot.getBoundingClientRect();
     const { points, start, end } = views[view];
     const at = start + ((event.clientX - box.left) / box.width) * (end - start);
@@ -52,8 +56,11 @@ export function startChart(plot: HTMLElement, data: ChartData) {
       else high = middle;
     }
     read(at - points[low][0] < points[high][0] - at ? low : high);
-  });
-  plot.addEventListener("pointerleave", hide);
+  };
+  plot.addEventListener("pointermove", point);
+  plot.addEventListener("pointerdown", point);
+  // A finger leaves the chart every time it is lifted: what it found stays until the reader goes elsewhere.
+  plot.addEventListener("pointerleave", (event) => { if (event.pointerType !== "touch") hide(); });
   plot.addEventListener("blur", hide);
   plot.tabIndex = 0;
   plot.setAttribute("role", "group");
@@ -76,6 +83,8 @@ export function startChart(plot: HTMLElement, data: ChartData) {
     hide();
     find("[data-line]").setAttribute("d", drawn.line);
     find("[data-band]").setAttribute("d", drawn.band);
+    find("[data-usual]").setAttribute("d", drawn.usual);
+    plot.dataset.view = next;
     const label = (selector: string, name: string, marks: { at: number; text: string }[]) => find(selector).replaceChildren(...marks.map(({ at, text }) => {
       const node = document.createElement("span");
       node.style.setProperty(name, `${at}%`);

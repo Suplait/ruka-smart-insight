@@ -2,7 +2,7 @@
 export const IVA = 1.19;
 
 export type CheckOption = { name: string; unit: string; the: string; price: number; size: number; kind: "kilo" | "unidad" | "atado" | "mata" | "paquete" };
-export type Shelf = { option: number; feria: number | null; supermercado: number | null } | null;
+export type Shelf = { option: number; feria: number | null; supermercado: number | null; week: string } | null;
 
 /** «$16.359», «16359», «1.200,50» or «1200.5» as a number; null when there is nothing to read. */
 export function readAmount(text: string): number | null {

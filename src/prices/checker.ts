@@ -42,8 +42,17 @@ export function startChecker(root: HTMLElement, data: CheckData, product: string
   const empty = root.querySelector<HTMLElement>("[data-pm-empty]")!;
   const answer = root.querySelector<HTMLElement>("[data-pm-answer]")!;
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const quick = root.querySelector<HTMLElement>("[data-pm-quick]");
+  const go = root.querySelector<HTMLElement>("[data-pm-quick-go]");
   let sent = "";
   let timer = 0;
+  let typing = 0;
+  const taxed = () => form.querySelector<HTMLInputElement>('input[name="tax"]:checked')?.value !== "net";
+  /** The answer in one line beside the price: on a phone the whole one is below the fold. It is also what a screen reader hears. */
+  const brief = (text: string) => {
+    if (quick && quick.textContent !== text) quick.textContent = text;
+    go?.toggleAttribute("hidden", !text);
+  };
 
   const ladder = (rows: { name: string; price: number; you?: boolean }[]) => {
     const top = Math.max(...rows.map((row) => row.price));
@@ -56,13 +65,14 @@ export function startChecker(root: HTMLElement, data: CheckData, product: string
     const price = readAmount(field("price").value);
     empty.hidden = price !== null;
     answer.hidden = price === null;
-    if (price === null) return;
-    const net = form.querySelector<HTMLInputElement>('input[name="tax"]:checked')?.value === "net";
+    if (price === null) return brief("");
+    const net = !taxed();
     const result = comparePrice({ price, per: field("per").value === "one" ? "one" : "format", net, option });
     // The answer speaks in the same terms the visitor typed: net against net, gross against gross.
     const shown = (value: number) => (net ? value / IVA : value);
     const tax = net ? "netos" : "con IVA";
     if (result.doubtful) {
+      brief("¿Es el precio por ese formato?");
       answer.replaceChildren(
         node("p", { class: "pm-answer__title" }, "¿Es el precio por ese formato?"),
         node("p", { class: "v3-body" }, `Te daría ${pesos(shown(result.mine))} ${words.per}, y ${data.at} está a ${pesos(shown(result.wholesale))}. Revisa si lo que escribiste es por ${option.unit} o ${words.per}.`),
@@ -73,6 +83,7 @@ export function startChecker(root: HTMLElement, data: CheckData, product: string
     const title = result.reading === "parecido"
       ? node("p", { class: "pm-answer__title" }, `Pagas casi lo mismo que ${data.at}.`)
       : node("p", { class: "pm-answer__title" }, "Pagas ", node("b", { "data-way": more ? "sube" : "baja" }, `un ${percent(result.ratio)} ${more ? "más" : "menos"}`), ` que el precio mayorista ${data.at}.`);
+    brief(result.reading === "parecido" ? "Pagas casi lo mismo." : `Pagas un ${percent(result.ratio)} ${more ? "más" : "menos"}.`);
     const shelf = data.shelf && data.shelf.option === Number(field("option").value) ? data.shelf : null;
     const rows = [
       { name: "Tú", price: shown(result.mine), you: true },
@@ -82,7 +93,7 @@ export function startChecker(root: HTMLElement, data: CheckData, product: string
     ];
     const month = readAmount(field("month").value);
     const gap = (result.mine - result.wholesale) * (month ?? 0);
-    const parts: Node[] = [title, node("div", {}, node("p", { class: "v3-label" }, `${capital(words.the)}, en pesos ${tax}`), ladder(rows))];
+    const parts: Node[] = [title, node("div", {}, node("p", { class: "v3-label" }, `${capital(words.the)}, en pesos ${tax}`), ladder(rows), ...(shelf ? [node("p", { class: "v3-hint" }, `${[shelf.feria && "Feria", shelf.supermercado && "supermercado"].filter(Boolean).join(" y ").replace(/^s/, "S")}: semana al ${shelf.week}.`)] : []))];
     if (month && result.reading !== "parecido") parts.push(node("p", { class: "v3-body" }, `En ${month.toLocaleString("de-DE")} ${words.many} al mes son `, node("strong", {}, `${pesos(Math.abs(shown(gap)))} ${more ? "de diferencia" : "menos"}`), "."));
     if (result.reading === "sobre") {
       const message = `Hola. Estoy revisando mis compras. El ${data.date}, ${option.name} se vendió en promedio a ${pesos(shown(result.wholesale))} ${tax} ${words.the} ${data.at}, según ODEPA. A mí me está llegando a ${pesos(shown(result.mine))} ${tax}, un ${percent(result.ratio)} más. Entiendo que hay reparto y otros costos. ¿Podemos revisar el precio?`;
@@ -115,10 +126,20 @@ export function startChecker(root: HTMLElement, data: CheckData, product: string
     per.options[1].hidden = per.options[1].disabled = option.size === 1;
     if (option.size === 1) per.value = "format";
     form.querySelector("[data-many]")!.textContent = words.howMany;
-    field("price").placeholder = pesos(option.price).slice(1);
+    example();
   });
-  form.addEventListener("input", update);
-  form.addEventListener("change", update);
+  // The example is in the same terms as the choice beside it: an invoice shows net prices.
+  const example = () => { field("price").placeholder = pesos(data.options[Number(field("option").value)].price / (taxed() ? 1 : IVA)).slice(1); };
+  for (const choice of form.querySelectorAll('input[name="tax"]')) choice.addEventListener("change", example);
+  // While somebody types, half a price would be answered as if it were the whole one.
+  form.addEventListener("input", () => {
+    window.clearTimeout(typing);
+    typing = window.setTimeout(update, 450);
+  });
+  form.addEventListener("change", () => {
+    window.clearTimeout(typing);
+    update();
+  });
   form.addEventListener("submit", (event) => event.preventDefault());
   field("option").dispatchEvent(new Event("change", { bubbles: true }));
 }

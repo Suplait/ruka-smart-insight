@@ -11,7 +11,7 @@ sitio. Los textos públicos del método están en `/precios-mayoristas/datos`.
    mira si ODEPA publicó un boletín nuevo. Suele salir entre las 10:00 y las
    10:40 de Chile.
 2. `checks.mjs` revisa cada hoja. Una hoja con fecha futura, repetida del día
-   anterior o cortada queda fuera. Un precio que se duplica o cae a la mitad
+   anterior o cortada queda fuera. Un precio que se triplica o cae a un tercio
    espera a que otro día lo confirme.
 3. `render.mjs` arma todas las páginas, su Markdown, los CSV y el sitemap.
    `store.mjs` las cambia de una vez. Quedan guardadas tres versiones.
@@ -43,6 +43,14 @@ dos minutos. Después, con la cuenta `ruka-smart-insight`, agrega con
 30 1 * * 6 /var/www/ruka-smart-insight/current/scripts/prices/run.sh /var/www/ruka-smart-insight/shared/precios --week >> /var/www/ruka-smart-insight/shared/precios/registro.log 2>&1
 ```
 
+El archivo anual de ODEPA llega hasta el viernes anterior. Para no estrenar con
+días de menos, lee después los boletines de esta semana que falten, del más
+antiguo al más nuevo:
+
+```bash
+/var/www/ruka-smart-insight/current/scripts/prices/run.sh /var/www/ruka-smart-insight/shared/precios --bulletin <dirección del .xlsx>
+```
+
 Para recibir un aviso cuando falle, crea en GitHub la variable de repositorio
 `PRICES_WATCH_ENABLED=1`. El flujo «Precios mayoristas al día» mira
 `/precios-mayoristas/estado.json` cada día hábil a las 20:45 UTC. Si falla,
@@ -55,8 +63,11 @@ GitHub envía un correo.
 2. «Hoja desconocida» significa que ODEPA cambió el nombre de un mercado o
    agregó uno. Agrégalo en `MARKET_NAMES` de `odepa.mjs`.
 3. Si faltó un día, vuelve a leer su boletín:
-   `run.sh <carpeta> --bulletin <dirección del .xlsx>`.
-4. Si los datos quedaron mal, `run.sh <carpeta> --seed` rehace la historia
+   `run.sh <carpeta> --bulletin <dirección del .xlsx>`. Si ya pasó más de una
+   semana, usa `run.sh <carpeta> --week`.
+4. «La lectura semanal no termina» significa que el viernes falló `--week`.
+   Córrelo de nuevo; los precios del día siguen saliendo mientras tanto.
+5. Si los datos quedaron mal, `run.sh <carpeta> --seed` rehace la historia
    completa y conserva las páginas publicadas.
 
 ## Cambiar algo

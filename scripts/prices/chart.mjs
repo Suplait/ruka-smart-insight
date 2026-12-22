@@ -12,6 +12,8 @@ const round = (value) => Math.round(value * 10) / 10;
 
 /** Round steps: 1, 2, 2.5 or 5 times a power of ten. */
 export function ticks(low, high, target = 4) {
+  // The same price all along still needs an axis.
+  if (!(high > low)) [low, high] = [low * 0.9, high * 1.1 || 1];
   // Starts at zero unless that would flatten the line into the top of the chart.
   const from = low < high * 0.45 ? 0 : low - (high - low) * 0.15;
   const rough = (high - from) / target;
@@ -41,7 +43,7 @@ function timeTicks(start, end) {
 }
 
 /**
- * `points` are [day, price] in order; `band` are [day, low, high]. Days count from 1970, like the history.
+ * `points` are [day, price] in order; `band` are [day, low, high, usual]. Days count from 1970, like the history.
  * Returns the paths, the marks of both axes and the two scales, in percentages of the box.
  */
 export function drawChart({ points, band = [], start, end }) {
@@ -58,8 +60,10 @@ export function drawChart({ points, band = [], start, end }) {
     if (current && week[0] - current[current.length - 1][0] <= GAP) current.push(week);
     else stretches.push([week]);
   }
-  const bands = stretches.filter((weeks) => weeks.length > 1).map((weeks) => `M${weeks.map(([day, , high]) => at(day, high)).join("L")}L${[...weeks].reverse().map(([day, low]) => at(day, low)).join("L")}Z`).join("");
-  return { line, band: bands, x, y, yTicks: marks.map((value) => ({ value, at: round(y(value)) })), xTicks: timeTicks(start, end).map(({ day, label }) => ({ label, at: round(x(day)) })) };
+  const long = stretches.filter((weeks) => weeks.length > 1);
+  const bands = long.map((weeks) => `M${weeks.map(([day, , high]) => at(day, high)).join("L")}L${[...weeks].reverse().map(([day, low]) => at(day, low)).join("L")}Z`).join("");
+  const usual = long.map((weeks) => `M${weeks.map(([day, , , price]) => at(day, price)).join("L")}`).join("");
+  return { line, band: bands, usual, x, y, yTicks: marks.map((value) => ({ value, at: round(y(value)) })), xTicks: timeTicks(start, end).map(({ day, label }) => ({ label, at: round(x(day)) })) };
 }
 
 /** A line without axes for a table row, in a 100 by 28 box. */

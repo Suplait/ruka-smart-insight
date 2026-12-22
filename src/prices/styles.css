@@ -80,11 +80,15 @@
 /* A rise and a fall: arrow, sign and colour, in that order of importance. */
 .pm-change {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 4px;
   color: var(--v3-fg-soft);
   font-weight: 600;
   white-space: nowrap;
+}
+
+.pm-change .pm-icon {
+  align-self: center;
 }
 
 .pm-change[data-way="sube"] {
@@ -166,7 +170,7 @@
   margin-top: var(--v3-s-3);
   color: var(--v3-brand-soft);
   font-size: clamp(4rem, 2.6rem + 6vw, 7rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
   line-height: 0.95;
 }
 
@@ -268,7 +272,15 @@
 }
 
 .pm-plot__band {
-  fill: rgb(173 186 255 / 0.13);
+  fill: rgb(173 186 255 / 0.2);
+}
+
+.pm-plot__usual {
+  fill: none;
+  stroke: rgb(173 186 255 / 0.62);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
 }
 
 .pm-plot__y span {
@@ -337,10 +349,10 @@
 .pm-plot__tip {
   position: absolute;
   top: 0;
-  left: var(--x);
+  left: var(--left, 0);
   z-index: 2;
   width: max-content;
-  max-width: 200px;
+  max-width: min(220px, 100%);
   padding: 8px 12px;
   border: 1px solid var(--v3-line-strong);
   border-radius: var(--v3-r-md);
@@ -349,7 +361,6 @@
   font-size: var(--v3-fs-micro);
   line-height: 1.4;
   pointer-events: none;
-  transform: translateX(calc(-100% * var(--side, 0) + 14px * (1 - 2 * var(--side, 0))));
 }
 
 .pm-plot__tip strong {
@@ -387,7 +398,13 @@
   width: 16px;
   height: 10px;
   border-radius: 3px;
-  background: rgb(173 186 255 / 0.28);
+  background: rgb(173 186 255 / 0.2);
+}
+
+.pm-key__usual {
+  flex: none;
+  width: 16px;
+  border-top: 2px dotted rgb(173 186 255 / 0.62);
 }
 
 .pm-table {
@@ -409,7 +426,7 @@
 }
 
 @media (max-width: 639.98px) {
-  .pm-plot__x span:nth-child(even) {
+  .pm-plot[data-view="year"] .pm-plot__x span:nth-child(even) {
     visibility: hidden;
   }
 
@@ -550,6 +567,16 @@
   background-repeat: no-repeat;
   background-size: 18px;
   text-overflow: ellipsis;
+}
+
+.pm-check__quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--v3-s-4);
+  color: var(--v3-fg);
+  font-size: var(--v3-fs-small);
+  font-weight: 600;
 }
 
 .pm-optional {
@@ -693,6 +720,20 @@
     padding: var(--v3-s-7);
   }
 
+  /* The whole answer is beside the form: the short one is only heard. */
+  .pm-check__quick p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pm-check__quick a {
+    display: none;
+  }
+
   .pm-check__result {
     padding-top: 0;
     padding-left: var(--v3-s-7);
@@ -712,6 +753,19 @@
 .pm-table :is(th, td):not(:first-child),
 .pm-plate :is(th, td):not(:first-child) {
   text-align: right;
+}
+
+/* Few short columns: on a phone they fit whole with less air between them. */
+@media (max-width: 767.98px) {
+  .pm-table :is(th, td),
+  .pm-plate :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .pm-table :is(th, td):first-child,
+  .pm-plate :is(th, td):first-child {
+    padding-left: var(--v3-s-4);
+  }
 }
 
 .pm-bar {
@@ -765,7 +819,10 @@
 
   .pm-markets th .v3-badge {
     display: flex;
+    width: max-content;
     margin: 6px 0 0;
+    padding-inline: 8px;
+    white-space: nowrap;
   }
 
   /* Five columns do not fit a phone: each row becomes a small card with its labels. */

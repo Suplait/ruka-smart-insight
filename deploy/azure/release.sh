@@ -39,7 +39,7 @@ else
     fi
   done < <(find "$stage/dist/assets" -maxdepth 1 -type f -print0)
   if [[ -d $stage/scripts/prices ]]; then
-    # Without new pages the ones on show stay, with the assets of their release. The daily watch reports the failure.
+    # Without new pages the ones on show stay, with the assets of their release. Whoever publishes reads the failure here.
     render_prices "$stage" || [[ -e $root/shared/precios/publicado/html/index.html ]] || exit 1
     mkdir -p "$stage/dist/readable"
     ln -s "$root/shared/precios/publicado/html" "$stage/dist/precios-mayoristas"
