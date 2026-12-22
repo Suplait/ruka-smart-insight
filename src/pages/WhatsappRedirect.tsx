@@ -14,8 +14,8 @@ export default function WhatsappRedirect() {
   }, []);
   
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <p className="text-lg">Redirigiendo a WhatsApp...</p>
+    <div className="grid min-h-screen place-items-center bg-[#070a13] px-6 text-[#f2f4fb]">
+      <p role="status" className="text-lg">Redirigiendo a WhatsApp...</p>
     </div>
   );
 }

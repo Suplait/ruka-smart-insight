@@ -91,13 +91,13 @@ export default function SupplierProfilePage({
         <meta name="robots" content="noindex, follow" />
         <meta name="googlebot" content="noindex, follow" />
       </Helmet>
-      <section aria-busy={!error} className="max-w-4xl py-8">
-        <h1 className="text-3xl font-semibold tracking-tight">
+      <section aria-busy={!error} className="max-w-4xl">
+        <h1 className="v3-h2">
           {error ? "No pudimos cargar la ficha." : "Cargando la ficha…"}
         </h1>
         {error ? (
           <>
-            <p role="alert" className="mt-4 max-w-xl leading-7 text-[#505b70]">
+            <p role="alert" className="v3-body mt-4">
               No podemos mostrar sus antecedentes en este momento. Puedes
               reintentar; no hemos reemplazado la información por datos de otra
               empresa.
@@ -117,16 +117,16 @@ export default function SupplierProfilePage({
           </>
         ) : (
           <>
-            <p role="status" className="mt-4 leading-7 text-[#505b70]">
+            <p role="status" className="v3-body mt-4">
               Estamos recuperando los datos de esta empresa.
             </p>
             <div
               aria-hidden="true"
-              className="mt-8 space-y-5 rounded-xl bg-[#f4f5fa] p-7"
+              className="v3-card v3-card--panel mt-8 space-y-5"
             >
-              <div className="h-5 w-2/3 rounded bg-[#e2e6ef]" />
-              <div className="h-4 w-1/3 rounded bg-[#e2e6ef]" />
-              <div className="h-24 rounded border-t border-[#dce2ed]" />
+              <div className="h-5 w-2/3 rounded-v3-sm bg-v3-wash" />
+              <div className="h-4 w-1/3 rounded-v3-sm bg-v3-wash" />
+              <div className="h-24 border-t border-v3-line" />
             </div>
           </>
         )}

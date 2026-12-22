@@ -1,10 +1,10 @@
 {
   "pages": 4,
   "sources": {
-    "src/pages/PurchaseProcessDossier.tsx": "c3325ca43c3cd3039fe551dc2ec11cebffefcaecf24f96c468dc7ae72c575cce",
+    "src/pages/PurchaseProcessDossier.tsx": "e18d3872afa869ea9e449ad6b3408231f8a15b20bd537b38a6929af6c7cf0ce9",
     "public/assets/process-evidence/recepcion-demo.jpg": "b399ea9dff90d325a5d3fbca5e138b8bb2b4812598296122adf9e97a720fb7fd",
     "public/logo.png": "e9aaa25a1fa6c92a74333804e7a0a3d34e52cf0dbacdc1c676e5c9edaf92c77b",
     "scripts/generate-process-dossier-pdf.py": "112f4a0f198a90a24e09cc7398e45a967d09abb7fe89f71f2b835ce6615ff4b2"
   },
-  "pdfSha256": "f4e8630fc6f4f82d1f2c25379455603d20a3ec600e4f2fbc0d015621bd5ff59e"
+  "pdfSha256": "001718c845829c064779996eb3aeb8fea4ba6e812bc9e39e7101e9c44a2cada6"
 }

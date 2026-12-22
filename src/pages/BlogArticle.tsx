@@ -1,13 +1,17 @@
 import { useEffect } from "react";
-import { ArrowLeft, ArrowRight, Check, Clock3, ExternalLink } from "lucide-react";
+import { ArrowRight, Check, Clock3, Download, ExternalLink } from "lucide-react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 import { BlogPostSeo } from "@/components/blog/BlogSeo";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { getBlogPost, getRelatedBlogPosts } from "@/content/blog/posts";
-import type { BlogPost } from "@/content/blog/types";
+import type { BlogPost, BlogSection } from "@/content/blog/types";
 import { blogAuthor } from "@/content/blog/author";
+import { V3ButtonLink, V3TextLink } from "@/components/v3/ds/V3Actions";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Disclosure, V3Prose } from "@/components/v3/ds/V3Reading";
+import { V3Card, V3CardLink } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
+import { cn } from "@/lib/utils";
 
 type BlogArticleProps = {
   post?: BlogPost;
@@ -35,63 +39,47 @@ export default function BlogArticle({ post: prerenderedPost }: BlogArticleProps)
   const relatedPosts = getRelatedBlogPosts(post);
 
   return (
-    <div className="min-h-screen bg-white text-[#171827]">
-      <BlogPostSeo post={post} />
-      <ReadingProgress />
-      <Navbar />
-
-      <main>
-        <header className="border-b border-[#e1e5ed] bg-[#f7f8fc] px-5 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-36 lg:pb-20">
-          <div className="mx-auto max-w-6xl">
-            <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-[#60687a] transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Volver al blog
-            </Link>
-            <div className="mt-10 max-w-5xl">
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                <span>{post.category}</span>
-                <span className="h-px w-6 bg-primary/30" aria-hidden="true" />
-                <span className="text-[#707789]">Guía práctica</span>
-              </div>
-              <h1 className="mt-5 text-balance text-[clamp(2.5rem,6vw,5rem)] font-semibold leading-[1.04] tracking-[-0.04em]">{post.title}</h1>
-              <p className="mt-7 max-w-3xl text-lg leading-8 text-[#5e6678] sm:text-xl sm:leading-9">{post.excerpt}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#dfe3ed] pt-6 text-sm text-[#6a7182]">
-                <a href={post.author.url} rel="author" className="font-semibold text-[#303241] underline decoration-[#bdc4d2] underline-offset-4 hover:text-primary">{post.author.name}</a>
-                <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
-                {post.dateModified !== post.datePublished && <span>Actualizada el <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time></span>}
-                <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4" aria-hidden="true" />{post.readingTimeMinutes} min de lectura</span>
-              </div>
+    <V3PageShell
+      stickyAction={false}
+      seo={
+        <>
+          <BlogPostSeo post={post} />
+          <ReadingProgress />
+        </>
+      }
+    >
+      <div className="v3-page">
+        <div className="v3-container">
+          <V3PageHead
+            className="!mb-8 lg:!mb-12 [&_.v3-page-head__title]:!max-w-[24ch]"
+            trail={
+              <V3Trail
+                parents={[
+                  { label: "Ruka", to: "/" },
+                  { label: "Blog", to: "/blog" },
+                ]}
+                current={post.category}
+              />
+            }
+            eyebrow="Guía práctica"
+            title={post.title}
+            lead={post.excerpt}
+          >
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-v3-muted">
+              <a href={post.author.url} rel="author" className="inline-flex min-h-11 items-center font-semibold text-v3-fg underline decoration-v3-control underline-offset-4 hover:text-v3-accent">{post.author.name}</a>
+              <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
+              {post.dateModified !== post.datePublished && <span>Actualizada el <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time></span>}
+              <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4" aria-hidden="true" />{post.readingTimeMinutes} min de lectura</span>
             </div>
-          </div>
-        </header>
+          </V3PageHead>
 
-        <div className="px-5 pt-8 sm:px-8 sm:pt-12">
-          <figure className="mx-auto max-w-7xl">
-            <div className="relative overflow-hidden rounded-xl border border-[#dfe3ed] bg-white">
-              {post.heroImage.kind !== "diagram" && <div className="flex h-10 items-center gap-1.5 border-b border-[#dfe3ed] bg-white px-4" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#d9dde7]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#d9dde7]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#d9dde7]" />
-                <span className="ml-auto text-xs font-medium text-[#505b70]">Demo de Ruka · Datos de ejemplo</span>
-              </div>}
-              <a href={post.heroImage.src} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagen del artículo en una pestaña nueva"><img
-                src={post.heroImage.src}
-                alt={post.heroImage.alt}
-                className="max-h-[650px] w-full object-contain"
-                style={{ objectPosition: post.heroImage.position }}
-              /></a>
-            </div>
-            <figcaption className="mt-3 text-sm leading-6 text-[#505b70]">{post.heroImage.caption ?? post.heroImage.alt} <a href={post.heroImage.src} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Ampliar imagen</a></figcaption>
-          </figure>
-        </div>
-
-        <div className="px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[220px_minmax(0,720px)] lg:gap-20">
+          <div className="grid gap-10 border-t border-v3-line pt-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16 lg:pt-12">
             <aside className="hidden lg:block">
-              <div className="sticky top-28">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#777e8e]">En esta guía</p>
-                <nav aria-label="Contenido del artículo" className="mt-5 border-l border-[#dce1eb]">
+              <div className="sticky top-24">
+                <p className="text-sm font-semibold text-v3-fg">En esta guía</p>
+                <nav aria-label="Contenido del artículo" className="mt-4">
                   {post.sections.map((section) => (
-                    <a key={section.id} href={`#${section.id}`} className="block border-l-2 border-transparent py-2 pl-4 text-sm leading-5 text-[#666e80] transition-colors hover:border-primary hover:text-[#171827]">
+                    <a key={section.id} href={`#${section.id}`} className="v3-toc__link">
                       {section.title}
                     </a>
                   ))}
@@ -99,138 +87,186 @@ export default function BlogArticle({ post: prerenderedPost }: BlogArticleProps)
               </div>
             </aside>
 
-            <article>
-              <details className="mb-10 border border-[#dfe3ed] bg-[#fafbfe] p-5 lg:hidden">
-                <summary className="cursor-pointer font-semibold text-[#303241]">En esta guía</summary>
-                <nav aria-label="Contenido del artículo" className="mt-4 space-y-2 border-t border-[#e1e5ed] pt-4">
-                  {post.sections.map((section) => (
-                    <a key={section.id} href={`#${section.id}`} className="block text-sm leading-6 text-[#62697a] hover:text-primary">{section.title}</a>
-                  ))}
-                </nav>
-              </details>
+            <div className="min-w-0">
+              <figure>
+                <div className="v3-shot">
+                  {post.heroImage.kind !== "diagram" && (
+                    <div className="flex min-h-10 items-center gap-1.5 bg-v3-raise px-4 py-2" aria-hidden="true">
+                      <span className="h-2.5 w-2.5 rounded-full bg-v3-line-strong" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-v3-line-strong" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-v3-line-strong" />
+                      <span className="ml-auto text-xs font-medium text-v3-soft">Demo de Ruka · Datos de ejemplo</span>
+                    </div>
+                  )}
+                  <a href={post.heroImage.src} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagen del artículo en una pestaña nueva" className="block focus-visible:!-outline-offset-2">
+                    <img src={post.heroImage.src} alt={post.heroImage.alt} width={post.heroImage.width} height={post.heroImage.height} {...{ fetchpriority: "high" }} className="h-auto max-h-[650px] w-full object-contain" style={{ objectPosition: post.heroImage.position }} />
+                  </a>
+                </div>
+                <figcaption className="mt-4 max-w-[68ch] text-sm leading-6 text-v3-muted">
+                  {post.heroImage.caption ?? post.heroImage.alt}{" "}
+                  <a href={post.heroImage.src} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap py-3 font-semibold text-v3-accent underline-offset-4 hover:underline">Ampliar imagen</a>
+                </figcaption>
+              </figure>
 
-              <div className="space-y-5 text-[1.08rem] leading-8 text-[#444b5c] sm:text-lg sm:leading-9">
-                {post.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-              </div>
+              <article className="mt-8 max-w-[46rem] lg:mt-12">
+                <details className="v3-disclosure mb-8 border-b border-v3-line lg:hidden">
+                  <summary>En esta guía</summary>
+                  <nav aria-label="Contenido del artículo" className="pb-5">
+                    {post.sections.map((section) => (
+                      <a key={section.id} href={`#${section.id}`} className="v3-toc__link flex min-h-11 items-center">{section.title}</a>
+                    ))}
+                  </nav>
+                </details>
 
-              <section aria-labelledby="key-takeaways" className="my-12 rounded-xl bg-[#f0f3ff] px-6 py-7 sm:px-8">
-                <h2 id="key-takeaways" className="text-lg font-semibold tracking-[-0.02em] text-[#171827]">Lo esencial</h2>
-                <ul className="mt-5 space-y-3">
-                  {post.keyTakeaways.map((item) => (
-                    <li key={item} className="flex gap-3 text-base leading-7 text-[#4f586c]">
-                      <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center bg-primary text-white"><Check className="h-3 w-3" aria-hidden="true" /></span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                <V3Prose className="!text-v3-fg md:!text-lg md:!leading-[1.7]">
+                  {post.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                </V3Prose>
 
-              {post.sections.map((section) => (
-                <section key={section.id} id={section.id} className="scroll-mt-28 border-t border-[#e2e6ee] py-12 first:border-t-0 first:pt-0">
-                  <h2 className="text-balance text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-4xl">{section.title}</h2>
-                  <div className="mt-6 space-y-5 text-[1.05rem] leading-8 text-[#4d5567] sm:text-lg sm:leading-9">
-                    {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                <V3Card as="section" variant="panel" aria-labelledby="key-takeaways" className="mt-10">
+                  <h2 id="key-takeaways" className="v3-h3">Lo esencial</h2>
+                  <ul className="mt-5 grid gap-4">
+                    {post.keyTakeaways.map((item) => (
+                      <li key={item} className="flex gap-3 leading-7 text-v3-soft">
+                        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-v3-wash text-v3-accent"><Check className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" /></span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </V3Card>
+
+                {post.sections.map((section) => (
+                  <section key={section.id} id={section.id} className="mt-14 border-t border-v3-line pt-10 lg:mt-16 lg:pt-12">
+                    <V3Prose>
+                      <h2>{section.title}</h2>
+                      {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    </V3Prose>
+                    {section.example && <SectionExample example={section.example} />}
+                    {section.action && <SectionAction action={section.action} />}
+                    {section.bullets?.length ? (
+                      <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                        {section.bullets.map((bullet) => (
+                          <li key={bullet} className="flex gap-3 leading-7 text-v3-soft">
+                            <span className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-v3-accent" aria-hidden="true" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {section.callout ? (
+                      <blockquote className="v3-callout mt-8 text-pretty !text-lg font-semibold !leading-7 !text-v3-fg sm:!p-6 sm:!text-xl sm:!leading-8">
+                        {section.callout}
+                      </blockquote>
+                    ) : null}
+                  </section>
+                ))}
+
+                <V3Card as="aside" aria-label="Sobre el autor" className="mt-14 flex flex-col items-start gap-5 sm:flex-row lg:mt-16">
+                  <img src={blogAuthor.thumbnail} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+                  <div>
+                    <a href={blogAuthor.url} rel="author" className="-my-2.5 inline-flex min-h-11 items-center text-lg font-semibold text-v3-fg underline decoration-v3-control underline-offset-4 hover:text-v3-accent">{blogAuthor.name}</a>
+                    <p className="mt-1 text-sm font-medium text-v3-muted">{blogAuthor.role}</p>
+                    <p className="mt-3 leading-7 text-v3-soft">{blogAuthor.bio}</p>
+                    <a href={blogAuthor.linkedin} target="_blank" rel="noopener noreferrer" className="v3-text-link mt-2 text-sm">LinkedIn de Camilo <ExternalLink size={14} aria-hidden="true" /></a>
                   </div>
-                  {section.example && <div className="my-8 overflow-hidden rounded-xl border border-[#d5dcec]"><h3 className="bg-[#f7f8fc] px-5 py-4 text-base font-semibold">{section.example.title}</h3><dl className="divide-y divide-[#e2e6ee]">{section.example.rows.map((row) => <div key={row.label} className="grid gap-2 px-5 py-4 sm:grid-cols-[0.65fr_1fr_1fr] sm:gap-4"><dt className="text-sm font-semibold">{row.label}</dt><dd className="text-sm leading-6 text-[#505b70]">{row.detail}</dd><dd className="text-sm font-medium leading-6 text-[#424ec0]">{row.result}</dd></div>)}</dl><p className="border-t border-[#e2e6ee] bg-[#f7f8fc] px-5 py-4 text-xs leading-6 text-[#505b70]">{section.example.note}</p></div>}
-                  {section.action && <Link to={section.action.href} download={section.action.download || undefined} reloadDocument={section.action.download} className="my-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-primary px-5 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">{section.action.label}<ArrowRight size={16} /></Link>}
-                  {section.bullets?.length ? (
-                    <ul className="mt-7 grid gap-3 border-y border-[#e2e6ee] py-6 sm:grid-cols-2">
-                      {section.bullets.map((bullet) => (
-                        <li key={bullet} className="flex gap-3 text-sm leading-6 text-[#4f586c]">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-primary" aria-hidden="true" />
-                          {bullet}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {section.callout ? (
-                    <blockquote className="my-8 border-l-2 border-[#171827] pl-6 text-xl font-medium leading-8 tracking-[-0.02em] text-[#242635] sm:text-2xl sm:leading-9">
-                      {section.callout}
-                    </blockquote>
-                  ) : null}
+                </V3Card>
+
+                <section aria-labelledby="article-faq" className="mt-14 lg:mt-20">
+                  <p className="v3-page-head__eyebrow">Preguntas frecuentes</p>
+                  <h2 id="article-faq" className="v3-h2">Antes de llevarlo a tu operación</h2>
+                  <div className="v3-disclosures mt-8">
+                    {post.faq.map((item, index) => (
+                      <V3Disclosure key={item.question} summary={item.question} open={index === 0}>
+                        <p>{item.answer}</p>
+                      </V3Disclosure>
+                    ))}
+                  </div>
                 </section>
-              ))}
 
-              <aside aria-label="Sobre el autor" className="mb-12 flex items-start gap-5 border-y border-[#e2e6ee] py-7">
-                <img src={blogAuthor.image} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover" />
-                <div>
-                  <a href={blogAuthor.url} rel="author" className="font-semibold text-[#171827] underline underline-offset-4">{blogAuthor.name}</a>
-                  <p className="mt-1 text-sm font-medium text-[#424ec0]">{blogAuthor.role}</p>
-                  <p className="mt-3 text-sm leading-6 text-[#505b70]">{blogAuthor.bio}</p>
-                  <a href={blogAuthor.linkedin} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#424ec0] underline underline-offset-4">LinkedIn de Camilo <ExternalLink size={14} aria-hidden="true" /></a>
-                </div>
-              </aside>
+                <aside className="v3-next">
+                  <p className="v3-page-head__eyebrow">Producto relacionado</p>
+                  <h2 className="v3-h2">{post.relatedProduct.title}</h2>
+                  <p className="v3-body mt-4">{post.relatedProduct.description}</p>
+                  <V3ButtonLink to={post.relatedProduct.href} className={cn("mt-7", wrapButton)}>{post.relatedProduct.label}</V3ButtonLink>
+                </aside>
 
-              <section aria-labelledby="article-faq" className="border-t border-[#e2e6ee] pt-12">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Preguntas frecuentes</p>
-                <h2 id="article-faq" className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Antes de llevarlo a tu operación</h2>
-                <div className="mt-7 divide-y divide-[#e2e6ee] border-y border-[#e2e6ee]">
-                  {post.faq.map((item, index) => (
-                    <details key={item.question} className="group py-5" open={index === 0}>
-                      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-base font-semibold leading-6 text-[#272936] marker:content-none">
-                        <span>{item.question}</span>
-                        <span className="mt-1 text-primary transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                      </summary>
-                      <p className="max-w-2xl pt-3 text-sm leading-7 text-[#62697a]">{item.answer}</p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-
-              <aside className="mt-14 bg-[#171827] p-7 text-white sm:p-10">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8fa0ff]">Producto relacionado</p>
-                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.04em]">{post.relatedProduct.title}</h2>
-                <p className="mt-4 max-w-xl text-base leading-7 text-[#c2c7d4]">{post.relatedProduct.description}</p>
-                <Link to={post.relatedProduct.href} className="mt-7 inline-flex h-11 items-center gap-2 bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-[#4057d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#171827]">
-                  {post.relatedProduct.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </aside>
-
-              <section aria-labelledby="sources" className="mt-12 border-t border-[#e2e6ee] pt-8">
-                <h2 id="sources" className="text-sm font-semibold text-[#303241]">Fuentes y páginas relacionadas</h2>
-                <ul className="mt-4 space-y-3">
-                  {post.sources.map((source) => (
-                    <li key={source.url}>
-                      <a href={source.url} className="inline-flex items-start gap-2 text-sm leading-6 text-[#62697a] underline decoration-[#cdd3df] underline-offset-4 hover:text-primary">
-                        {source.title}<ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                    </li>
-                  ))}
-                  {post.relatedLinks.map((link) => (
-                    <li key={link.href}>
-                      <Link to={link.href} className="text-sm leading-6 text-[#62697a] underline decoration-[#cdd3df] underline-offset-4 hover:text-primary">{link.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </article>
+                <section aria-labelledby="sources" className="mt-14">
+                  <h2 id="sources" className="v3-h3">Fuentes y páginas relacionadas</h2>
+                  <ul className="mt-4 border-t border-v3-line">
+                    {post.sources.map((source) => (
+                      <li key={source.url} className="border-b border-v3-line">
+                        <a href={source.url} className={sourceLink}>
+                          {source.title}<ExternalLink className="h-4 w-4 shrink-0 text-v3-muted" aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                    {post.relatedLinks.map((link) => (
+                      <li key={link.href} className="border-b border-v3-line">
+                        <Link to={link.href} className={sourceLink}>
+                          {link.label}<ArrowRight className="h-4 w-4 shrink-0 text-v3-muted" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </article>
+            </div>
           </div>
-        </div>
 
-        <section aria-labelledby="related-guides" className="border-t border-[#dfe3ed] bg-[#f7f8fc] px-5 py-16 sm:px-8 sm:py-20">
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-wrap items-end justify-between gap-5">
+          <section aria-labelledby="related-guides" className="v3-block">
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Seguir leyendo</p>
-                <h2 id="related-guides" className="mt-3 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Otras guías para tu operación</h2>
+                <p className="v3-page-head__eyebrow">Seguir leyendo</p>
+                <h2 id="related-guides" className="v3-h2">Otras guías para tu operación</h2>
               </div>
-              <Link to="/blog" className="inline-flex items-center gap-2 text-sm font-semibold text-[#434a5c] hover:text-primary">Ver todas <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <V3TextLink to="/blog">Ver todas</V3TextLink>
             </div>
-            <div className="mt-9 grid gap-px overflow-hidden border border-[#dfe3ed] bg-[#dfe3ed] md:grid-cols-2">
+            <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
               {relatedPosts.map((related) => (
-                <Link key={related.slug} to={`/blog/${related.slug}`} className="group bg-white p-7 transition-colors hover:bg-[#fbfcff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:p-9">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{related.category}</p>
-                  <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-[-0.035em] group-hover:text-primary">{related.title}</h3>
-                  <p className="mt-4 text-sm leading-6 text-[#62697a]">{related.excerpt}</p>
-                  <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#303241]">Leer guía <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
-                </Link>
+                <V3CardLink key={related.slug} to={`/blog/${related.slug}`} className="!flex flex-col">
+                  <p className="text-sm font-semibold text-v3-muted">{related.category}</p>
+                  <h3 className="v3-h3 mt-3">{related.title}</h3>
+                  <p className="mb-5 mt-3 leading-7 text-v3-soft">{related.excerpt}</p>
+                  <span className="v3-text-link mt-auto">Leer guía <ArrowRight size={16} aria-hidden="true" /></span>
+                </V3CardLink>
               ))}
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+        </div>
+      </div>
+    </V3PageShell>
+  );
+}
 
-      <Footer />
+/** Long labels wrap instead of pushing the phone sideways. */
+const wrapButton = "max-w-full !whitespace-normal !py-3 !leading-tight";
+const sourceLink = "flex min-h-12 items-center justify-between gap-4 py-3 leading-6 text-v3-soft hover:text-v3-accent";
+
+/** The worked example of a section: what enters and what comes out, row by row. */
+function SectionExample({ example }: { example: NonNullable<BlogSection["example"]> }) {
+  return (
+    <V3Card variant="panel" flush className="mt-8">
+      <h3 className="px-5 py-4 text-lg font-semibold leading-snug sm:px-6">{example.title}</h3>
+      <dl className="divide-y divide-v3-line border-y border-v3-line bg-v3-sunk">
+        {example.rows.map((row) => (
+          <div key={row.label} className="grid gap-1 px-5 py-4 text-[0.9375rem] leading-6 sm:grid-cols-[0.65fr_1fr_1fr] sm:gap-5 sm:px-6">
+            <dt className="font-semibold text-v3-fg">{row.label}</dt>
+            <dd className="text-v3-soft">{row.detail}</dd>
+            <dd className="font-semibold text-v3-accent">{row.result}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="px-5 py-4 text-sm leading-6 text-v3-muted sm:px-6">{example.note}</p>
+    </V3Card>
+  );
+}
+
+function SectionAction({ action }: { action: NonNullable<BlogSection["action"]> }) {
+  return (
+    <div className="mt-7">
+      <V3ButtonLink variant="ghost" to={action.href} download={action.download || undefined} reloadDocument={action.download} arrow={!action.download} className={wrapButton}>
+        {action.label}
+        {action.download ? <Download aria-hidden="true" size={18} className="shrink-0" /> : null}
+      </V3ButtonLink>
     </div>
   );
 }

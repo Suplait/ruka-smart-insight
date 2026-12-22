@@ -15,9 +15,9 @@ test("returns the stylesheet and modulepreload of the chunk and of its static im
   assert.equal(routeAssetTags(manifest, "src/pages/V3.tsx", ""), [
     '<link rel="stylesheet" crossorigin href="/assets/shared-s.css">',
     '<link rel="stylesheet" crossorigin href="/assets/V3-v.css">',
-    '<link rel="modulepreload" crossorigin href="/assets/react-r.js">',
-    '<link rel="modulepreload" crossorigin href="/assets/shared-s.js">',
-    '<link rel="modulepreload" crossorigin href="/assets/V3-v.js">',
+    '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/react-r.js">',
+    '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/shared-s.js">',
+    '<link rel="modulepreload" fetchpriority="low" crossorigin href="/assets/V3-v.js">',
   ].join("\n    "));
 });
 
@@ -42,4 +42,12 @@ test("places route styles after the global stylesheet and keeps `$` sequences of
   assert.ok(html.indexOf("/assets/V3-v.css") < html.indexOf("</head>"));
   assert.ok(html.includes("<p>$99.990 $& $1</p>"));
   assert.ok(html.includes('<html lang="es-CL">'));
+});
+
+test("lets the styles and the font win the first paint, only on routes that ship their own assets", () => {
+  const page = { html: "", head: "", htmlAttributes: "" };
+  const withAssets = composeDocument(baseHtml, page, routeAssetTags(manifest, "src/pages/V3.tsx", baseHtml));
+  assert.ok(withAssets.includes('<script type="module" fetchpriority="low" crossorigin src="/assets/index-a.js">'));
+  assert.ok(!/rel="modulepreload" crossorigin/.test(withAssets));
+  assert.ok(!composeDocument(baseHtml, page).includes("fetchpriority"));
 });

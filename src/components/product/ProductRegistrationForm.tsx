@@ -2,16 +2,13 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
+import { V3Card } from "@/components/v3/ds/V3Surface";
+import { cn } from "@/lib/utils";
 import { createLeadSubmission, prepareClassicLead, persistClassicLead, finishClassicSlack, type LeadSubmission, type ClassicLeadInput } from "@/services/leadIntake";
 import { toast } from "sonner";
 import { trackRegistration, pushToDataLayer } from "@/utils/dataLayer";
 import { getStoredUTMParams } from "@/utils/utmTracker";
-import { Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
@@ -160,129 +157,124 @@ export default function ProductRegistrationForm({
 
   if (showSuccess) {
     return (
-      <Card className="border-2 border-primary shadow-lg">
-        <CardContent className="pt-8 pb-8">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="w-8 h-8 text-primary" />
-            </div>
-            <h3 className="text-2xl font-bold mb-2">¡Gracias por tu interés!</h3>
-            <p className="text-gray-600 mb-4">
-              Hemos recibido tu información. Nuestro equipo se pondrá en contacto contigo en las próximas 24 horas.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <V3Card variant="panel" role="status" className="text-center">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-v3-ok-wash text-v3-ok">
+          <Check className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h3 className="v3-h3 mt-5">¡Gracias por tu interés!</h3>
+        <p className="mx-auto mt-2 max-w-md text-v3-soft">
+          Hemos recibido tu información. Nuestro equipo se pondrá en contacto contigo en las próximas 24 horas.
+        </p>
+      </V3Card>
     );
   }
 
   return (
-    <Card className={`border-2 shadow-lg transition-all duration-300 ${
-      highlightForm ? 'border-primary animate-pulse' : 'border-gray-200'
-    }`}>
-      <CardContent className="pt-8 pb-8">
-        <div className="text-center mb-6">
-          <h3 className="text-2xl font-bold mb-2">Comienza tu transformación digital</h3>
-          <p className="text-gray-600">
-            Completa el formulario y te contactaremos en 24 horas
-          </p>
-          {timeLeft && (
-            <div className="mt-2 text-sm text-primary font-medium">
-              ⏰ Respuesta garantizada en {timeLeft}
-            </div>
+    <V3Card
+      variant="panel"
+      className={cn(
+        "motion-safe:transition-[border-color,box-shadow] motion-safe:duration-300",
+        highlightForm && "!border-v3-accent shadow-[0_0_0_3px_var(--v3-brand-wash)]",
+      )}
+    >
+      <h3 className="v3-h3">Comienza tu transformación digital</h3>
+      <p className="mt-2 text-v3-soft">Completa el formulario y te contactaremos en 24 horas</p>
+      {timeLeft && <p className="mt-2 text-sm font-medium text-v3-accent">Respuesta garantizada en {timeLeft}</p>}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 grid gap-5">
+        <div>
+          <label className="v3-label" htmlFor="name">Nombre completo *</label>
+          <input
+            id="name"
+            {...register("name")}
+            placeholder="Juan Pérez"
+            className="v3-input"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "name-error" : undefined}
+          />
+          {errors.name && (
+            <p id="name-error" role="alert" data-tone="danger" className="v3-hint">{errors.name.message}</p>
           )}
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div>
-            <Label htmlFor="name">Nombre completo *</Label>
-            <Input
-              id="name"
-              {...register("name")}
-              placeholder="Juan Pérez"
-              className={errors.name ? "border-red-500" : ""}
-            />
-            {errors.name && (
-              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-            )}
-          </div>
+        <div>
+          <label className="v3-label" htmlFor="email">Correo electrónico *</label>
+          <input
+            id="email" type="email"
+            {...register("email")}
+            placeholder="juan@empresa.com"
+            className="v3-input"
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "email-error" : undefined}
+          />
+          {errors.email && (
+            <p id="email-error" role="alert" data-tone="danger" className="v3-hint">{errors.email.message}</p>
+          )}
+        </div>
 
-          <div>
-            <Label htmlFor="email">Correo electrónico *</Label>
-            <Input
-              id="email"
-              type="email"
-              {...register("email")}
-              placeholder="juan@empresa.com"
-              className={errors.email ? "border-red-500" : ""}
-            />
-            {errors.email && (
-              <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
-            )}
-          </div>
+        <div>
+          <label className="v3-label" htmlFor="whatsapp">WhatsApp *</label>
+          <input
+            id="whatsapp"
+            {...register("whatsapp")}
+            placeholder="+56912345678"
+            className="v3-input"
+            aria-invalid={errors.whatsapp ? true : undefined}
+            aria-describedby={errors.whatsapp ? "whatsapp-error" : undefined}
+          />
+          {errors.whatsapp && (
+            <p id="whatsapp-error" role="alert" data-tone="danger" className="v3-hint">{errors.whatsapp.message}</p>
+          )}
+        </div>
 
-          <div>
-            <Label htmlFor="whatsapp">WhatsApp *</Label>
-            <Input
-              id="whatsapp"
-              {...register("whatsapp")}
-              placeholder="+56912345678"
-              className={errors.whatsapp ? "border-red-500" : ""}
-            />
-            {errors.whatsapp && (
-              <p className="text-red-500 text-sm mt-1">{errors.whatsapp.message}</p>
-            )}
-          </div>
+        <div>
+          <label className="v3-label" htmlFor="company_name">Empresa *</label>
+          <input
+            id="company_name"
+            {...register("company_name")}
+            placeholder="Mi Empresa S.A."
+            className="v3-input"
+            aria-invalid={errors.company_name ? true : undefined}
+            aria-describedby={errors.company_name ? "company_name-error" : undefined}
+          />
+          {errors.company_name && (
+            <p id="company_name-error" role="alert" data-tone="danger" className="v3-hint">{errors.company_name.message}</p>
+          )}
+        </div>
 
-          <div>
-            <Label htmlFor="company_name">Empresa *</Label>
-            <Input
-              id="company_name"
-              {...register("company_name")}
-              placeholder="Mi Empresa S.A."
-              className={errors.company_name ? "border-red-500" : ""}
-            />
-            {errors.company_name && (
-              <p className="text-red-500 text-sm mt-1">{errors.company_name.message}</p>
-            )}
-          </div>
+        <div>
+          <label className="v3-label" htmlFor="ccity">Ciudad *</label>
+          <input
+            id="ccity"
+            {...register("ccity")}
+            placeholder="Santiago"
+            className="v3-input"
+            aria-invalid={errors.ccity ? true : undefined}
+            aria-describedby={errors.ccity ? "ccity-error" : undefined}
+          />
+          {errors.ccity && (
+            <p id="ccity-error" role="alert" data-tone="danger" className="v3-hint">{errors.ccity.message}</p>
+          )}
+        </div>
 
-          <div>
-            <Label htmlFor="ccity">Ciudad *</Label>
-            <Input
-              id="ccity"
-              {...register("ccity")}
-              placeholder="Santiago"
-              className={errors.ccity ? "border-red-500" : ""}
-            />
-            {errors.ccity && (
-              <p className="text-red-500 text-sm mt-1">{errors.ccity.message}</p>
-            )}
-          </div>
+        <button type="submit" className="v3-btn v3-btn--block" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+              Procesando...
+            </>
+          ) : (
+            <>
+              Comenzar ahora
+              <ArrowRight className="v3-btn__icon" strokeWidth={2.25} aria-hidden="true" />
+            </>
+          )}
+        </button>
 
-          <Button
-            type="submit"
-            className="w-full text-lg py-6"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Procesando...
-              </>
-            ) : (
-              <>
-                Comenzar ahora
-                <Sparkles className="ml-2 h-5 w-5" />
-              </>
-            )}
-          </Button>
-
-          <p className="text-xs text-gray-500 text-center mt-4">
-            Al enviar este formulario, aceptas nuestros términos y condiciones.
-          </p>
-        </form>
-      </CardContent>
-    </Card>
+        <p className="text-center text-[13px] leading-5 text-v3-muted">
+          Al enviar este formulario, aceptas nuestros términos y condiciones.
+        </p>
+      </form>
+    </V3Card>
   );
 }

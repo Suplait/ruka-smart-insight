@@ -35,6 +35,8 @@ export type V3IndustryPageContent = {
     exampleNote: string;
     limit: string;
     link: { label: string; to: string };
+    /** The published case of this industry, if there is one. */
+    caseLink?: { label: string; to: string };
   };
   faqs: readonly V3ProductFaq[];
 };
@@ -173,6 +175,7 @@ export const industryPages = {
       exampleNote: "Diez cajas de doce unidades son 120 unidades solo si ese es el formato que llegó. Si llegó una caja menos, se anota la diferencia antes de dar por completa la recepción.",
       limit: "El efecto sobre el stock depende de los módulos activos en tu cuenta. Descargar una nómina no mueve dinero.",
       link: { label: "Ver cómo se registra una recepción", to: "/ayuda/registrar-recepcion" },
+      caseLink: { label: "Cómo Grupo 24 Siete ordenó las compras de tres locales", to: "/casos-de-exito/grupo-24-siete" },
     },
     faqs: [
       { question: "¿Cómo controlo lo que llega a cada local?", answer: "Quien recibe anota cuánto llegó de cada producto. Ruka lo compara con la factura y, si falta algo, retiene el pago hasta que lo resuelvas con tu proveedor." },

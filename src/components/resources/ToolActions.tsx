@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, LockKeyhole } from "lucide-react";
 
-export const toolButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#d8deea] bg-white px-3 text-sm font-semibold text-[#343fad] transition-[background-color,border-color] duration-150 hover:border-[#a3ade9] hover:bg-[#f3f5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none";
+export const toolButton = "v3-btn v3-btn--ghost v3-btn--sm v3-btn--touch";
+/** Section title under a tool: one step below the H1 of the page. */
+export const toolHeading =
+  "text-balance text-[clamp(1.5rem,1.2rem+1.2vw,2rem)] font-semibold leading-[1.15] tracking-[-0.024em] text-v3-fg";
 
 /** Give screen readers the finished result, not every intermediate keystroke. */
 export function ResultAnnouncement({ text }: { text: string }) {
@@ -62,7 +64,9 @@ export function CopyResult({
       </button>
       <p
         role="status"
-        className={error ? "mt-2 text-xs leading-5 text-red-700" : "sr-only"}
+        className={
+          error ? "mt-2 text-[13px] leading-5 text-v3-danger" : "sr-only"
+        }
       >
         {error || (done ? "Resumen copiado al portapapeles." : "")}
       </p>
@@ -72,7 +76,7 @@ export function CopyResult({
 
 export function ToolPrivacy() {
   return (
-    <p className="flex items-center gap-2 text-xs leading-5 text-[#60687a]">
+    <p className="flex items-center gap-2 text-[13px] leading-5 text-v3-muted">
       <LockKeyhole size={14} className="shrink-0" aria-hidden="true" />
       Sin registro. Los datos del cálculo no se envían a Ruka.
     </p>
@@ -81,9 +85,7 @@ export function ToolPrivacy() {
 
 export function WorkingState({ example }: { example: boolean }) {
   return (
-    <span
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${example ? "bg-[#eef0ff] text-[#424ec0]" : "bg-[#eaf5ef] text-[#24573c]"}`}
-    >
+    <span data-tone={example ? "info" : "ok"} className="v3-badge">
       <span
         aria-hidden="true"
         className="h-1.5 w-1.5 rounded-full bg-current"

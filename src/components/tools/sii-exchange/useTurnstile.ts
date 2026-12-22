@@ -8,6 +8,7 @@ type Widget = {
     action: string;
     appearance: "interaction-only";
     size: "compact";
+    theme: "dark";
     callback: (token: string) => void;
     "expired-callback": () => void;
     "error-callback": () => void;
@@ -34,6 +35,7 @@ export function useTurnstile() {
         action: "sii_exchange_lookup",
         appearance: "interaction-only",
         size: "compact",
+        theme: "dark",
         callback: (value) => { setToken(value); setFailed(false); },
         "expired-callback": () => setToken(""),
         "error-callback": () => { setToken(""); setFailed(true); },

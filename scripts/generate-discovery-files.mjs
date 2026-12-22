@@ -16,17 +16,28 @@ export function htmlToMarkdown(html, canonical) {
   if (document.querySelector('meta[name="robots"]')?.content.includes("noindex")) throw new Error(`Refusing noindex content: ${canonical}`);
   const main = document.querySelector("main");
   if (!main) throw new Error(`Missing main landmark: ${canonical}`);
+  // A tab or option panel is public content the reader can disclose: keep it. Anything else hidden stays out.
+  const disclosed = new Set([...main.querySelectorAll("[aria-controls]")].flatMap(node => node.getAttribute("aria-controls").split(/\s+/)));
+  main.querySelectorAll("[hidden]").forEach(node => { if (disclosed.has(node.id)) node.removeAttribute("hidden"); });
+  // The options of a selector are controls; without them its label is an orphan sentence.
+  main.querySelectorAll("[role='radiogroup']").forEach(node => (node.parentElement === main ? node : node.parentElement).remove());
+  main.querySelectorAll("label:has(> input[type='radio']),label:has(> input[type='checkbox'])").forEach(node => node.append(" "));
   main.querySelectorAll("script,style,svg,noscript,nav,button,input,select,textarea,[hidden],[aria-hidden='true']").forEach(node => node.remove());
   function convert(node) {
     if (node.nodeType === 3) return escapeInline(node.textContent || "");
     if (node.nodeType !== 1) return "";
     const tag = node.tagName.toLowerCase();
+    // Code is literal: a fence keeps line breaks and never escapes its characters.
+    if (tag === "pre") return `\n\n\`\`\`\n${node.textContent.replace(/\n+$/, "")}\n\`\`\`\n\n`;
+    if (tag === "code") return node.textContent.includes("`") ? escapeInline(node.textContent) : `\`${plain(node.textContent)}\``;
     const children = [...node.childNodes].map(convert).join("");
+    // Inside a link or a summary the heading is the label, not a new block.
+    if (/^h[1-6]$/.test(tag) && node.closest("a,summary")) return ` **${plain(children)}** `;
     if (/^h[1-6]$/.test(tag)) return `\n\n${"#".repeat(Number(tag[1]))} ${plain(children)}\n\n`;
     if (tag === "a") {
       const raw = node.getAttribute("href") || "";
       const url = new URL(raw, canonical);
-      return ["https:", "http:"].includes(url.protocol) && plain(children) ? `[${plain(children)}](${url.href.replaceAll("(", "%28").replaceAll(")", "%29")})` : children;
+      return ["https:", "http:"].includes(url.protocol) && plain(children) ? `[${plain(children)}](${url.href.replaceAll("(", "%28").replaceAll(")", "%29")}) ` : children;
     }
     if (tag === "img") {
       const src = node.getAttribute("src");
@@ -39,9 +50,11 @@ export function htmlToMarkdown(html, canonical) {
       const marker = list?.tagName === "OL"
         ? `${Number(list.getAttribute("start") || 1) + [...list.children].indexOf(node)}.`
         : "-";
-      return `\n${marker} ${children.trim()}\n`;
+      return children.trim() ? `\n${marker} ${children.trim()}\n` : "";
     }
-    if (tag === "summary") return `\n\n### ${plain(children)}\n\n`;
+    if (tag === "summary") return `\n\n### ${plain(children).replace(/^\*\*(.*)\*\*$/, "$1")}\n\n`;
+    // A label set as its own line by CSS (`strong` + text) needs its boundary.
+    if (tag === "strong" || tag === "b") return plain(children) ? `${/^\s/.test(children) ? " " : ""}**${plain(children)}** ` : "";
     // CSS gaps between badges/metadata disappear in text exports. Preserve
     // those semantic boundaries so dates, labels and values don't run together.
     if (["span", "time", "dt", "dd"].includes(tag)) return ` ${children.trim()} `;
@@ -63,7 +76,7 @@ export function htmlToMarkdown(html, canonical) {
     return children;
   }
   const title = document.querySelector("title")?.textContent || "Ruka";
-  const body = convert(main).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  const body = convert(main).replace(/(\]\([^)\s]+\)|\*\*) +(?=[.,;:!?)])/g, "$1").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   dom.window.close();
   return `<!-- Public source: ${canonical} -->\n<!-- Title: ${escapeInline(title)} -->\n\n${body}\n\nFuente original: ${canonical}\n`;
 }
@@ -129,12 +142,16 @@ export async function generateDiscoveryFiles(root = process.cwd()) {
     const target = path.join(dist, "readable", `${route}.md`);
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, markdown);
+    // Point assistants at the reading version. Ruka One keeps its own delivery.
+    if (route !== "/one") await writeFile(path.join(dist, url.pathname, "index.html"), html.replace("</head>", () => `  <link rel="alternate" type="text/markdown" href="${origin}${route}.md" />\n  </head>`));
     documents.push({ path: `${route}.md`, canonical, markdown });
   }
-  await writeFile(path.join(dist, "llms-full.txt"), `# Ruka · Contenido público\n\nVersiones de lectura del sitio. No documentan una API ni autorizan operaciones. Cada sección enlaza su fuente canónica.\n\n${documents.map(doc => doc.markdown).join("\n\n---\n\n")}`);
+  // The directory has its own index and the sitemap. Every profile here would bury the pages about Ruka.
+  const core = documents.filter(doc => !new URL(doc.canonical).pathname.startsWith("/proveedores/"));
+  await writeFile(path.join(dist, "llms-full.txt"), `# Ruka · Contenido público\n\nVersiones de lectura del sitio. No documentan una API ni autorizan operaciones. Cada sección enlaza su fuente canónica. Las fichas del directorio de proveedores no se incluyen aquí.\n\n${core.map(doc => doc.markdown).join("\n\n---\n\n")}`);
   const llmsPath = path.join(dist, "llms.txt");
   const llms = await readFile(llmsPath, "utf8");
-  await writeFile(llmsPath, `${llms}\n\n## Versiones de lectura\n\n- [Contenido público completo](${origin}/llms-full.txt): texto derivado del HTML publicado, con enlaces a las fuentes.\n- [RSS del blog](${origin}/rss.xml): nuevos artículos por fecha de publicación.\n${documents.map(doc => `- [${new URL(doc.canonical).pathname}](${origin}${doc.path}): versión Markdown de ${doc.canonical}`).join("\n")}\n`);
+  await writeFile(llmsPath, `${llms}\n\n## Versiones de lectura\n\n- [Contenido público completo](${origin}/llms-full.txt): texto derivado del HTML publicado, con enlaces a las fuentes. No incluye las fichas de proveedores.\n- [RSS del blog](${origin}/rss.xml): nuevos artículos por fecha de publicación.\n- [Sitemap](${origin}/sitemap.xml): páginas del sitio y fichas destacadas del directorio de proveedores. Cada URL de este archivo tiene versión Markdown agregando .md, salvo la portada, que usa /index.md.\n${core.map(doc => `- [${new URL(doc.canonical).pathname}](${origin}${doc.path}): versión Markdown de ${doc.canonical}`).join("\n")}\n`);
   const folder = path.join(root, "src/content/blog/posts");
   const posts = await Promise.all((await readdir(folder)).filter(file => file.endsWith(".json")).map(async file => JSON.parse(await readFile(path.join(folder, file), "utf8"))));
   await writeFile(path.join(dist, "rss.xml"), createRss(posts.filter(post => post.status === "published")));

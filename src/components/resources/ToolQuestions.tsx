@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { V3Disclosure } from "@/components/v3/ds/V3Reading";
 import type { ToolFaq } from "@/content/toolGuides";
 
 export function ToolQuestions({
@@ -13,48 +13,24 @@ export function ToolQuestions({
   returnLabel?: string;
 }) {
   return (
-    <section
-      className="mt-16 grid gap-8 border-t border-[#dce2ed] pt-10 lg:grid-cols-[.75fr_1.25fr] lg:gap-16"
-      aria-labelledby="tool-questions-title"
-    >
+    <section className="v3-block grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-16" aria-labelledby="tool-questions-title">
       <div>
-        <p className="text-sm font-medium text-[#424ec0]">
-          Preguntas frecuentes
-        </p>
-        <h2
-          id="tool-questions-title"
-          className="mt-3 max-w-sm text-3xl font-semibold leading-tight tracking-tight"
-        >
+        <p className="v3-page-head__eyebrow">Preguntas frecuentes</p>
+        <h2 id="tool-questions-title" className="v3-h3 max-w-sm">
           {title}
         </h2>
-        <p className="mt-4 max-w-sm text-base leading-7 text-[#505b70] [main[data-sii-exchange]_&]:hidden">
+        <p className="v3-body mt-4 max-w-sm [[data-sii-exchange]_&]:hidden">
           Ejemplos, criterios y límites para interpretar bien el resultado.
         </p>
-        <a
-          href={returnTo}
-          className="mt-4 inline-flex min-h-11 items-center rounded text-sm font-semibold text-[#424ec0] hover:underline focus-visible:ring-2 focus-visible:ring-primary"
-        >
+        <a href={returnTo} className="v3-text-link mt-3 text-sm">
           {returnLabel}
         </a>
       </div>
-      <div>
+      <div className="v3-disclosures">
         {faqs.map((faq) => (
-          <details
-            key={faq.question}
-            className="group border-b border-[#dce2ed] first:border-t"
-          >
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 rounded py-5 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-              {faq.question}
-              <Plus
-                size={18}
-                aria-hidden="true"
-                className="shrink-0 text-[#505b70] transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none"
-              />
-            </summary>
-            <p className="max-w-2xl pb-6 pr-5 text-base leading-7 text-[#505b70]">
-              {faq.answer}
-            </p>
-          </details>
+          <V3Disclosure key={faq.question} summary={faq.question}>
+            <p>{faq.answer}</p>
+          </V3Disclosure>
         ))}
       </div>
     </section>

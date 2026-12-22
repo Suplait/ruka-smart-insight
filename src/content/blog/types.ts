@@ -1,6 +1,9 @@
 export type BlogImage = {
   kind?: "screenshot" | "diagram";
   src: string;
+  /** Pixels of the file: they reserve its space, so the article does not jump when it loads. */
+  width?: number;
+  height?: number;
   alt: string;
   position?: string;
   caption?: string;

@@ -1,14 +1,47 @@
-import { ArrowRight, Check, Zap, Shield, TrendingUp, MessageCircle, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ProductRegistrationForm from "@/components/product/ProductRegistrationForm";
-import { useState, useEffect } from "react";
+import { ArrowRight, Check, MessageCircle, Shield, TrendingUp, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
+import { CompanySection } from "@/components/company/CompanySection";
+import ProductRegistrationForm from "@/components/product/ProductRegistrationForm";
+import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
+import { V3Badge, V3Card } from "@/components/v3/ds/V3Surface";
+import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
+import { cn } from "@/lib/utils";
+
+const scrollToForm = () => {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("contact-form")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+};
+
+function CheckList({ items, className }: { items: readonly string[]; className?: string }) {
+  return (
+    <ul className={cn("grid gap-3", className)}>
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3 leading-relaxed text-v3-soft">
+          <Check size={18} className="mt-1 shrink-0 text-v3-accent" aria-hidden="true" />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Actions({ className, solid = false }: { className?: string; solid?: boolean }) {
+  return (
+    <div className={cn("flex flex-wrap gap-3", className)}>
+      <button type="button" className={cn("v3-btn", !solid && "v3-btn--ghost")} onClick={scrollToForm}>
+        Comenzar Ahora <ArrowRight className="v3-btn__icon" aria-hidden="true" />
+      </button>
+      <button type="button" className="v3-btn v3-btn--ghost">
+        <MessageCircle className="size-[18px]" aria-hidden="true" />
+        Conversemos
+      </button>
+    </div>
+  );
+}
 
 export default function ProductoEjemplo() {
-  const [highlightForm, setHighlightForm] = useState(false);
+  const [highlightForm] = useState(false);
   const [timeLeft, setTimeLeft] = useState("");
 
   useEffect(() => {
@@ -57,235 +90,95 @@ export default function ProductoEjemplo() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <Helmet>
-        <title>Página de producto de ejemplo | Ruka.ai</title>
-        <meta name="robots" content="noindex, nofollow, noarchive" />
-        <link rel="canonical" href="https://www.ruka.ai/productos/ejemplo" />
-      </Helmet>
-      <Navbar />
-      
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="inline-block mb-4">
-              <span className="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">
-                🚀 Producto de Ejemplo
-              </span>
-            </div>
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent">
-              Lorem Ipsum Dolor Sit Amet
-            </h1>
-            <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. 
-              Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                size="lg" 
-                className="text-lg px-8 py-6 rounded-full"
-                onClick={() => document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                Comenzar Ahora <ArrowRight className="ml-2" />
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8 py-6 rounded-full gap-2">
-                <MessageCircle className="w-5 h-5" />
-                Conversemos
-              </Button>
-            </div>
-          </div>
-
-          {/* Hero Image/Video Placeholder */}
-          <div className="mt-16 rounded-3xl overflow-hidden shadow-2xl border border-gray-200">
-            <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-              <div className="text-center">
-                <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/50 backdrop-blur-sm flex items-center justify-center">
-                  <Zap className="w-12 h-12 text-primary" />
-                </div>
-                <p className="text-gray-600 font-medium">Demo o Video del Producto</p>
-              </div>
-            </div>
-          </div>
+    <V3PageShell
+      stickyAction={false}
+      seo={
+        <Helmet>
+          <title>Página de producto de ejemplo | Ruka.ai</title>
+          <meta name="robots" content="noindex, nofollow, noarchive" />
+          <link rel="canonical" href="https://www.ruka.ai/productos/ejemplo" />
+        </Helmet>
+      }
+    >
+      <div className="v3-page">
+        <div className="v3-container">
+          <V3PageHead
+            trail={<V3Trail parents={[{ label: "Ruka", to: "/" }]} current="Producto de Ejemplo" />}
+            title="Lorem Ipsum Dolor Sit Amet"
+            lead="Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+            actions={<Actions solid />}
+            aside={
+              <V3Card variant="panel" className="grid aspect-[4/3] place-content-center justify-items-center gap-4">
+                <span className="grid size-16 place-items-center rounded-full bg-v3-wash">
+                  <Zap size={28} className="text-v3-accent" aria-hidden="true" />
+                </span>
+                <p className="font-medium text-v3-soft">Demo o Video del Producto</p>
+              </V3Card>
+            }
+          />
         </div>
-      </section>
 
-      {/* Features Section */}
-      <section className="py-20 px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Características Principales
-            </h2>
-            <p className="text-xl text-gray-600">
-              Sed ut perspiciatis unde omnis iste natus error sit voluptatem
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <Card key={index} className="border-2 hover:border-primary/50 transition-all hover:shadow-lg">
-                <CardHeader>
-                  <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                    <feature.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <CardTitle className="text-2xl">{feature.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base">
-                    {feature.description}
-                  </CardDescription>
-                </CardContent>
-              </Card>
+        <CompanySection id="caracteristicas" headingId="caracteristicas-title" title="Características Principales" lead="Sed ut perspiciatis unde omnis iste natus error sit voluptatem">
+          <div className="grid gap-4 md:grid-cols-3 lg:gap-6">
+            {features.map((feature) => (
+              <V3Card key={feature.title}>
+                <feature.icon size={24} className="text-v3-accent" aria-hidden="true" />
+                <h3 className="v3-h3 mt-5">{feature.title}</h3>
+                <p className="v3-body mt-3">{feature.description}</p>
+              </V3Card>
             ))}
           </div>
-        </div>
-      </section>
+        </CompanySection>
 
-      {/* Benefits Section */}
-      <section className="py-20 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+        <CompanySection
+          id="beneficios"
+          headingId="beneficios-title"
+          title="Beneficios Comprobados"
+          lead="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+        >
+          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+            <CheckList items={benefits} className="gap-4 md:text-lg" />
+            <V3Card variant="sunk" className="grid aspect-[16/10] place-content-center justify-items-center gap-4">
+              <TrendingUp size={56} strokeWidth={1.5} className="text-v3-accent" aria-hidden="true" />
+              <p className="font-medium text-v3-soft">Gráfico o Imagen Demostrativa</p>
+            </V3Card>
+          </div>
+        </CompanySection>
+
+        <CompanySection id="precio" headingId="precio-title" title="Inversión Simple y Transparente" lead="Un solo plan, todo incluido">
+          <V3Card variant="panel" className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:!p-12">
             <div>
-              <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                Beneficios Comprobados
-              </h2>
-              <p className="text-xl text-gray-600 mb-8">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor 
-                incididunt ut labore et dolore magna aliqua.
+              <h3 className="v3-h3">Plan Profesional</h3>
+              <p className="v3-body mt-2">Todo lo que necesitas para transformar tu negocio</p>
+              <p className="mt-8 flex flex-wrap items-end gap-x-3 gap-y-2">
+                <span className="v3-figure">Desde $599</span>
+                <span className="text-v3-soft">/mes</span>
               </p>
-              <div className="space-y-4">
-                {benefits.map((benefit, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center mt-1">
-                      <Check className="w-4 h-4 text-primary" />
-                    </div>
-                    <p className="text-gray-700 text-lg">{benefit}</p>
-                  </div>
-                ))}
-              </div>
+              <p className="v3-small mt-2 text-v3-muted">IVA incluido</p>
             </div>
-            <div className="rounded-2xl overflow-hidden shadow-xl border border-gray-200">
-              <div className="aspect-square bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                <div className="text-center p-8">
-                  <TrendingUp className="w-24 h-24 mx-auto mb-4 text-primary" />
-                  <p className="text-gray-600 font-medium">Gráfico o Imagen Demostrativa</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section className="py-20 px-6 bg-white">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Inversión Simple y Transparente
-            </h2>
-            <p className="text-xl text-gray-600">
-              Un solo plan, todo incluido
-            </p>
-          </div>
-
-          <Card className="border-2 border-primary shadow-2xl">
-            <CardHeader className="text-center pb-8 pt-12">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mx-auto mb-4">
-                <Sparkles className="w-8 h-8 text-primary" />
-              </div>
-              <CardTitle className="text-3xl mb-2">Plan Profesional</CardTitle>
-              <CardDescription className="text-lg">Todo lo que necesitas para transformar tu negocio</CardDescription>
-              <div className="mt-6">
-                <div className="flex items-baseline justify-center gap-2">
-                  <span className="text-6xl font-bold text-primary">Desde $599</span>
-                  <div className="text-left">
-                    <div className="text-gray-600 text-lg">/mes</div>
-                    <div className="text-sm text-muted-foreground">IVA incluido</div>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="pb-12">
-              <div className="grid md:grid-cols-2 gap-x-8 gap-y-4 mb-8">
-                {benefits.map((benefit, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center mt-0.5">
-                      <Check className="w-3 h-3 text-primary" />
-                    </div>
-                    <p className="text-gray-700">{benefit}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                  size="lg" 
-                  className="flex-1 text-lg py-6"
-                  onClick={() => document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth' })}
-                >
-                  Comenzar Ahora <ArrowRight className="ml-2" />
-                </Button>
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="flex-1 text-lg py-6 gap-2"
-                >
-                  <MessageCircle className="w-5 h-5" />
-                  Conversemos
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      {/* Contact Form Section */}
-      <section id="contact-form" className="py-20 px-6 bg-gradient-to-br from-gray-50 to-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-start">
-            {/* Left side - Value Proposition */}
             <div>
-              <div className="inline-block mb-4">
-                <span className="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-medium">
-                  ⚡ Respuesta en 24 horas
-                </span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-bold mb-6">
-                Comienza Hoy Mismo
-              </h2>
-              <p className="text-xl text-gray-600 mb-8">
-                Completa el formulario y nuestro equipo se pondrá en contacto contigo para comenzar tu transformación digital.
-              </p>
-              <div className="space-y-4">
-                {[
-                  "Setup inicial gratuito",
-                  "Onboarding personalizado",
-                  "Sin compromisos a largo plazo",
-                  "Soporte en español"
-                ].map((item, index) => (
-                  <div key={index} className="flex items-center gap-3">
-                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Check className="w-4 h-4 text-primary" />
-                    </div>
-                    <p className="text-gray-700 text-lg">{item}</p>
-                  </div>
-                ))}
-              </div>
+              <CheckList items={benefits} className="sm:grid-cols-2 sm:gap-x-8" />
+              <Actions className="mt-8 border-t border-v3-line pt-8" />
             </div>
+          </V3Card>
+        </CompanySection>
 
-            {/* Right side - Registration Form */}
-            <div>
-              <ProductRegistrationForm 
-                highlightForm={highlightForm} 
-                timeLeft={timeLeft} 
-                pagePath="/productos/ejemplo"
-              />
+        <section id="contact-form" className="v3-section !pb-0" aria-labelledby="contact-form-title">
+          <div className="v3-container">
+            <div className="grid items-start gap-10 border-t border-v3-line pt-6 lg:grid-cols-2 lg:gap-20 lg:pt-12">
+              <div>
+                <V3Badge>Respuesta en 24 horas</V3Badge>
+                <h2 id="contact-form-title" className="v3-h2 mt-5">
+                  Comienza Hoy Mismo
+                </h2>
+                <p className="v3-lead mt-4">Completa el formulario y nuestro equipo se pondrá en contacto contigo para comenzar tu transformación digital.</p>
+                <CheckList items={["Setup inicial gratuito", "Onboarding personalizado", "Sin compromisos a largo plazo", "Soporte en español"]} className="mt-8" />
+              </div>
+              <ProductRegistrationForm highlightForm={highlightForm} timeLeft={timeLeft} pagePath="/productos/ejemplo" />
             </div>
           </div>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
+        </section>
+      </div>
+    </V3PageShell>
   );
 }

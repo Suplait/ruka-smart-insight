@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, ChevronDown, Search } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Search } from "lucide-react";
 import type { SupplierProfile } from "@/types/supplier";
 import {
   supplierDate,
@@ -12,13 +12,9 @@ import {
   supplierButton,
   supplierInput,
 } from "./SupplierActions";
-
-export const supplierSection =
-  "scroll-mt-32 border-t border-[#dce2ed] py-10 sm:py-12";
-export const supplierHeading =
-  "text-2xl font-semibold leading-tight tracking-[-0.025em]";
-export const supplierLink =
-  "inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-[#343fad] underline decoration-[#b9c0e7] underline-offset-4 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#424ec0]";
+import { supplierHeading, supplierLink, supplierSection } from "./supplierStyles";
+import { V3Disclosure } from "@/components/v3/ds/V3Reading";
+import { V3Badge, V3Card } from "@/components/v3/ds/V3Surface";
 
 export function SupplierSectionNav({ profile }: { profile: SupplierProfile }) {
   const [active, setActive] = useState("identidad");
@@ -50,7 +46,7 @@ export function SupplierSectionNav({ profile }: { profile: SupplierProfile }) {
   const navigation = (
     <nav
       aria-label="En esta ficha"
-      className="grid grid-cols-2 gap-1 rounded-xl bg-[#f4f5f9] p-2 sm:grid-cols-4 lg:grid-cols-1"
+      className="max-lg:border-t max-lg:border-v3-line max-lg:p-4"
     >
       {sections.map(([id, label]) => (
         <a
@@ -58,14 +54,9 @@ export function SupplierSectionNav({ profile }: { profile: SupplierProfile }) {
           href={`#${id}`}
           aria-current={active === id ? "location" : undefined}
           onClick={() => setActive(id)}
-          className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#424ec0] motion-reduce:transition-none ${active === id ? "bg-white text-[#343fad]" : "text-[#505b70] hover:bg-white"}`}
+          className="v3-toc__link !flex min-h-11 items-center"
         >
           {label}
-          <ArrowDown
-            size={13}
-            aria-hidden="true"
-            className={active === id ? "" : "invisible"}
-          />
         </a>
       ))}
     </nav>
@@ -73,13 +64,13 @@ export function SupplierSectionNav({ profile }: { profile: SupplierProfile }) {
   return (
     <>
       <div className="hidden lg:block">{navigation}</div>
-      <details className="group rounded-xl bg-[#f4f5f9] lg:hidden">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 text-sm font-medium focus-visible:outline-primary">
+      <details className="group rounded-v3-md border border-v3-line-strong bg-v3-raise lg:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-v3-md px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           Ir a una sección{" "}
           <ChevronDown
             size={16}
             aria-hidden="true"
-            className="group-open:rotate-180"
+            className="text-v3-accent group-open:rotate-180"
           />
         </summary>
         {navigation}
@@ -113,16 +104,14 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
   const item = (activity: (typeof filtered)[number]) => (
     <li
       key={activity.code}
-      className="grid gap-2 border-b border-[#e4e8f0] py-4 last:border-b-0 sm:grid-cols-[84px_1fr] sm:gap-5"
+      className="grid gap-2 border-b border-v3-line py-4 last:border-b-0 sm:grid-cols-[84px_1fr] sm:gap-5"
     >
-      <span className="w-fit self-start rounded-md bg-[#f2f4fb] px-2 py-1.5 font-mono text-xs text-[#505b70]">
-        {activity.code}
-      </span>
+      <V3Badge tone="neutral" className="self-start tabular-nums">{activity.code}</V3Badge>
       <div>
-        <p className="text-sm font-medium leading-6 sm:text-base">
+        <p className="font-medium leading-6 text-v3-fg">
           {activity.description}
         </p>
-        <p className="mt-1 text-xs leading-5 text-[#60687a]">
+        <p className="mt-1 text-sm leading-6 text-v3-muted">
           {activity.registeredAt ? (
             <>
               Fecha informada:{" "}
@@ -142,21 +131,21 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
     <section id="actividades" data-supplier-section className={supplierSection}>
       <div className="flex items-baseline justify-between gap-4">
         <h2 className={supplierHeading}>Actividades registradas</h2>
-        <span className="text-sm tabular-nums text-[#505b70]">
+        <span className="text-sm tabular-nums text-v3-soft">
           {registry.activities.length} en nómina
         </span>
       </div>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-[#505b70]">
+      <p className="v3-body mt-3">
         Declaradas ante el SII en la nómina de{" "}
         {supplierSourceMonth(registry.sourceDate)}. Son antecedentes
         tributarios, no un catálogo de lo que puedes comprar hoy.
       </p>
       {registry.activities.length > 3 && (
-        <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_180px]">
+        <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px]">
           <div>
             <label
               htmlFor="supplier-activity-search"
-              className="mb-2 block text-sm font-medium"
+              className="v3-label"
             >
               Buscar actividad o código
             </label>
@@ -164,7 +153,7 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
               <Search
                 size={17}
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-4 text-[#60687a]"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-v3-muted"
               />
               <input
                 id="supplier-activity-search"
@@ -174,7 +163,7 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
                   setQuery(e.target.value);
                   setExpanded(true);
                 }}
-                className={`${supplierInput} pl-10`}
+                className={`${supplierInput} !pl-11`}
                 placeholder="Ej.: bebidas o 463020"
               />
             </div>
@@ -182,7 +171,7 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
           <div>
             <label
               htmlFor="supplier-activity-sort"
-              className="mb-2 block text-sm font-medium"
+              className="v3-label"
             >
               Ordenar por
             </label>
@@ -202,12 +191,12 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
         </div>
       )}
       {(query || sort !== "code") && (
-        <p role="status" className="mt-3 text-sm text-[#505b70]">
+        <p role="status" className="mt-3 text-sm text-v3-soft">
           {filtered.length} de {registry.activities.length} actividades
         </p>
       )}
       {!filtered.length ? (
-        <div className="mt-5 rounded-lg bg-[#f4f5f9] p-5">
+        <V3Card variant="dashed" className="mt-5">
           <p className="font-medium">No hay actividades con esa búsqueda.</p>
           <button
             type="button"
@@ -216,7 +205,7 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
           >
             Limpiar búsqueda de actividades
           </button>
-        </div>
+        </V3Card>
       ) : (
         <>
           <ul className="mt-4">{filtered.slice(0, 3).map(item)}</ul>
@@ -229,7 +218,7 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
               className="group"
             >
               <summary
-                className={`${supplierLink} cursor-pointer list-none py-2`}
+                className={`${supplierButton} mt-2 w-fit list-none [&::-webkit-details-marker]:hidden`}
               >
                 {expandedNow
                   ? "Ocultar actividades adicionales"
@@ -245,7 +234,7 @@ export function SupplierActivities({ profile }: { profile: SupplierProfile }) {
           )}
         </>
       )}
-      <div className="mt-5 flex flex-wrap items-start gap-x-5 gap-y-3">
+      <div className="mt-6 flex flex-wrap items-start gap-x-6 gap-y-3">
         {source && (
           <a
             className={supplierLink}
@@ -300,7 +289,7 @@ export function SupplierQuestions({ profile }: { profile: SupplierProfile }) {
       </h2>
       <label
         htmlFor="supplier-faq-search"
-        className="mb-2 mt-5 block text-sm font-medium"
+        className="v3-label mt-6"
       >
         Busca una respuesta en esta ficha
       </label>
@@ -313,29 +302,19 @@ export function SupplierQuestions({ profile }: { profile: SupplierProfile }) {
         placeholder="RUT, ubicación, contacto…"
       />
       {query && (
-        <p role="status" className="mt-2 text-sm text-[#505b70]">
+        <p role="status" className="mt-2 text-sm text-v3-soft">
           {visible.length} {visible.length === 1 ? "respuesta" : "respuestas"}
         </p>
       )}
-      <div className="mt-4 divide-y divide-[#dce2ed]">
+      <div className={visible.length ? "v3-disclosures mt-6" : undefined}>
         {visible.map((faq) => (
-          <details key={faq.question} className="group py-1">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 rounded-sm py-4 font-medium leading-6 focus-visible:outline-primary">
-              {faq.question}
-              <ChevronDown
-                size={18}
-                className="shrink-0 text-[#60687a] transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </summary>
-            <p className="max-w-2xl pb-5 text-sm leading-7 text-[#505b70]">
-              {faq.answer}
-            </p>
-          </details>
+          <V3Disclosure key={faq.question} summary={faq.question}>
+            <p>{faq.answer}</p>
+          </V3Disclosure>
         ))}
       </div>
       {!visible.length && (
-        <div className="mt-4 rounded-lg bg-[#f4f5f9] p-5">
+        <V3Card variant="dashed" className="mt-4">
           <p>No encontramos esa respuesta aquí.</p>
           <button
             type="button"
@@ -347,7 +326,7 @@ export function SupplierQuestions({ profile }: { profile: SupplierProfile }) {
           <a className={`${supplierLink} ml-3`} href="#contacto-proveedor">
             Consultar contacto
           </a>
-        </div>
+        </V3Card>
       )}
     </section>
   );
@@ -366,7 +345,7 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
   return (
     <section id="fuentes" data-supplier-section className={supplierSection}>
       <h2 className={supplierHeading}>Fuentes y fechas, a la vista</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-[#505b70]">
+      <p className="v3-body mt-3">
         Fuentes consultadas el{" "}
         <time dateTime={profile.reviewedAt}>
           {supplierDate(profile.reviewedAt)}
@@ -377,7 +356,7 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
       <div
         role="group"
         aria-label="Filtrar fuentes"
-        className="mt-5 flex flex-wrap gap-2"
+        className="v3-seg mt-6"
       >
         {[
           "all",
@@ -388,7 +367,7 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
           <button
             key={key}
             type="button"
-            className={`${supplierButton} ${filter === key ? "border-[#424ec0] bg-[#eff1ff]" : ""}`}
+            className="v3-seg__item"
             aria-pressed={filter === key}
             onClick={() => setFilter(key)}
           >
@@ -396,30 +375,28 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
           </button>
         ))}
       </div>
-      <p role="status" className="mt-3 text-xs text-[#60687a]">
+      <p role="status" className="v3-hint">
         {visible.length} {visible.length === 1 ? "fuente" : "fuentes"}
       </p>
-      <ul className="mt-2 divide-y divide-[#e4e8f0]">
+      <ul className="mt-2 divide-y divide-v3-line">
         {visible.map((source) => {
           const details = sourceCaption(source.url);
           return (
             <li
               key={`${source.url}-${source.supports}`}
               id={`fuente-${profile.sources.indexOf(source)}`}
-              className="scroll-mt-32 py-5"
+              className="scroll-mt-4 py-5"
             >
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#60687a]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-v3-muted">
                 <span>{details.host}</span>
-                <span className="rounded bg-[#f1f3f9] px-2 py-1">
-                  {details.format}
-                </span>
+                <V3Badge tone="neutral">{details.format}</V3Badge>
                 <span>{labels[source.supports]}</span>
               </div>
               <a
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${supplierLink} mt-2 max-w-full leading-6`}
+                className={`${supplierLink} mt-1 max-w-full !text-base leading-6`}
               >
                 {source.label.replace(/[–—]/g, "-")}
                 <ArrowUpRight
@@ -429,7 +406,7 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
                 />
                 <span className="sr-only"> (abre otra pestaña)</span>
               </a>
-              <p className="text-xs leading-6 text-[#60687a]">
+              <p className="text-sm leading-6 text-v3-muted">
                 {details.format === "Archivo ZIP"
                   ? "Descarga de datos oficiales. Puede requerir descomprimir el archivo y buscar por RUT."
                   : "Abre el documento original para comprobar el antecedente."}
@@ -438,17 +415,17 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
           );
         })}
       </ul>
-      <div className="mt-6 grid gap-6 border-t border-[#dce2ed] pt-6 sm:grid-cols-2">
-        <div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <V3Card variant="dashed" className="md:!p-6">
           <h3 className="font-semibold">Alcance de la ficha</h3>
-          <p className="mt-2 text-sm leading-7 text-[#60687a]">
+          <p className="mt-2 text-sm leading-6 text-v3-soft">
             Información de consulta. No acredita vigencia tributaria, solvencia,
             cuentas bancarias ni una relación comercial con Ruka.
           </p>
-        </div>
-        <div>
+        </V3Card>
+        <V3Card className="md:!p-6">
           <h3 className="font-semibold">¿Hay un dato incorrecto?</h3>
-          <p className="mt-2 text-sm leading-7 text-[#60687a]">
+          <p className="mt-2 text-sm leading-6 text-v3-soft">
             Indícanos la corrección y su fuente pública. No envíes facturas ni
             datos bancarios.
           </p>
@@ -459,7 +436,7 @@ export function SupplierSources({ profile }: { profile: SupplierProfile }) {
             Solicitar una corrección
             <ArrowUpRight size={15} aria-hidden="true" />
           </a>
-        </div>
+        </V3Card>
       </div>
     </section>
   );

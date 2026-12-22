@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import CaseStudiesIndex from "@/pages/CaseStudiesIndex";
 import CaseStudyDetail from "@/pages/CaseStudyDetail";
 
-vi.mock("@/components/Navbar", () => ({ default: () => null }));
 afterEach(cleanup);
 const indexPath = "/casos-de-exito";
 const studyPath = indexPath + "/grupo-24-siete";

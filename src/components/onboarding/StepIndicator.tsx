@@ -15,15 +15,15 @@ const StepIndicator = ({
       {Array.from({
         length: totalSteps
       }).map((_, index) => (
-        <div 
-          key={index} 
-          className={`h-2.5 rounded-full transition-all duration-300 ${
-            index < currentStep 
-              ? "w-8 bg-primary" 
-              : index === currentStep 
-                ? "w-8 bg-primary" 
-                : "w-2.5 bg-gray-200"
-          }`} 
+        <div
+          key={index}
+          className={`h-2.5 rounded-full motion-safe:transition-all motion-safe:duration-300 ${
+            index < currentStep
+              ? "w-8 bg-v3-brand"
+              : index === currentStep
+                ? "w-8 bg-v3-brand"
+                : "w-2.5 bg-v3-line-strong"
+          }`}
         />
       ))}
     </div>

@@ -35,7 +35,7 @@ export function BillingCapture({
     <figure>
       <Dialog.Root onOpenChange={() => setDetail(false)}>
         <Dialog.Trigger
-          className="group block w-full overflow-hidden rounded-lg border border-[#dce2ed] bg-white text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
+          className="v3-shot group block w-full !rounded-v3-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-v3-accent"
           aria-label={`Ampliar ${capture.title.toLowerCase()}`}
         >
           <img
@@ -48,7 +48,7 @@ export function BillingCapture({
             decoding="async"
             className="h-auto w-full"
           />
-          <span className="flex min-h-11 items-center justify-between gap-3 border-t border-[#dce2ed] px-4 py-2 text-xs font-semibold text-[#424ec0] transition-colors duration-150 group-hover:bg-[#f1f3fa] motion-reduce:transition-none">
+          <span className="flex min-h-11 items-center justify-between gap-3 bg-v3-raise px-4 py-2 text-[0.8125rem] font-semibold text-v3-accent transition-colors duration-150 group-hover:text-v3-fg motion-reduce:transition-none">
             {capture.title}
             <span className="flex items-center gap-2">
               Ampliar
@@ -57,27 +57,27 @@ export function BillingCapture({
           </span>
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#171827]/70" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-6xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-8">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/80" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-6xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-v3-lg border border-v3-line-strong bg-v3-raise p-5 text-v3-fg [font-family:var(--v3-font)] sm:p-8">
             <div className="flex items-start justify-between gap-5">
-              <Dialog.Title className="text-xl font-semibold">
+              <Dialog.Title className="v3-h3">
                 {capture.title}
               </Dialog.Title>
               <Dialog.Close
-                className="-mr-2 -mt-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-[#f1f3fa] focus-visible:outline-primary"
+                className="-mr-2 -mt-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-v3-md text-v3-soft hover:bg-v3-wash hover:text-v3-fg focus-visible:outline-v3-accent"
                 aria-label="Cerrar captura"
               >
                 <X size={22} aria-hidden="true" />
               </Dialog.Close>
             </div>
-            <Dialog.Description className="mt-2 text-sm leading-6 text-[#586176]">
+            <Dialog.Description className="mt-2 text-sm leading-6 text-v3-soft">
               {capture.caption} La interfaz puede variar según versión y módulos
               habilitados.
             </Dialog.Description>
             <div
               role="group"
               aria-label="Tamaño de la captura"
-              className="mt-4 flex flex-wrap gap-2"
+              className="v3-seg mt-5"
             >
               {[false, true].map((value) => (
                 <button
@@ -85,14 +85,14 @@ export function BillingCapture({
                   type="button"
                   aria-pressed={detail === value}
                   onClick={() => setDetail(value)}
-                  className={`min-h-11 rounded-lg px-4 text-sm font-semibold focus-visible:outline-primary ${detail === value ? "bg-[#424ec0] text-white" : "bg-[#f1f3fa] text-[#424ec0]"}`}
+                  className="v3-seg__item"
                 >
                   {value ? "Leer detalle" : "Ver completa"}
                 </button>
               ))}
             </div>
             <div
-              className="mt-5 max-h-[45dvh] overflow-auto rounded-lg border border-[#dce2ed]"
+              className="v3-shot mt-5 max-h-[45dvh] !overflow-auto !rounded-v3-md !shadow-none"
               tabIndex={0}
               role="region"
               aria-label="Captura ampliada; desplázate para ver el detalle"
@@ -106,7 +106,7 @@ export function BillingCapture({
               />
             </div>
             {detail && (
-              <p className="mt-3 text-xs leading-5 text-[#586176]">
+              <p className="v3-hint">
                 Desliza la captura horizontalmente para leer el detalle. Con
                 teclado, usa las flechas al enfocar la imagen.
               </p>
@@ -114,7 +114,7 @@ export function BillingCapture({
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <figcaption className="mt-3 text-xs leading-5 text-[#586176]">
+      <figcaption className="v3-hint">
         {capture.caption}
       </figcaption>
     </figure>

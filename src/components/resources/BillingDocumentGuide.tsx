@@ -9,31 +9,31 @@ export function BillingDocumentGuide() {
     <section
       id="documentos"
       aria-labelledby="billing-documents-title"
-      className="scroll-mt-28 px-5 py-16 sm:px-8 sm:py-24"
+      className="v3-section"
     >
-      <div className="mx-auto max-w-7xl">
-        <header className="max-w-3xl">
+      <div className="v3-container">
+        <header className="v3-section__head">
           <h2
             id="billing-documents-title"
-            className="text-3xl font-semibold leading-[1.12] tracking-[-.035em] sm:text-5xl"
+            className="v3-h2"
           >
             ¿Qué necesitas documentar?
           </h2>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-[#586176]">
+          <p className="v3-lead v3-section__lead">
             Parte por el trabajo que haces. Ruka contempla distintos
             documentos, según la habilitación y configuración de tu empresa.
           </p>
         </header>
-        <Tabs value={selected} onValueChange={setSelected} className="mt-9">
+        <Tabs value={selected} onValueChange={setSelected}>
           <TabsList
             aria-label="Documentos según tu operación"
-            className="grid h-auto grid-cols-2 justify-start gap-1 rounded-xl bg-[#f1f3fa] p-1.5 sm:inline-flex"
+            className="v3-seg h-auto max-sm:!grid max-sm:!w-full max-sm:grid-cols-2"
           >
             {billingDocuments.map((group) => (
               <TabsTrigger
                 key={group.id}
                 value={group.id}
-                className="min-h-12 rounded-lg px-2 text-sm text-[#505b70] transition-colors duration-150 data-[state=active]:bg-[#424ec0] data-[state=active]:text-white data-[state=active]:shadow-none sm:px-5 sm:text-base motion-reduce:transition-none"
+                className="v3-seg__item data-[state=active]:shadow-none max-sm:!whitespace-normal max-sm:!px-2"
               >
                 {group.label}
               </TabsTrigger>
@@ -45,52 +45,52 @@ export function BillingDocumentGuide() {
               value={group.id}
               forceMount
               hidden={selected !== group.id}
-              className="mt-7 rounded-2xl bg-[#f7f8fc] p-6 data-[state=inactive]:hidden sm:p-10"
+              className="v3-card v3-card--panel mt-4 data-[state=inactive]:hidden lg:!p-12"
             >
               <div className="grid gap-9 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
                 <div>
-                  <h3 className="max-w-lg text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+                  <h3 className="v3-h3 max-w-lg lg:!text-[1.75rem]">
                     {group.title}
                   </h3>
-                  <p className="mt-4 max-w-lg leading-7 text-[#586176]">
+                  <p className="v3-body mt-4">
                     {group.description}
                   </p>
-                  <dl className="mt-7 space-y-5">
+                  <dl className="mt-8 space-y-6">
                     <div>
-                      <dt className="text-sm font-semibold text-[#424ec0]">
+                      <dt className="text-sm font-semibold text-v3-accent">
                         Lo que preparas
                       </dt>
-                      <dd className="mt-2 leading-7">{group.prepare}</dd>
+                      <dd className="mt-2 leading-7 text-v3-soft">{group.prepare}</dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-semibold text-[#424ec0]">
+                      <dt className="text-sm font-semibold text-v3-accent">
                         Lo que queda disponible
                       </dt>
-                      <dd className="mt-2 leading-7">{group.result}</dd>
+                      <dd className="mt-2 leading-7 text-v3-soft">{group.result}</dd>
                     </div>
                   </dl>
                 </div>
                 <div>
-                  <ul className="space-y-6">
+                  <ul className="grid gap-3">
                     {group.documents.map((document) => (
-                      <li key={document.name} className="flex gap-4">
+                      <li key={document.name} className="flex gap-4 rounded-v3-md border border-v3-line bg-v3-sunk p-5">
                         <FileText
                           size={22}
-                          className="mt-1 shrink-0 text-[#424ec0]"
+                          className="mt-1 shrink-0 text-v3-accent"
                           aria-hidden="true"
                         />
                         <div>
-                          <h4 className="text-lg font-semibold">
+                          <h4 className="font-semibold text-v3-fg">
                             {document.name}
                           </h4>
-                          <p className="mt-2 leading-7 text-[#586176]">
+                          <p className="mt-1 text-sm leading-6 text-v3-soft">
                             {document.detail}
                           </p>
                         </div>
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-8 border-t border-[#dce2ed] pt-5 text-sm leading-6 text-[#586176]">
+                  <p className="v3-hint !mt-5">
                     {group.note}
                   </p>
                 </div>
@@ -100,7 +100,7 @@ export function BillingDocumentGuide() {
         </Tabs>
         <a
           href="#preparar"
-          className="mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-[#424ec0] underline-offset-4 hover:underline focus-visible:outline-primary"
+          className="v3-text-link mt-5"
         >
           Qué necesito para empezar <ArrowRight size={17} aria-hidden="true" />
         </a>

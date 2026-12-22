@@ -15,6 +15,7 @@ import {
   oneLinks,
   pricingLink,
   productLinks,
+  resourceLinks,
   rukaOneLink,
   siteAddresses,
   siteTagline,
@@ -167,8 +168,30 @@ function SiteNavLink({ link, className, current, ariaLabel, onNavigate, children
 
 type PanelName = "" | "product" | "industries";
 
+/** An action of the page's own in place of «Empezar gratis»: a partner or a visitor of a case asks for a talk, not an account. */
+export type V3PageAction = { label: string; to: string; onClick?: () => void };
+
+function PageAction({ action, className, onNavigate }: { action: V3PageAction; className?: string; onNavigate?: () => void }) {
+  return (
+    <Link
+      to={action.to}
+      className={cn("v3-btn", className)}
+      onClick={(click) => {
+        if (action.onClick) {
+          click.preventDefault();
+          action.onClick();
+        }
+        onNavigate?.();
+      }}
+    >
+      {action.label}
+      <ArrowRight aria-hidden="true" className="v3-btn__icon" strokeWidth={2.25} />
+    </Link>
+  );
+}
+
 /** The site header. `pageLinks` are the anchors of «En esta página»; each page of the site passes its own. */
-export function V3Header({ pageLinks = PAGE_LINKS }: { pageLinks?: readonly V3PageLink[] } = {}) {
+export function V3Header({ pageLinks = PAGE_LINKS, action }: { pageLinks?: readonly V3PageLink[]; action?: V3PageAction } = {}) {
   const uid = useId();
   const ids = { product: `${uid}-product`, industries: `${uid}-industries`, menu: `${uid}-menu` };
   const [scrolled, setScrolled] = useState(false);
@@ -354,18 +377,20 @@ export function V3Header({ pageLinks = PAGE_LINKS }: { pageLinks?: readonly V3Pa
                       <span className="v3-panel__one-text">{rukaOneLink.description}</span>
                     </SiteNavLink>
 
-                    <div className="v3-panel__zone v3-panel__zone--page">
-                      <p className="v3-panel__label">En esta página</p>
-                      <ul className="v3-panel__anchors">
-                        {pageLinks.map((item) => (
-                          <li key={item.id}>
-                            <a href={`#${item.id}`} className="v3-panel__anchor" aria-current={current === item.id ? "location" : undefined} onClick={closePanel}>
-                              {item.label}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {pageLinks.length > 0 && (
+                      <div className="v3-panel__zone v3-panel__zone--page">
+                        <p className="v3-panel__label">En esta página</p>
+                        <ul className="v3-panel__anchors">
+                          {pageLinks.map((item) => (
+                            <li key={item.id}>
+                              <a href={`#${item.id}`} className="v3-panel__anchor" aria-current={current === item.id ? "location" : undefined} onClick={closePanel}>
+                                {item.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
                     <p className="v3-panel__foot">
                       ¿Prefieres hablar?{" "}
@@ -413,7 +438,11 @@ export function V3Header({ pageLinks = PAGE_LINKS }: { pageLinks?: readonly V3Pa
               <V3ResumeLink location="header" variant="plain" className="v3-header__resume">
                 {RESUME}
               </V3ResumeLink>
-              <V3Cta location="header" size="sm" objective="active" inline={false} className="v3-header__cta" />
+              {action ? (
+                <PageAction action={action} className="v3-btn--sm v3-header__cta" onNavigate={closePanel} />
+              ) : (
+                <V3Cta location="header" size="sm" objective="active" inline={false} className="v3-header__cta" />
+              )}
             </div>
 
             <div className="v3-header__mobile">
@@ -473,18 +502,20 @@ export function V3Header({ pageLinks = PAGE_LINKS }: { pageLinks?: readonly V3Pa
                   ))}
                 </ul>
 
-                <div className="v3-menu__group">
-                  <p className="v3-menu__label">En esta página</p>
-                  <ul className="v3-menu__pairs">
-                    {pageLinks.map((item) => (
-                      <li key={item.id}>
-                        <a href={`#${item.id}`} className="v3-menu__link" onClick={closeAll}>
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {pageLinks.length > 0 && (
+                  <div className="v3-menu__group">
+                    <p className="v3-menu__label">En esta página</p>
+                    <ul className="v3-menu__pairs">
+                      {pageLinks.map((item) => (
+                        <li key={item.id}>
+                          <a href={`#${item.id}`} className="v3-menu__link" onClick={closeAll}>
+                            {item.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <p className="v3-menu__talk">
                   ¿Prefieres hablar?{" "}
@@ -497,7 +528,11 @@ export function V3Header({ pageLinks = PAGE_LINKS }: { pageLinks?: readonly V3Pa
               <V3ResumeLink location="menu_mobile" variant="ghost" className="v3-btn--block v3-menu__resume">
                 {RESUME}
               </V3ResumeLink>
-              <V3Cta location="menu_mobile" objective="active" block inline={false} />
+              {action ? (
+                <PageAction action={action} className="v3-btn--block" onNavigate={closeAll} />
+              ) : (
+                <V3Cta location="menu_mobile" objective="active" block inline={false} />
+              )}
             </div>
           </div>
         </nav>
@@ -683,7 +718,7 @@ export function V3Footer() {
 
         <div className="v3-footer__cols">
           <FooterColumn title="Producto" links={productLinks} />
-          <FooterColumn title="Explorar" links={exploreLinks} />
+          <FooterColumn title="Explorar" links={[...exploreLinks, ...resourceLinks]} />
           <FooterColumn title="Ruka One" links={oneLinks} />
           <FooterColumn title="Compañía" links={companyLinks} />
         </div>

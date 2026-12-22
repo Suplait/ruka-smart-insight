@@ -17,6 +17,8 @@ export type CaseStudy = {
   solution: { headline: string; paragraphs: readonly string[]; features: readonly string[] };
   testimonial: { quote: string; authorName: string; authorRole: string; avatarUrl?: string };
   results: { headline: string; items: readonly { title: string; detail: string }[] };
+  /** Products and guides of the processes the story describes. */
+  related: readonly { label: string; href: string }[];
   cta: { headline: string; buttonText: string; destination: "/register" };
   datePublished: string;
 };

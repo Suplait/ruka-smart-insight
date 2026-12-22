@@ -10,6 +10,9 @@ import {
   X,
   Upload,
 } from "lucide-react";
+import { toolButton } from "@/components/resources/ToolActions";
+import { ToolSelect } from "@/components/resources/ToolSelect";
+import { V3Badge } from "@/components/v3/ds/V3Surface";
 import {
   CSV_LIMITS,
   documentLabels,
@@ -35,10 +38,7 @@ type LoadedDocument = {
   sample: boolean;
 };
 const kinds: DocumentKind[] = ["order", "invoice", "receipt"];
-const control =
-  "min-h-11 w-full rounded-lg border border-[#808ca2] bg-white px-3 text-base text-[#171827] outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 sm:text-sm";
-const secondary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#424ec0] hover:bg-[#eef0ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+const secondary = "v3-text-link text-sm";
 const displayNumber = (value: number | null | undefined) =>
   value == null
     ? "No válido"
@@ -65,13 +65,13 @@ function mappingProblem(item: LoadedDocument, kind: DocumentKind) {
 
 function ComparisonEvidence({ line }: { line: CsvResult }) {
   return (
-    <dl className="mt-4 grid gap-4 rounded-lg bg-[#f7f8fc] p-4 sm:grid-cols-3">
+    <dl className="mt-4 grid gap-4 rounded-v3-md bg-v3-sunk p-4 sm:grid-cols-3 sm:px-5">
       {kinds.map((kind) => (
         <div key={kind}>
-          <dt className="text-xs font-semibold text-[#505b70]">
+          <dt className="text-[13px] font-medium text-v3-muted">
             {documentLabels[kind]}
           </dt>
-          <dd className="mt-1 text-sm tabular-nums text-[#171827]">
+          <dd className="mt-1 text-sm tabular-nums text-v3-fg">
             {!line.rows[kind].length ? (
               "Sin coincidencia"
             ) : line.rows[kind].length > 1 ? (
@@ -83,7 +83,7 @@ function ComparisonEvidence({ line }: { line: CsvResult }) {
                 </span>{" "}
                 {line.unit}
                 {kind !== "receipt" && (
-                  <span className="mt-1 block text-xs text-[#505b70]">
+                  <span className="mt-1 block text-[13px] text-v3-soft">
                     Precio neto c/u: {displayNumber(line[kind]?.price)}
                   </span>
                 )}
@@ -325,12 +325,12 @@ export function ReconciliationFiles() {
   return (
     <section
       id="conciliar-archivos"
-      className="mx-auto mt-6 max-w-6xl scroll-mt-24"
+      className="scroll-mt-24"
       aria-labelledby="file-comparison-title"
     >
       <ol
         aria-label="Progreso de la conciliación"
-        className="mb-5 grid grid-cols-3 overflow-hidden rounded-xl border border-[#dce2ed] bg-[#f7f8fc] text-xs sm:text-sm"
+        className="v3-card v3-card--flush mb-4 grid grid-cols-3 divide-x divide-v3-line text-[13px] leading-5 sm:text-sm"
       >
         {[
           {
@@ -357,18 +357,24 @@ export function ReconciliationFiles() {
             key={step.name}
             aria-current={step.active ? "step" : undefined}
             className={
-              "p-3 sm:p-4 " +
-              (step.active ? "bg-[#171827] text-white" : "text-[#60687a]")
+              "p-3 sm:px-6 sm:py-4 " +
+              (step.active ? "bg-v3-wash text-v3-fg" : "text-v3-muted")
             }
           >
             <p className="font-semibold">
-              <span className="mr-2 tabular-nums">{index + 1}.</span>
+              <span
+                className={
+                  "mr-2 tabular-nums " + (step.active ? "text-v3-accent" : "")
+                }
+              >
+                {index + 1}.
+              </span>
               {step.name}
             </p>
             <p
               className={
-                "mt-1 hidden text-xs sm:block " +
-                (step.active ? "text-[#c7ceff]" : "")
+                "mt-1 hidden text-[13px] sm:block " +
+                (step.active ? "text-v3-soft" : "")
               }
             >
               {step.detail}
@@ -383,22 +389,18 @@ export function ReconciliationFiles() {
         </button>
       )}
       {stale && (
-        <p className="mb-4 rounded-lg bg-[#fff4e3] px-4 py-3 text-sm leading-6 text-[#805117]">
+        <p data-tone="warn" className="v3-callout mb-4">
           Cambiaste los datos o las reglas. Compara de nuevo para obtener un
           resultado actualizado.
         </p>
       )}
       {!loaded.length && (
-        <details className="group mb-5 rounded-lg border border-[#dce2ed] px-5">
-          <summary className="cursor-pointer py-4 text-sm font-semibold text-[#424ec0] focus-visible:outline-primary">
-            Qué preparar antes de cargar tus CSV
-          </summary>
-          <div className="grid gap-6 border-t border-[#dce2ed] py-6 md:grid-cols-[.85fr_1.15fr]">
+        <details className="v3-disclosure v3-card mb-4 !py-0 max-md:!px-5">
+          <summary>Qué preparar antes de cargar tus CSV</summary>
+          <div className="grid gap-6 border-t border-v3-line py-6 md:grid-cols-[.85fr_1.15fr] md:gap-10">
             <div>
-              <h2 className="text-lg font-semibold">
-                Antes de elegir archivos
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-[#505b70]">
+              <h2 className="v3-h3">Antes de elegir archivos</h2>
+              <p className="mt-3 text-[15px] leading-6 text-v3-soft">
                 Necesitas una exportación de la orden, otra de la factura y otra
                 de lo recibido. Guarda cada una como <strong>CSV UTF-8</strong>.
                 Para probar sin preparar nada, carga el caso de ejemplo.
@@ -408,16 +410,16 @@ export function ReconciliationFiles() {
               <p className="mb-3 text-sm font-semibold">
                 Así sabemos qué filas comparar
               </p>
-              <div className="overflow-x-auto rounded-lg border border-[#dce2ed]">
-                <table className="w-full min-w-[330px] text-left text-xs">
+              <div className="v3-table-wrap">
+                <table className="v3-table min-w-[330px]">
                   <caption className="sr-only">
                     Ejemplo de clave compartida entre los tres documentos
                   </caption>
-                  <thead className="bg-[#f6f7fc] text-[#505b70]">
+                  <thead>
                     <tr>
                       {["Documento", "Referencia", "Código", "Unidad"].map(
                         (label) => (
-                          <th key={label} className="px-3 py-3 font-medium">
+                          <th key={label} scope="col">
                             {label}
                           </th>
                         ),
@@ -426,21 +428,17 @@ export function ReconciliationFiles() {
                   </thead>
                   <tbody>
                     {["Orden", "Factura", "Recepción"].map((label) => (
-                      <tr key={label} className="border-t border-[#dce2ed]">
-                        <th scope="row" className="px-3 py-3 font-medium">
-                          {label}
-                        </th>
-                        <td className="px-3 py-3 font-semibold text-[#343fad]">
-                          OC-102
-                        </td>
-                        <td className="px-3 py-3">TOM-01</td>
-                        <td className="px-3 py-3">kg</td>
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        <td className="font-semibold text-v3-accent">OC-102</td>
+                        <td>TOM-01</td>
+                        <td>kg</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-xs leading-5 text-[#505b70]">
+              <p className="v3-hint">
                 Ejemplo ficticio. La referencia de compra, el código y la unidad
                 deben coincidir; los folios de los documentos pueden ser
                 distintos.
@@ -449,52 +447,58 @@ export function ReconciliationFiles() {
           </div>
         </details>
       )}
-      <div className="rounded-xl border border-[#d6ddec] bg-white">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#d6ddec] px-5 py-4 sm:px-7">
+      <div className="v3-card v3-card--panel v3-card--flush">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-5 py-5 sm:px-8 sm:py-7">
           <div>
-            <h2
-              id="file-comparison-title"
-              className="text-xl font-semibold tracking-[-0.02em]"
-            >
+            <h2 id="file-comparison-title" className="v3-h3">
               Compara tus archivos.
             </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[#505b70]">
+            <p className="mt-2 max-w-2xl text-[15px] leading-6 text-v3-soft">
               {loaded.length} de 3 archivos cargados. Revisa las columnas antes
               de comparar.
             </p>
           </div>
-          <button onClick={() => reset()} className={secondary}>
-            <RotateCcw size={16} /> Borrar archivos
+          <button type="button" onClick={() => reset()} className={toolButton}>
+            <RotateCcw size={16} aria-hidden="true" /> Borrar archivos
           </button>
         </div>
-        <div className="flex items-start gap-3 bg-[#f6f7fc] px-5 py-4 text-sm leading-6 text-[#505b70] sm:px-7">
-          <LockKeyhole className="mt-1 shrink-0" size={17} aria-hidden="true" />
+        <div className="flex items-start gap-3 border-y border-v3-line bg-v3-sunk px-5 py-4 text-sm leading-6 text-v3-soft sm:px-8">
+          <LockKeyhole
+            className="mt-1 shrink-0 text-v3-accent"
+            size={17}
+            aria-hidden="true"
+          />
           <p>
-            <strong className="text-[#171827]">
+            <strong className="text-v3-fg">
               Tus archivos se quedan en este navegador.
             </strong>{" "}
             No se envían a Ruka. Al recargar la página se descartan todos los
             datos.
           </p>
         </div>
-        <div className="px-5 pt-2 sm:px-7">
+        <div className="border-b border-v3-line px-5 py-4 sm:px-8">
           <p className="sr-only">
             Los tres archivos deben compartir referencia de compra, código y
             unidad. Usa un lote de un solo proveedor y moneda.
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <button onClick={() => reset(true)} className={secondary}>
-              Cargar un caso de ejemplo <ArrowRight size={16} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <button
+              type="button"
+              onClick={() => reset(true)}
+              className={toolButton}
+            >
+              Cargar un caso de ejemplo{" "}
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
             <a
               href="#limites-csv"
-              className="inline-flex min-h-11 items-center text-sm text-[#505b70] underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-sm text-v3-soft underline underline-offset-4"
             >
               Ver alcance y límites
             </a>
           </div>
         </div>
-        <div className="grid gap-0 divide-y divide-[#d6ddec] px-5 pb-2 sm:px-7 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <div className="grid gap-0 divide-y divide-v3-line px-5 sm:px-8 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           {kinds.map((kind, index) => {
             const item = documents[kind];
             const fields = (
@@ -503,12 +507,12 @@ export function ReconciliationFiles() {
             return (
               <div
                 key={kind}
-                className="min-w-0 py-6 lg:px-5 lg:first:pl-0 lg:last:pr-0"
+                className="min-w-0 py-6 lg:px-6 lg:first:pl-0 lg:last:pr-0"
               >
-                <h3 className="flex items-center gap-3 text-base font-semibold">
+                <h3 className="flex items-center gap-3 text-lg font-semibold tracking-[-0.012em]">
                   <span
                     aria-hidden="true"
-                    className={`flex h-7 w-7 items-center justify-center rounded-full text-sm ${item ? "bg-[#eaf5ef] text-[#24573c]" : "bg-[#eef0ff] text-[#424ec0]"}`}
+                    className={`flex size-8 items-center justify-center rounded-v3-sm text-sm ${item ? "bg-v3-ok-wash text-v3-ok" : "bg-v3-wash text-v3-accent"}`}
                   >
                     {item ? <Check size={15} /> : index + 1}
                   </span>
@@ -533,11 +537,11 @@ export function ReconciliationFiles() {
                     }
                     if (file) void load(kind, file);
                   }}
-                  className={`relative mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#808ca2] bg-[#f7f8fc] px-3 text-center hover:bg-[#eff1fa] focus-within:ring-2 focus-within:ring-primary ${item ? "min-h-11 py-2" : "min-h-32 flex-col py-4"} ${dragging === kind ? "ring-2 ring-primary bg-[#eef0ff]" : ""}`}
+                  className={`relative mt-5 flex cursor-pointer items-center justify-center gap-2 rounded-v3-md border border-dashed px-3 text-center transition-colors duration-150 hover:border-v3-accent hover:bg-v3-wash focus-within:ring-2 focus-within:ring-v3-accent motion-reduce:transition-none ${item ? "min-h-12 py-2" : "min-h-36 flex-col gap-3 py-4"} ${dragging === kind ? "border-v3-accent bg-v3-wash ring-2 ring-v3-accent" : errors[kind] ? "border-v3-danger bg-v3-sunk" : "border-v3-control bg-v3-sunk"}`}
                 >
                   <Upload
                     size={22}
-                    className="text-[#424ec0]"
+                    className="text-v3-accent"
                     aria-hidden="true"
                   />
                   <span className="max-w-full break-all text-sm font-semibold">
@@ -563,10 +567,7 @@ export function ReconciliationFiles() {
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
                 </label>
-                <p
-                  id={`csv-help-${kind}`}
-                  className="mt-2 text-xs leading-5 text-[#505b70]"
-                >
+                <p id={`csv-help-${kind}`} className="v3-hint">
                   CSV UTF-8 · Hasta 2 MB y 5.000 filas
                 </p>
                 <button
@@ -576,15 +577,17 @@ export function ReconciliationFiles() {
                       "\uFEFF" + sampleCsv[kind],
                     )
                   }
-                  className={`${secondary} mt-1 px-0`}
+                  type="button"
+                  className={`${secondary} mt-1`}
                 >
-                  <Download size={14} /> Descargar ejemplo
+                  <Download size={14} aria-hidden="true" /> Descargar ejemplo
                 </button>
                 {errors[kind] && (
                   <p
                     id={`csv-error-${kind}`}
                     role="alert"
-                    className="mt-3 rounded-lg bg-[#fff0ee] p-3 text-sm leading-6 text-[#97372c]"
+                    data-tone="danger"
+                    className="v3-callout mt-3 !p-4 !text-v3-danger"
                   >
                     {errors[kind]}
                   </p>
@@ -596,7 +599,7 @@ export function ReconciliationFiles() {
                         <FileSpreadsheet
                           size={16}
                           aria-hidden="true"
-                          className="mr-2 inline"
+                          className="mr-2 inline text-v3-accent"
                         />
                         {item.name}
                       </p>
@@ -604,12 +607,12 @@ export function ReconciliationFiles() {
                         type="button"
                         onClick={() => remove(kind)}
                         aria-label={"Quitar " + documentLabels[kind]}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[#60687a] hover:bg-[#f3f5fa] focus-visible:ring-2 focus-visible:ring-primary"
+                        className="grid -mr-3 -mt-3 size-11 shrink-0 place-items-center rounded-v3-md text-v3-soft hover:bg-v3-wash hover:text-v3-fg"
                       >
                         <X size={16} aria-hidden="true" />
                       </button>
                     </div>
-                    <p className="mt-1 text-xs text-[#505b70]">
+                    <p className="text-[13px] text-v3-soft">
                       {item.table.rows.length} filas de datos
                       {item.sample ? " · Datos ficticios" : ""}
                     </p>
@@ -618,24 +621,31 @@ export function ReconciliationFiles() {
                       className="mt-4"
                       open={mappingProblems[kind] ? true : undefined}
                     >
-                      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg bg-[#eef0ff] px-3 text-sm font-semibold text-[#424ec0]">
+                      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-v3-md bg-v3-wash px-4 text-sm font-semibold text-v3-accent">
                         Revisar columnas
-                        <span className="text-xs font-normal">
+                        <span
+                          className={
+                            "text-[13px] font-medium " +
+                            (mappingProblems[kind]
+                              ? "text-v3-danger"
+                              : "text-v3-soft")
+                          }
+                        >
                           {mappingProblems[kind]
                             ? "Falta revisar"
                             : fields.length + " asignadas"}
                         </span>
                       </summary>
-                      <div className="mt-4 space-y-4">
+                      <div className="mt-5 space-y-5">
                         {fields.map((field) => (
                           <label
                             key={field}
-                            className="block text-xs font-semibold text-[#505b70]"
+                            className="block text-sm font-semibold text-v3-fg"
                           >
                             {fieldLabels[field]}
-                            <select
+                            <ToolSelect
                               aria-label={`${documentLabels[kind]}: ${fieldLabels[field]}`}
-                              className={`${control} mt-1.5`}
+                              className="mt-2"
                               value={item.mapping[field]}
                               onChange={(event) =>
                                 edit(kind, {
@@ -652,9 +662,9 @@ export function ReconciliationFiles() {
                                   {header}
                                 </option>
                               ))}
-                            </select>
+                            </ToolSelect>
                             <span
-                              className="mt-1 block truncate text-xs font-normal"
+                              className="mt-1.5 block truncate text-[13px] font-normal text-v3-muted"
                               title={
                                 item.table.rows[0]?.[
                                   item.table.headers.indexOf(
@@ -670,12 +680,12 @@ export function ReconciliationFiles() {
                             </span>
                           </label>
                         ))}
-                        <label className="block text-xs font-semibold text-[#505b70]">
+                        <label className="block text-sm font-semibold text-v3-fg">
                           Formato de los números
-                          <select
+                          <ToolSelect
                             aria-label={`${documentLabels[kind]}: formato numérico`}
                             value={item.style}
-                            className={`${control} mt-1.5`}
+                            className="mt-2"
                             onChange={(event) =>
                               edit(kind, {
                                 style: event.target.value as NumberStyle,
@@ -688,39 +698,39 @@ export function ReconciliationFiles() {
                             <option value="dot">
                               1,234.50 · Decimal con punto
                             </option>
-                          </select>
+                          </ToolSelect>
                         </label>
                       </div>
                     </details>
                     {mappingProblems[kind] && (
                       <p
                         role="alert"
-                        className="mt-3 text-sm leading-6 text-red-700"
+                        className="mt-3 text-sm leading-6 text-v3-danger"
                       >
                         {mappingProblems[kind]}
                       </p>
                     )}
                     <details className="mt-3">
-                      <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-[#424ec0]">
+                      <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-v3-accent">
                         Vista previa de las primeras filas
                       </summary>
                       <div
-                        className="overflow-x-auto rounded-lg border border-[#dce2ed]"
+                        className="v3-table-wrap"
                         tabIndex={0}
                         role="region"
                         aria-label={"Vista previa de " + documentLabels[kind]}
                       >
-                        <table className="w-full text-left text-xs">
+                        <table className="v3-table !text-[13px]">
                           <caption className="sr-only">
                             Primeras tres filas de {documentLabels[kind]}
                           </caption>
-                          <thead className="bg-[#f2f4fa]">
+                          <thead>
                             <tr>
                               {fields.map((field) => (
                                 <th
                                   key={field}
                                   scope="col"
-                                  className="whitespace-nowrap px-3 py-2 font-semibold"
+                                  className="whitespace-nowrap !px-3 !py-2.5"
                                 >
                                   {fieldLabels[field]}
                                 </th>
@@ -731,14 +741,11 @@ export function ReconciliationFiles() {
                             {item.table.rows
                               .slice(0, 3)
                               .map((row, rowIndex) => (
-                                <tr
-                                  key={rowIndex}
-                                  className="border-t border-[#dce2ed]"
-                                >
+                                <tr key={rowIndex}>
                                   {fields.map((field) => (
                                     <td
                                       key={field}
-                                      className="max-w-40 truncate px-3 py-2"
+                                      className="max-w-40 truncate !px-3 !py-2.5"
                                       title={
                                         row[
                                           item.table.headers.indexOf(
@@ -759,7 +766,7 @@ export function ReconciliationFiles() {
                           </tbody>
                         </table>
                       </div>
-                      <p className="mt-2 text-xs leading-5 text-[#60687a]">
+                      <p className="v3-hint">
                         Vista del archivo original. El formato numérico elegido
                         se aplica al comparar.
                       </p>
@@ -770,16 +777,16 @@ export function ReconciliationFiles() {
             );
           })}
         </div>
-        <div className="border-t border-[#d6ddec] bg-[#f7f8fc] p-5 sm:p-7">
-          <p className="mb-4 text-sm leading-6 text-[#505b70]">
+        <div className="border-t border-v3-line bg-v3-sunk p-5 sm:p-8">
+          <p className="mb-4 text-sm leading-6 text-v3-soft">
             Antes de comparar: misma referencia de compra, código y unidad. Un
             solo proveedor y moneda por lote.
           </p>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <label className="text-sm font-semibold">
               Diferencia de precio permitida
-              <select
-                className={`${control} mt-2 block sm:w-72`}
+              <ToolSelect
+                className="mt-2 sm:w-80"
                 value={tolerance}
                 onChange={(event) => {
                   invalidate();
@@ -789,25 +796,31 @@ export function ReconciliationFiles() {
                 <option value={0}>0% · El precio debe coincidir</option>
                 <option value={1}>Hasta 1% respecto de la orden</option>
                 <option value={2}>Hasta 2% respecto de la orden</option>
-              </select>
+              </ToolSelect>
             </label>
             <button
               disabled={!ready}
               onClick={compare}
-              className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-primary px-7 text-base font-semibold text-white hover:bg-[#414fcf] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-[#dce0eb] disabled:text-[#505b70]"
+              type="button"
+              className="v3-btn"
             >
-              Comparar archivos <ArrowRight size={17} />
+              Comparar archivos{" "}
+              <ArrowRight
+                aria-hidden="true"
+                className="v3-btn__icon"
+                strokeWidth={2.25}
+              />
             </button>
           </div>
           {mixedExample ? (
-            <p role="alert" className="mt-3 text-sm leading-6 text-[#97372c]">
+            <p role="alert" className="mt-3 text-sm leading-6 text-v3-danger">
               Hay archivos tuyos mezclados con datos de ejemplo. Reemplaza los
               otros archivos o carga de nuevo el caso de ejemplo antes de
               comparar.
             </p>
           ) : (
             !ready && (
-              <p className="mt-3 text-sm text-[#505b70]">
+              <p className="mt-3 text-sm text-v3-soft">
                 {loaded.length < 3
                   ? "Falta cargar: " +
                     kinds
@@ -820,7 +833,7 @@ export function ReconciliationFiles() {
             )
           )}
           {error && (
-            <p role="alert" className="mt-4 text-sm font-medium text-[#97372c]">
+            <p role="alert" className="mt-4 text-sm font-medium text-v3-danger">
               {error}
             </p>
           )}
@@ -828,22 +841,22 @@ export function ReconciliationFiles() {
       </div>
       {result && (
         <section
-          className="mt-8 overflow-hidden rounded-xl border border-[#d6ddec] bg-white"
+          className="v3-card v3-card--panel v3-card--flush mt-6"
           aria-labelledby="csv-result-title"
         >
-          <div className="flex flex-wrap items-center justify-between gap-5 bg-[#171827] p-5 text-white sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 p-5 sm:p-8">
             <div>
               <h2
                 id="csv-result-title"
                 ref={output}
                 tabIndex={-1}
-                className="scroll-mt-28 text-2xl font-semibold outline-none"
+                className="v3-h3 scroll-mt-28 !outline-none"
               >
                 {reviewCount
                   ? `${reviewCount} de ${result.length} cruces requieren revisión.`
                   : `${result.length} cruces coinciden bajo estas reglas.`}
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#d0d5e5]">
+              <p className="mt-2 text-sm leading-6 text-v3-soft">
                 Se compararon cantidades y precios. Este resultado no autoriza
                 pagos.
               </p>
@@ -855,29 +868,31 @@ export function ReconciliationFiles() {
                   resultsCsv(result, tolerance),
                 )
               }
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-[#171827] hover:bg-[#e7eaff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              type="button"
+              className="v3-btn v3-btn--ghost max-sm:!w-full"
             >
-              <Download size={17} /> Descargar resultado completo
+              <Download size={17} aria-hidden="true" /> Descargar resultado
+              completo
             </button>
           </div>
-          <dl className="grid grid-cols-3 divide-x divide-[#dce2ed] border-b border-[#dce2ed] bg-[#fafbff] py-5">
+          <dl className="grid grid-cols-3 divide-x divide-v3-line border-y border-v3-line bg-v3-sunk">
             {[
               { label: "Cruces", value: result.length },
               { label: "Coinciden", value: result.length - reviewCount },
               { label: "Por revisar", value: reviewCount },
             ].map((item) => (
-              <div key={item.label} className="px-4 sm:px-7">
-                <dt className="text-xs text-[#505b70]">{item.label}</dt>
-                <dd className="mt-2 text-2xl font-semibold tabular-nums">
+              <div key={item.label} className="px-4 py-5 sm:px-8 sm:py-6">
+                <dt className="text-[13px] text-v3-soft">{item.label}</dt>
+                <dd className="v3-figure mt-2 !text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)]">
                   {item.value}
                 </dd>
               </div>
             ))}
           </dl>
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#d6ddec] px-5 py-4 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 pt-4 sm:px-8">
             <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
               <input
-                className="h-4 w-4 accent-[#505ee8]"
+                className="size-5 shrink-0 accent-v3-brand [color-scheme:dark]"
                 type="checkbox"
                 checked={onlyReviews}
                 onChange={(event) => {
@@ -887,17 +902,17 @@ export function ReconciliationFiles() {
               />{" "}
               Solo los que requieren revisión
             </label>
-            <p role="status" className="text-sm text-[#505b70]">
+            <p role="status" className="text-sm text-v3-soft">
               {filtered.length} cruces · Página {page + 1} de {pages}
             </p>
           </div>
-          <div className="grid gap-3 border-b border-[#dce2ed] bg-[#f8f9fc] p-5 sm:grid-cols-[1fr_auto_auto] sm:px-7">
+          <div className="grid gap-x-5 gap-y-3 border-b border-v3-line p-5 pt-3 sm:px-8 md:grid-cols-[1fr_auto_auto] md:items-center">
             <label className="relative">
               <span className="sr-only">Buscar en los resultados</span>
               <Search
                 size={16}
                 aria-hidden="true"
-                className="absolute left-3 top-3.5 text-[#60687a]"
+                className="pointer-events-none absolute left-3.5 top-4 text-v3-muted"
               />
               <input
                 type="search"
@@ -907,26 +922,26 @@ export function ReconciliationFiles() {
                   setPage(0);
                 }}
                 placeholder="Código, referencia o diferencia…"
-                className={control + " pl-9"}
+                className="v3-input !pl-10"
               />
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#60687a]">
+            <label className="flex items-center gap-3 text-sm text-v3-soft">
               Por página
-              <select
+              <ToolSelect
                 aria-label="Resultados por página"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
                   setPage(0);
                 }}
-                className={control + " min-w-20"}
+                className="min-w-24"
               >
                 {[25, 50, 100].map((size) => (
                   <option key={size} value={size}>
                     {size}
                   </option>
                 ))}
-              </select>
+              </ToolSelect>
             </label>
             <button
               type="button"
@@ -937,17 +952,15 @@ export function ReconciliationFiles() {
                   resultsCsv(filtered, tolerance),
                 )
               }
-              className={
-                secondary + " disabled:cursor-not-allowed disabled:opacity-40"
-              }
+              className={toolButton}
             >
               <Download size={16} aria-hidden="true" /> Descargar selección (
               {filtered.length})
             </button>
           </div>
           {!filtered.length && (
-            <div className="p-7">
-              <p className="text-sm leading-6 text-[#505b70]">
+            <div className="p-5 sm:p-8">
+              <p className="text-[15px] leading-6 text-v3-soft">
                 No hay cruces con estos filtros. El resultado completo sigue
                 disponible para descargar.
               </p>
@@ -965,33 +978,31 @@ export function ReconciliationFiles() {
             </div>
           )}
 
-          <div className="divide-y divide-[#d6ddec]">
+          <div className="divide-y divide-v3-line">
             {filtered
               .slice(page * pageSize, (page + 1) * pageSize)
               .map((line, index) => (
-                <article key={`${page}-${index}`} className="px-5 py-5 sm:px-7">
+                <article key={`${page}-${index}`} className="px-5 py-6 sm:px-8">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h3 className="min-w-0 break-all text-base font-semibold">
                       {line.code || "Sin código"}{" "}
-                      <span className="font-normal text-[#505b70]">
+                      <span className="font-normal text-v3-soft">
                         · {line.reference || "Sin referencia"} ·{" "}
                         {line.unit || "Sin unidad"}
                       </span>
                     </h3>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${line.status === "match" ? "bg-[#eaf5ef] text-[#24573c]" : "bg-[#fff4e3] text-[#805117]"}`}
-                    >
+                    <V3Badge tone={line.status === "match" ? "ok" : "warn"}>
                       {line.status === "match" ? "Coincide" : "Revisar"}
-                    </span>
+                    </V3Badge>
                   </div>
                   <ComparisonEvidence line={line} />
-                  <p className="mt-3 text-xs leading-5 text-[#505b70]">
+                  <p className="mt-3 text-[13px] leading-5 text-v3-muted">
                     Filas de datos · OC: {line.rows.order.join(", ") || "—"} ·
                     Factura: {line.rows.invoice.join(", ") || "—"} · Recepción:{" "}
                     {line.rows.receipt.join(", ") || "—"}
                   </p>
                   {line.reasons.length > 0 && (
-                    <ul className="mt-4 space-y-1 rounded-lg bg-[#fff7e9] p-4 text-sm leading-6 text-[#805117]">
+                    <ul className="mt-4 space-y-1 rounded-v3-md bg-v3-warn-wash px-5 py-4 text-sm leading-6 text-v3-warn">
                       {line.reasons.map((reason) => (
                         <li key={reason}>{reason}</li>
                       ))}
@@ -1000,9 +1011,9 @@ export function ReconciliationFiles() {
                 </article>
               ))}
           </div>
-          <div className="grid gap-4 border-t border-[#dce2ed] bg-[#f7f8fc] p-5 text-sm leading-6 text-[#505b70] sm:p-7 md:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-5 border-t border-v3-line bg-v3-sunk p-5 text-sm leading-6 text-v3-soft sm:p-8 md:grid-cols-2">
             <div>
-              <h3 className="font-semibold text-[#171827]">
+              <h3 className="font-semibold text-v3-fg">
                 Si cambia la cantidad
               </h3>
               <p className="mt-1">
@@ -1011,9 +1022,7 @@ export function ReconciliationFiles() {
               </p>
             </div>
             <div>
-              <h3 className="font-semibold text-[#171827]">
-                Si cambia el precio
-              </h3>
+              <h3 className="font-semibold text-v3-fg">Si cambia el precio</h3>
               <p className="mt-1">
                 Revisa con compras el acuerdo y sus condiciones antes de pedir
                 una corrección al proveedor.
@@ -1023,17 +1032,19 @@ export function ReconciliationFiles() {
           {pages > 1 && (
             <nav
               aria-label="Páginas de resultados"
-              className="flex justify-between border-t border-[#d6ddec] p-5"
+              className="flex justify-between border-t border-v3-line p-5 sm:px-8"
             >
               <button
-                className={`${secondary} disabled:opacity-40`}
+                type="button"
+                className={toolButton}
                 disabled={!page}
                 onClick={() => setPage(page - 1)}
               >
                 Anterior
               </button>
               <button
-                className={`${secondary} disabled:opacity-40`}
+                type="button"
+                className={toolButton}
                 disabled={page + 1 >= pages}
                 onClick={() => setPage(page + 1)}
               >
@@ -1044,45 +1055,46 @@ export function ReconciliationFiles() {
         </section>
       )}
       {downloaded && (
-        <p role="status" className="mt-4 text-sm text-[#24573c]">
+        <p role="status" className="mt-4 text-sm text-v3-ok">
           Descarga preparada: {downloaded}
         </p>
       )}
       {downloadError && (
         <p
           role="alert"
-          className="mt-4 rounded-lg bg-[#fff0ee] p-4 text-sm leading-6 text-[#97372c]"
+          data-tone="danger"
+          className="v3-callout mt-4 !text-v3-danger"
         >
           {downloadError}
         </p>
       )}
       <details
         id="limites-csv"
-        className="mt-6 scroll-mt-28 rounded-xl border border-[#d6ddec] p-5 text-sm leading-7 text-[#505b70]"
+        className="v3-disclosure v3-card mt-4 scroll-mt-28 !py-0 max-md:!px-5"
       >
-        <summary className="cursor-pointer font-semibold text-[#171827]">
-          Qué revisa este cruce y qué queda fuera
-        </summary>
-        <p className="mt-4">
-          Compara cantidad pedida, facturada y recibida; precio neto facturado
-          frente al de la orden. La referencia debe identificar una misma compra
-          de un solo proveedor. Código y unidad deben ser exactamente iguales,
-          salvo espacios al comienzo o final. No convierte unidades ni homologa
-          nombres.
-        </p>
-        <p className="mt-3">
-          No suma duplicados ni recepciones parciales repetidas: los marca para
-          revisión. No valida impuestos, descuentos, notas de crédito, moneda,
-          identidad del proveedor, legitimidad de documentos, aprobaciones ni
-          datos bancarios. Hasta dos decimales. Una coincidencia no significa
-          que el pago esté autorizado.
-        </p>
-        <p className="mt-3">
-          El resultado identifica filas de datos, sin contar el encabezado ni
-          líneas vacías. Si varios documentos usan folios distintos, añade
-          primero una columna con la referencia de compra compartida. No
-          incluyas datos personales que no sean necesarios.
-        </p>
+        <summary>Qué revisa este cruce y qué queda fuera</summary>
+        <div className="v3-disclosure__body space-y-3 text-[15px]">
+          <p>
+            Compara cantidad pedida, facturada y recibida; precio neto facturado
+            frente al de la orden. La referencia debe identificar una misma
+            compra de un solo proveedor. Código y unidad deben ser exactamente
+            iguales, salvo espacios al comienzo o final. No convierte unidades
+            ni homologa nombres.
+          </p>
+          <p>
+            No suma duplicados ni recepciones parciales repetidas: los marca
+            para revisión. No valida impuestos, descuentos, notas de crédito,
+            moneda, identidad del proveedor, legitimidad de documentos,
+            aprobaciones ni datos bancarios. Hasta dos decimales. Una
+            coincidencia no significa que el pago esté autorizado.
+          </p>
+          <p>
+            El resultado identifica filas de datos, sin contar el encabezado ni
+            líneas vacías. Si varios documentos usan folios distintos, añade
+            primero una columna con la referencia de compra compartida. No
+            incluyas datos personales que no sean necesarios.
+          </p>
+        </div>
       </details>
     </section>
   );

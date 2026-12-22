@@ -1,8 +1,8 @@
 import type { CaseStudy } from "./types";
 
 export const caseStudiesPath = "/casos-de-exito";
-export const caseStudiesTitle = "Casos de éxito | Ruka.ai";
-export const caseStudiesDescription = "Historias de equipos que ordenaron sus compras, costos y pagos con Ruka.";
+export const caseStudiesTitle = "Casos de éxito: compras y pagos a proveedores | Ruka";
+export const caseStudiesDescription = "Conoce cómo empresas de retail y turismo en Chile ordenaron sus compras, recepciones y pagos a proveedores con Ruka. Con cifras y testimonios de cada equipo.";
 
 const files = import.meta.glob<CaseStudy>("./data/*.ts", { eager: true, import: "default" });
 const studies = Object.values(files);

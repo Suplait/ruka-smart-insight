@@ -6,24 +6,28 @@
     <title>Página no encontrada | Ruka.ai</title>
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#070a13" />
     <style>
-      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      /* Static page: it repeats the few tokens it needs from src/styles/v3/base.css. */
+      @font-face { font-family: "Figtree Variable"; src: url(/fonts/figtree-latin-wght.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+      :root { color-scheme: dark; font-family: "Figtree Variable", Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
       * { box-sizing: border-box; }
-      body { margin: 0; background: #fbfcff; color: #171827; }
+      body { margin: 0; background: radial-gradient(900px 520px at 80% -10%, rgb(78 104 235 / .22), transparent 70%) #070a13; color: #f2f4fb; -webkit-font-smoothing: antialiased; }
       main { min-height: 100vh; display: grid; place-items: center; padding: 48px 24px; }
-      article { width: min(760px, 100%); padding: 72px 0; border-block: 1px solid #cbd3e2; text-align: center; }
-      img { width: auto; height: 36px; }
-      .eyebrow { margin: 48px 0 0; color: #4e66e9; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-      h1 { margin: 20px 0 0; font-size: clamp(48px, 9vw, 76px); line-height: .98; letter-spacing: -.045em; }
-      .copy { max-width: 520px; margin: 24px auto 0; color: #5b6275; font-size: 18px; line-height: 1.75; }
-      a.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; margin-top: 40px; border-radius: 999px; background: #4e66e9; color: white; padding: 0 24px; font-size: 14px; font-weight: 700; text-decoration: none; }
-      a.button:focus-visible { outline: 3px solid rgba(78, 102, 233, .35); outline-offset: 4px; }
+      article { width: min(760px, 100%); }
+      img { display: block; width: auto; height: 28px; }
+      .eyebrow { margin: 64px 0 0; color: #a9b8ff; font-size: 14px; font-weight: 600; }
+      h1 { margin: 12px 0 0; font-size: clamp(40px, 8vw, 64px); font-weight: 600; line-height: 1.03; letter-spacing: -.032em; }
+      .copy { max-width: 34em; margin: 20px 0 0; color: #c2c8da; font-size: 18px; line-height: 1.55; }
+      a.button { display: inline-flex; min-height: 48px; align-items: center; margin-top: 32px; border-radius: 12px; background: #4e68eb; color: #fff; padding: 0 22px; font-size: 16px; font-weight: 600; text-decoration: none; }
+      a.button:hover { background: #4560e0; }
+      a:focus-visible { outline: 2px solid #a9b8ff; outline-offset: 4px; }
     </style>
   </head>
   <body>
     <main>
       <article>
-        <a href="/" aria-label="Ir al inicio de Ruka"><img src="/logo.png" alt="Ruka.ai" /></a>
+        <a href="/" aria-label="Ir al inicio de Ruka"><img src="/logo-ink.svg" alt="Ruka.ai" /></a>
         <p class="eyebrow">Error 404</p>
         <h1>Esta página no existe.</h1>
         <p class="copy">La dirección puede haber cambiado o el enlace está incompleto.</p>

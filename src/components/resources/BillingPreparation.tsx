@@ -41,45 +41,45 @@ export function BillingPreparation() {
     <section
       id="preparar"
       aria-labelledby="billing-prepare-title"
-      className="scroll-mt-28 bg-[#f7f8fc] px-5 py-16 sm:px-8 sm:py-24"
+      className="v3-section"
     >
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
+      <div className="v3-container grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
         <div>
           <h2
             id="billing-prepare-title"
-            className="text-3xl font-semibold leading-[1.12] tracking-[-.035em] sm:text-5xl"
+            className="v3-h2"
           >
             Empieza con lo necesario. Te ayudamos con el resto.
           </h2>
-          <p className="mt-5 text-lg leading-8 text-[#586176]">
+          <p className="v3-lead v3-section__lead">
             Marca lo que ya tienes identificado. Puedes llevarte la pauta para
             revisarla con tu equipo.
           </p>
           <Link
             to="/ayuda/comenzar-rukafactura"
-            className="mt-5 inline-flex min-h-11 items-center font-semibold text-[#424ec0] underline underline-offset-4 focus-visible:outline-primary"
+            className="v3-text-link mt-5"
           >
             Leer la guía de primera emisión
           </Link>
-          <p className="mt-5 max-w-md text-sm leading-6 text-[#586176]">
+          <p className="mt-5 max-w-md text-sm leading-6 text-v3-muted">
             No necesitas tener todo resuelto para conversar. No nos envíes
             contraseñas ni certificados por correo.
           </p>
         </div>
-        <div className="rounded-2xl bg-white p-5 sm:p-8">
+        <div className="v3-card v3-card--panel self-start">
           <fieldset>
-            <legend className="mb-4 text-lg font-semibold">
+            <legend className="v3-h3 mb-4">
               Mi preparación
             </legend>
             <div className="space-y-2">
               {billingPreparation.map((item) => (
                 <label
                   key={item.id}
-                  className="flex cursor-pointer items-start gap-3 rounded-lg p-3 transition-colors duration-150 hover:bg-[#f7f8fc] focus-within:ring-2 focus-within:ring-primary motion-reduce:transition-none"
+                  className="flex cursor-pointer items-start gap-4 rounded-v3-md border border-v3-line p-4 transition-colors duration-150 hover:bg-v3-wash has-[:checked]:border-v3-line-strong has-[:checked]:bg-v3-wash motion-reduce:transition-none"
                 >
                   <input
                     type="checkbox"
-                    className="mt-1 h-5 w-5 shrink-0 accent-[#424ec0]"
+                    className="v3-mkt-check mt-0.5"
                     checked={checked.includes(item.id)}
                     onChange={(event) => {
                       setChecked((previous) =>
@@ -91,8 +91,8 @@ export function BillingPreparation() {
                     }}
                   />
                   <span>
-                    <span className="block font-semibold">{item.title}</span>
-                    <span className="mt-1 block text-sm leading-6 text-[#586176]">
+                    <span className="block font-semibold text-v3-fg">{item.title}</span>
+                    <span className="mt-1 block text-sm leading-6 text-v3-soft">
                       {item.detail}
                     </span>
                   </span>
@@ -101,7 +101,7 @@ export function BillingPreparation() {
             </div>
           </fieldset>
           <p
-            className="mt-5 text-sm font-semibold text-[#424ec0]"
+            className="mt-5 text-sm font-semibold text-v3-accent"
             role="status"
           >
             {checked.length} de {billingPreparation.length} puntos identificados
@@ -113,7 +113,7 @@ export function BillingPreparation() {
             <button
               type="button"
               onClick={download}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#424ec0] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#343fad] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
+              className="v3-btn"
             >
               {downloaded ? (
                 <Check size={17} aria-hidden="true" />
@@ -130,7 +130,7 @@ export function BillingPreparation() {
                 setDownloaded(false);
                 setDownloadError(false);
               }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#586176] hover:bg-[#f1f3fa] focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+              className="v3-btn v3-btn--ghost"
             >
               <RotateCcw size={16} aria-hidden="true" />
               Reiniciar
@@ -138,7 +138,7 @@ export function BillingPreparation() {
           </div>
           {downloadError && (
             <div className="mt-4">
-              <p role="alert" className="text-sm leading-6 text-[#586176]">
+              <p role="alert" data-tone="danger" className="v3-hint">
                 No pudimos descargar la pauta. Puedes seleccionarla y copiarla
                 aquí.
               </p>
@@ -146,11 +146,11 @@ export function BillingPreparation() {
                 readOnly
                 aria-label="Pauta para copiar"
                 value={billingPreparationText(checked)}
-                className="mt-3 min-h-48 w-full rounded-lg border border-[#dce2ed] p-3 text-base leading-6 focus-visible:outline-primary"
+                className="v3-input mt-3 min-h-48"
               />
             </div>
           )}
-          <p className="mt-5 text-xs leading-5 text-[#586176]">
+          <p className="v3-hint !mt-5">
             Descarga en texto (.txt), editable con tu equipo. Tu selección no se
             guarda ni se envía. Esta pauta no verifica ni certifica la
             habilitación ante el SII.

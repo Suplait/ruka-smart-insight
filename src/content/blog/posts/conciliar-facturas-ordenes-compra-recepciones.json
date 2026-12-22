@@ -15,6 +15,8 @@
   "audience": "equipos de compras, cuentas por pagar, finanzas y operaciones",
   "heroImage": {
     "src": "/blog/2026-10/recepcion-cantidades-demo.jpg",
+    "width": 850,
+    "height": 558,
     "alt": "Recepción con observaciones en la demo de Ruka: 14 kg recibidos frente a 16 kg esperados",
     "caption": "Captura nueva de la recepción en prueba.ruka.ai, con datos de demostración. Muestra una cantidad recibida distinta de la esperada; no es una captura del cruce de órdenes de compra ni un resultado de cliente."
   },

@@ -14,9 +14,14 @@ for (const url of urls) {
   const markdownPath = `${pathname === "/" ? "/index" : pathname}.md`;
   const markdown = await readFile(path.join(dist, "readable", markdownPath), "utf8");
   assert.ok(markdown.includes(`Fuente original: ${url}`));
-  assert.ok(llms.includes(markdownPath)); assert.ok(full.includes(markdown));
+  if (pathname.startsWith("/proveedores/")) assert.ok(!llms.includes(markdownPath), `${pathname}: supplier profiles stay out of llms.txt`);
+  else { assert.ok(llms.includes(markdownPath)); assert.ok(full.includes(markdown)); }
   assert.ok(!markdown.includes("<script")); checks += 4;
   const doc = new JSDOM(await readFile(path.join(dist, pathname, "index.html"), "utf8")).window.document;
+  if (pathname !== "/one") {
+    const readable = [...doc.querySelectorAll('link[rel="alternate"][type="text/markdown"]')].map(link => link.getAttribute("href"));
+    assert.deepEqual(readable, [`https://www.ruka.ai${markdownPath}`], `${pathname}: Markdown version not declared`); checks++;
+  }
   if (pathname.startsWith("/productos/")) {
     const links = [...doc.querySelectorAll('main a[href]')].filter(link => /\/(blog|herramientas|integraciones|guias|ayuda)\//.test(link.getAttribute("href")));
     assert.ok(links.length >= 2, `${pathname}: missing contextual resources`); checks++;
@@ -29,6 +34,7 @@ for (const url of urls) {
     assert.equal(bytes.readUInt32BE(16), 1200); assert.equal(bytes.readUInt32BE(20), 630); checks += 3;
   }
 }
+assert.ok(Buffer.byteLength(llms) < 100_000, "llms.txt must stay readable in one request"); checks++;
 const rss = new JSDOM(await readFile(path.join(dist, "rss.xml"), "utf8"), { contentType: "application/xml" });
 const items = [...rss.window.document.querySelectorAll("item")];
 assert.equal(items.length, urls.filter(url => new URL(url).pathname.startsWith("/blog/")).length); checks++;

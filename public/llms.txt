@@ -2,7 +2,7 @@
 
 > Ruka desarrolla agentes de inteligencia artificial que ejecutan trabajo operativo entre los sistemas que una empresa ya usa.
 
-Ruka conecta información de plataformas como SII, ERP, POS, bancos, planillas, correo y sistemas propios para registrar, cruzar, conciliar y actualizar información según las reglas de cada operación. Ruka no exige reemplazar el stack actual de una empresa.
+Ruka conecta información de plataformas como SII, ERP, POS, planillas, correo y sistemas propios para registrar, cruzar, conciliar y actualizar información según las reglas de cada operación. Para los pagos, prepara la nómina en el formato de tu banco: no se conecta a la cuenta ni transfiere dinero. Ruka no exige reemplazar el stack actual de una empresa.
 
 ## Páginas principales
 
@@ -18,7 +18,7 @@ Ruka conecta información de plataformas como SII, ERP, POS, bancos, planillas, 
 - [Cuentas por pagar](https://www.ruka.ai/productos/cuentas-por-pagar): Ruka junta las deudas por proveedor, deja fuera las facturas retenidas y arma la nómina que la empresa sube a su banco. Ruka no mueve dinero.
 - [Costos y margen](https://www.ruka.ai/productos/panel-control): Ruka costea cada producto o receta con los precios de las facturas de compra y muestra el margen contra el precio de venta.
 - [Stock e inventario](https://www.ruka.ai/productos/stock): Ruka calcula el inventario teórico con compras y consumos, y lo compara con los conteos físicos.
-- [Integraciones](https://www.ruka.ai/integraciones): sistemas y fuentes con los que Ruka puede trabajar, incluyendo SII, ERP, POS, bancos, archivos y desarrollos propios.
+- [Integraciones](https://www.ruka.ai/integraciones): sistemas y fuentes con los que Ruka puede trabajar, incluyendo SII, ERP, POS, archivos y desarrollos propios.
 - [Precios](https://www.ruka.ai/#precios): planes estándar de Ruka según el volumen mensual de documentos, publicados en la página principal.
 - [Política de privacidad](https://www.ruka.ai/privacy)
 - [Términos y condiciones](https://www.ruka.ai/terms)
@@ -39,7 +39,7 @@ Ruka conecta información de plataformas como SII, ERP, POS, bancos, planillas, 
 
 ## Sistemas y fuentes
 
-Ruka puede trabajar con SII, sistemas de gestión y contabilidad, POS, bancos, Excel, CSV, XML, PDF, correo, APIs y desarrollos propios. La viabilidad exacta depende del acceso disponible y de las reglas del proceso.
+Ruka puede trabajar con SII, sistemas de gestión y contabilidad, POS, Excel, CSV, XML, PDF, correo, APIs y desarrollos propios. Con los bancos trabaja mediante archivos de pago que tu equipo sube y autoriza. La viabilidad exacta depende del acceso disponible y de las reglas del proceso.
 
 ## Datos canónicos sobre la organización
 

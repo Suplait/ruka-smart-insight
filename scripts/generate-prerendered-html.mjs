@@ -97,7 +97,11 @@ llms = llms.replace(
   /<!-- BLOG:START -->[\s\S]*?<!-- BLOG:END -->/,
   `<!-- BLOG:START -->\n${llmsBlog}\n<!-- BLOG:END -->`,
 );
-await writeFile(llmsPath, `${llms}\n\n## Conexiones y ejemplos prácticos\n\n${discoveryEntries.map((entry) => `- [${entry.title}](https://www.ruka.ai${entry.path}): ${entry.description}`).join("\n")}\n`, "utf8");
+// The same answers the home page prints; validate-seo.mjs checks both against the contract.
+const { faq: homeFaq } = JSON.parse(await readFile(path.join(projectRoot, "src/content/v3/seoContract.json"), "utf8"));
+llms = llms.replace("## Páginas principales", () => `## Respuestas cortas\n\nFuente: https://www.ruka.ai/\n\n${homeFaq.map(({ question, answer }) => `- **${question}** ${answer}`).join("\n")}\n\n## Páginas principales`);
+// The supplier profiles have their own index and the sitemap: listed here they would bury the pages about Ruka.
+await writeFile(llmsPath, `${llms}\n\n## Conexiones y ejemplos prácticos\n\n${discoveryEntries.filter((entry) => !entry.path.startsWith("/proveedores/")).map((entry) => `- [${entry.title}](https://www.ruka.ai${entry.path}): ${entry.description}`).join("\n")}\n`, "utf8");
 
 // The manifest stays out of the published site (deploy/azure/package.sh ships dist whole); later build steps and
 // validate-seo.mjs read this copy.

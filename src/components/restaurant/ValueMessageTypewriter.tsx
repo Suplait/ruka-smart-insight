@@ -16,12 +16,8 @@ export default function ValueMessageTypewriter({
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // If in static mode, just return the static text
-  if (staticMode) {
-    return <span>{staticText}</span>;
-  }
-
   useEffect(() => {
+    if (staticMode) return;
     let timeout: NodeJS.Timeout;
     const current = messages[currentMessage];
     
@@ -47,7 +43,12 @@ export default function ValueMessageTypewriter({
     }
 
     return () => clearTimeout(timeout);
-  }, [currentMessage, displayText, isDeleting, messages]);
+  }, [currentMessage, displayText, isDeleting, messages, staticMode]);
+
+  // If in static mode, just return the static text
+  if (staticMode) {
+    return <span>{staticText}</span>;
+  }
 
   return <span>{displayText}</span>;
 }

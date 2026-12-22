@@ -46,7 +46,8 @@ export function MarketingSeo({
   const graph: Record<string, unknown>[] = [
     createOrganizationSchema(),
     createWebsiteSchema(),
-    ...(primaryEntity ? [primaryEntity] : []),
+    // Every article points at the image its own page declares.
+    ...(primaryEntity ? [/Article$/.test(String(primaryEntity["@type"])) ? { image: { "@id": `${canonical}#primaryimage` }, ...primaryEntity } : primaryEntity] : []),
     {
       "@type": "WebPage",
       "@id": `${canonical}#webpage`,
