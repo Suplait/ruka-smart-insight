@@ -31,7 +31,7 @@ export const V3_SEO = {
   imageType: "image/png",
   imageWidth: 1200,
   imageHeight: 630,
-  imageAlt: "Ruka: agentes de IA para operar tu negocio, sobre una factura de compra del SII",
+  imageAlt: "Ruka: agentes de IA que cuidan el margen de tu negocio, sobre una factura de compra del SII",
   twitterCard: "summary_large_image",
   // The handle of the X profile listed in organization.json.
   twitterSite: `@${organization.sameAs.find((url) => url.startsWith("https://x.com/"))?.split("/").at(-1) ?? "ruka__ai"}`,

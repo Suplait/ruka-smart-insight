@@ -8,7 +8,7 @@ El landing nuevo (`src/pages/V3.tsx`) se publica en dos fases.
 - **Fase B (aplicada en el código, diciembre de 2026).** Reemplaza a la portada
   en `https://www.ruka.ai/`, indexable y con datos estructurados. `/v3` redirige
   a `/` conservando la query. La tabla «Cambios del PR» está hecha, con dos
-  diferencias: el H1 es «Agentes de IA para operar tu negocio.» (sin la marca;
+  diferencias: el H1 es «Agentes de IA que cuidan el margen de tu negocio.» (sin la marca;
   la marca queda en el title) y `LandingV2` ya se borró junto con
   `landingV2Seo.json`, `LandingV2Seo.tsx` y `src/components/landing-v2/`.
   Siguen pendientes las tareas manuales de «Antes de empezar», «Publicación» y

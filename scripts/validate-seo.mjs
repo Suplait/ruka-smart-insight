@@ -21,9 +21,9 @@ const routes = [
   { path: "/productos/facturacion-electronica", title: "Facturación electrónica y gestión contable en Chile | Ruka", h1: "Facturación electrónica. Todo a mano.", canonical: `${siteOrigin}/productos/facturacion-electronica`, schema: ["Organization", "WebSite", "Service", "WebPage", "BreadcrumbList", "FAQPage"], lastmod: "2026-10-27" },
   {
     path: "/",
-    title: "Agentes de IA para operar tu negocio | Ruka.ai",
+    title: "Agentes de IA para compras, inventario y costos | Ruka.ai",
     canonical: `${siteOrigin}/`,
-    h1: "Agentes de IA para operar tu negocio.",
+    h1: "Agentes de IA que cuidan el margen de tu negocio.",
     schema: ["Organization", "WebSite", "SoftwareApplication", "FAQPage", "WebPage"],
   },
   {
@@ -771,7 +771,7 @@ for (const routePath of Object.keys(internalRoutes)) {
   assert(headerValue(routePath, "X-Robots-Tag")?.includes("noindex"), `${routePath}: falta noindex HTTP`);
   assert(!robots.includes(`Disallow: ${routePath}`), `${routePath}: el crawler debe poder leer noindex`);
   assert(getTagAttribute(html, "property", "og:url", "content") === `${siteOrigin}${routePath}`, `${routePath}: og:url debe ser propio`);
-  assert(!html.includes("Agentes de IA para operar tu negocio"), `${routePath}: recibió contenido del home`);
+  assert(!html.includes("Agentes de IA que cuidan el margen de tu negocio"), `${routePath}: recibió contenido del home`);
   assert(!html.includes('type="application/ld+json"'), `${routePath}: no publicar schema comercial en una pantalla operativa`);
   for (const source of [routePath, `${routePath}/`]) {
     assert(vercel.rewrites.some((rule) => rule.source === source && rule.destination === `${routePath}/index.html`), `${source}: rewrite incorrecto`);
