@@ -16,3 +16,4 @@ Allow: /
 # los buscadores lean esa directiva; robots.txt no controla el acceso.
 
 Sitemap: https://www.ruka.ai/sitemap.xml
+Sitemap: https://www.ruka.ai/precios-mayoristas/sitemap.xml

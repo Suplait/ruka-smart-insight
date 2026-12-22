@@ -236,6 +236,8 @@ export const blogLlmsEntries = blogPosts.map((post) => ({
   description: post.excerpt,
 }));
 
+export { PRICES_BODY, renderPricesFrame } from "@/prices/frame";
+
 export function renderPrerenderedPage(path: string) {
   const Page = pages[path];
   if (!Page) throw new Error(`No prerender page registered for ${path}`);

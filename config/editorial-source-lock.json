@@ -333,7 +333,7 @@
     },
     {
       "path": "src/pages/PriceIndex.tsx",
-      "sha256": "0c4d0b6ccbfb6d7fd2cc13951d98af2f3f63abfb48e4293648af861d231ebfe1"
+      "sha256": "73bf8df7cab7b3b7271f07561f4262eabdeb8ca34392d507ae848d630f4e5130"
     },
     {
       "path": "src/content/priceIndex.json",

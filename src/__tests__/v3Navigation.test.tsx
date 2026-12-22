@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
+import { resourceLinks } from "@/content/siteNavigation";
 import contract from "@/content/v3/seoContract.json";
 import { renderV3OnServer } from "./support/v3ServerRender";
 
@@ -81,12 +82,15 @@ describe("internal destinations of the landing", () => {
 
   it("points every internal link at a route the app serves", () => {
     const app = source("src/App.tsx");
+    // Pages outside the app: the app would answer «no encontrada», so their links load a new document.
+    const outside = resourceLinks.filter((link) => link.outside).map((link) => link.href);
+    for (const href of outside) expect(app, href).not.toContain(`path="${href}`);
     const internal = [...new Set(anchors().map((anchor) => anchor.href).filter((href) => href.startsWith("/")))];
     const unknown = internal.filter((href) => {
       const path = href.split(/[?#]/)[0] || "/";
       return !app.includes(`path="${path}"`);
     });
-    expect(unknown).toEqual([]);
+    expect(unknown).toEqual(outside);
   });
 
   it("keeps the eight anchors, with the plans under #precios", () => {
