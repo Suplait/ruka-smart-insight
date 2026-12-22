@@ -51,6 +51,14 @@ export const exploreLinks: readonly SiteLink[] = [
   ...industryLinks,
 ];
 
+/** Tools and hubs the V3 footer adds to «Explorar». Apart from `exploreLinks` because the archived home lists those. */
+export const resourceLinks: readonly SiteLink[] = [
+  { label: "Correo de intercambio SII", href: "/herramientas/consultar-correo-intercambio-sii" },
+  { label: "Guías de compras y SII", href: "/guias/compras" },
+  { label: "Comparar soluciones", href: "/comparar" },
+  { label: "Directorio de proveedores", href: "/proveedores" },
+];
+
 export const oneLinks: readonly SiteLink[] = [
   { label: "Ruka One", href: "/one" },
   { label: "Conversemos", href: "/one/contacto" },

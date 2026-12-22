@@ -11,7 +11,7 @@ import { V3Prose } from "@/components/v3/ds/V3Reading";
 import { V3Callout, V3Card } from "@/components/v3/ds/V3Surface";
 import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import guides from "@/content/purchaseGuides.json";
-import { blogAuthor } from "@/content/blog/author";
+import { blogAuthor, blogAuthorSchema } from "@/content/blog/author";
 
 export const purchaseGuidesPath = "/guias/compras";
 export const purchaseGuidesTitle = "Guías de compras, documentos y revisión SII | Ruka";
@@ -22,7 +22,7 @@ const categories = [...new Set(guides.map(guide => guide.category))];
 const dateLabel = (date: string) => new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 
 export function PurchaseGuidesIndex() {
-  return <ResourceLayout catalog path={purchaseGuidesPath} title={purchaseGuidesTitle} heading={purchaseGuidesHeading} description={purchaseGuidesDescription} eyebrow="Guías de compras">
+  return <ResourceLayout catalog path={purchaseGuidesPath} primaryEntity={{ "@type": "ItemList", "@id": `https://www.ruka.ai${purchaseGuidesPath}#lista`, itemListElement: guides.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.title, url: `https://www.ruka.ai${purchaseGuidesPath}/${item.slug}` })) }} title={purchaseGuidesTitle} heading={purchaseGuidesHeading} description={purchaseGuidesDescription} eyebrow="Guías de compras">
     <nav aria-label="Temas de compras" className="flex flex-wrap gap-x-7 border-y border-v3-line py-2 text-sm">{categories.map((category, index) => <a key={category} href={`#tema-${index}`} className="v3-text-link">{category}</a>)}</nav>
     {categories.map((category, index) => <section key={category} id={`tema-${index}`} className={`grid gap-6 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-16 lg:py-14 ${index ? "border-t border-v3-line" : ""}`}>
       <h2 className="v3-h3">{category}</h2>
@@ -44,11 +44,15 @@ export default function PurchaseGuide({ guide: supplied }: { guide?: Guide }) {
   const article = {
     "@type": "Article", "@id": `${url}#article`, headline: guide.title, description: guide.description,
     inLanguage: "es-CL", datePublished: guide.reviewedAt, dateModified: guide.reviewedAt,
-    author: { "@type": "Person", name: blogAuthor.name, url: blogAuthor.url, jobTitle: "CEO y Founder de Ruka" },
+    author: blogAuthorSchema,
     publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `${url}#webpage` },
     citation: guide.sources.map(source => source.url),
   };
   const navigation = [...guide.sections.map(section => ({ id: section.id, title: section.title })), { id: "fuentes", title: "Fuentes y alcance" }];
+  // Circular order: every guide receives links from the others.
+  const position = guides.findIndex(item => item.slug === guide.slug);
+  const following = guides.map((_, index) => guides[(position + index + 1) % guides.length]).filter(item => item.slug !== guide.slug);
+  const relatedGuides = [...following.filter(item => item.category === guide.category), ...following.filter(item => item.category !== guide.category)].slice(0, 3);
 
   return <V3PageShell stickyAction={false} seo={<MarketingSeo path={path} title={guide.metaTitle} description={guide.description} name={guide.title} primaryEntity={article} />}>
     <div id="contenido" className="v3-page">
@@ -74,7 +78,14 @@ export default function PurchaseGuide({ guide: supplied }: { guide?: Guide }) {
             </section>
             <V3TextLink to={guide.related.href} className="mt-6">{guide.related.label}</V3TextLink>
             <ResourceNextStep path={path} />
-            <V3TextLink to={purchaseGuidesPath} className="mt-8">Ver las demás guías</V3TextLink>
+            <nav aria-labelledby="guias-relacionadas" className="mt-12 border-t border-v3-line pt-8">
+              <h2 id="guias-relacionadas" className="v3-h3">Guías relacionadas</h2>
+              <ul className="mt-4 grid gap-3 sm:gap-1">
+                {relatedGuides.map(item => <li key={item.slug}><V3TextLink to={`${purchaseGuidesPath}/${item.slug}`}>{item.title}</V3TextLink></li>)}
+                {guide.slug === "xml-pdf-documento-compra" && <li><V3TextLink to="/herramientas/consultar-correo-intercambio-sii">Consultar el correo de intercambio SII para recibir el XML</V3TextLink></li>}
+              </ul>
+              <V3TextLink to={purchaseGuidesPath} className="mt-4">Ver las demás guías</V3TextLink>
+            </nav>
           </article>
         </div>
       </div>

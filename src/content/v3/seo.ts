@@ -102,7 +102,8 @@ export function buildV3Graph(faq: V3FaqItem[] = v3FaqItems(), dateModified: stri
     "@context": "https://schema.org",
     "@graph": [
       createOrganizationSchema(),
-      createWebsiteSchema(),
+      // Google reads the site name from the home page.
+      { ...createWebsiteSchema(), alternateName: "Ruka" },
       {
         ...createSoftwareSchema(V3_SEO.description),
         image: imageUrl,

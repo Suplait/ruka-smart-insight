@@ -16,7 +16,7 @@ export function AcquisitionFAQ() {
 
       <div className="v3-disclosures">
         {questions.map((item) => (
-          <V3Disclosure key={item.question} summary={item.question}>
+          <V3Disclosure key={item.question} heading="h3" summary={item.question}>
             {item.answer}
           </V3Disclosure>
         ))}

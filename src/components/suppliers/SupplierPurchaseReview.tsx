@@ -167,7 +167,7 @@ export function SupplierPurchaseReview({
           label="Descargar mi revisión CSV"
         />
       </div>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid gap-4 lg:grid-cols-3">
         <V3CardLink
           to="/herramientas/costo-unitario"
           className="md:!p-6"
@@ -190,6 +190,18 @@ export function SupplierPurchaseReview({
           </span>
           <span className="mt-2 block text-sm leading-6 text-v3-soft">
             Cruza pedido, factura y recepción con un ejemplo editable.
+          </span>
+        </V3CardLink>
+        <V3CardLink
+          to="/herramientas/consultar-correo-intercambio-sii"
+          className="md:!p-6"
+        >
+          <span className="flex items-center justify-between gap-3 font-semibold">
+            Consultar correo de intercambio SII
+            <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-v3-accent" />
+          </span>
+          <span className="mt-2 block text-sm leading-6 text-v3-soft">
+            Busca por RUT la casilla donde una empresa recibe el XML de sus facturas.
           </span>
         </V3CardLink>
       </div>

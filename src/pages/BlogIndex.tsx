@@ -28,7 +28,7 @@ export default function BlogIndex() {
           <section aria-labelledby="featured-article">
             <V3CardLink to={`/blog/${featuredBlogPost.slug}`} className="!grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:!p-12">
               <div className="v3-shot !rounded-v3-md">
-                <img src={featuredBlogPost.heroImage.src} alt={featuredBlogPost.heroImage.alt} className="w-full" style={{ objectPosition: featuredBlogPost.heroImage.position }} />
+                <img src={featuredBlogPost.heroImage.src} alt={featuredBlogPost.heroImage.alt} width={featuredBlogPost.heroImage.width} height={featuredBlogPost.heroImage.height} className="h-auto w-full" style={{ objectPosition: featuredBlogPost.heroImage.position }} />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-v3-muted">

@@ -15,6 +15,7 @@ import {
   oneLinks,
   pricingLink,
   productLinks,
+  resourceLinks,
   rukaOneLink,
   siteAddresses,
   siteTagline,
@@ -717,7 +718,7 @@ export function V3Footer() {
 
         <div className="v3-footer__cols">
           <FooterColumn title="Producto" links={productLinks} />
-          <FooterColumn title="Explorar" links={exploreLinks} />
+          <FooterColumn title="Explorar" links={[...exploreLinks, ...resourceLinks]} />
           <FooterColumn title="Ruka One" links={oneLinks} />
           <FooterColumn title="Compañía" links={companyLinks} />
         </div>

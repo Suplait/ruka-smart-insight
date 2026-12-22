@@ -99,7 +99,7 @@ export default function BlogArticle({ post: prerenderedPost }: BlogArticleProps)
                     </div>
                   )}
                   <a href={post.heroImage.src} target="_blank" rel="noopener noreferrer" aria-label="Ampliar imagen del artículo en una pestaña nueva" className="block focus-visible:!-outline-offset-2">
-                    <img src={post.heroImage.src} alt={post.heroImage.alt} className="max-h-[650px] w-full object-contain" style={{ objectPosition: post.heroImage.position }} />
+                    <img src={post.heroImage.src} alt={post.heroImage.alt} width={post.heroImage.width} height={post.heroImage.height} {...{ fetchpriority: "high" }} className="h-auto max-h-[650px] w-full object-contain" style={{ objectPosition: post.heroImage.position }} />
                   </a>
                 </div>
                 <figcaption className="mt-4 max-w-[68ch] text-sm leading-6 text-v3-muted">
@@ -161,7 +161,7 @@ export default function BlogArticle({ post: prerenderedPost }: BlogArticleProps)
                 ))}
 
                 <V3Card as="aside" aria-label="Sobre el autor" className="mt-14 flex flex-col items-start gap-5 sm:flex-row lg:mt-16">
-                  <img src={blogAuthor.image} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+                  <img src={blogAuthor.thumbnail} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover" />
                   <div>
                     <a href={blogAuthor.url} rel="author" className="-my-2.5 inline-flex min-h-11 items-center text-lg font-semibold text-v3-fg underline decoration-v3-control underline-offset-4 hover:text-v3-accent">{blogAuthor.name}</a>
                     <p className="mt-1 text-sm font-medium text-v3-muted">{blogAuthor.role}</p>

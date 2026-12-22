@@ -161,6 +161,7 @@ export function V3IndustryPage({ content }: { content: V3IndustryPageContent }) 
             </ol>
             <p className="v3-mkt-case__limit">{process.limit}</p>
             <V3MoreLink to={process.link.to}>{process.link.label}</V3MoreLink>
+            {process.caseLink ? <V3MoreLink to={process.caseLink.to}>{process.caseLink.label}</V3MoreLink> : null}
           </div>
           <Example example={process.example} note={process.exampleNote} />
         </div>

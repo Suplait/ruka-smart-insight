@@ -57,7 +57,7 @@ describe("product pages in the landing's language", () => {
 
   it("keeps the purchase tour's captures in the server HTML", () => {
     const html = renderToStaticMarkup(<StaticRouter location="/productos/registro-de-compras"><RegistroDeCompras /></StaticRouter>);
-    expect(html).toContain('src="/assets/registro-compras/facturas-en-bandeja.png"');
+    expect(html).toContain('src="/assets/registro-compras/facturas-en-bandeja.webp"');
     expect(html).toContain("Mira cómo se registra una compra.");
   });
 });

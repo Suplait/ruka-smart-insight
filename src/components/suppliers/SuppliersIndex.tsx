@@ -154,6 +154,10 @@ export function SuppliersIndex({ page: suppliedPage, entries }: { page?: number;
         {selectedPage < resultPages && <Link to={pageHref(selectedPage + 1)} aria-label="Página siguiente" className="v3-seg__item w-11 !px-0"><ArrowRight size={18} aria-hidden="true" /></Link>}
       </div>
     </nav>}
+    {!loading && !error && !filtered && totalPages > 10 && <nav aria-label="Ir a otra parte del directorio" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+      <span className="text-v3-muted">Ir a la página</span>
+      {Array.from({ length: Math.floor((totalPages - 1) / 5) }, (_, index) => (index + 1) * 5).map(target => <Link key={target} to={pageHref(target)} aria-label={`Ir a la página ${target}`} aria-current={target === page ? "page" : undefined} className="v3-text-link tabular-nums">{target}</Link>)}
+    </nav>}
     <aside className="v3-block grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16"><h2 className="v3-h3">El RUT importa más que el nombre.</h2><p className="v3-body">Una marca puede operar con distintas razones sociales. Compara el RUT de la ficha con el de tu documento. La ubicación corresponde al registro empresarial, no a la cobertura de despacho. Las empresas listadas no se presentan como clientes ni partners de Ruka.</p></aside>
   </SupplierShell>;
 }

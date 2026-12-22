@@ -11,7 +11,7 @@ import { V3Prose } from "@/components/v3/ds/V3Reading";
 import { V3Callout, V3Card } from "@/components/v3/ds/V3Surface";
 import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import guides from "@/content/apiGuides.json";
-import { blogAuthor } from "@/content/blog/author";
+import { blogAuthor, blogAuthorSchema } from "@/content/blog/author";
 
 type Guide = typeof guides[number];
 export const apiGuidePath = "/desarrolladores/guias";
@@ -24,7 +24,7 @@ export default function ApiGuide({ guide: supplied }: { guide?: Guide }) {
   const path = `${apiGuidePath}/${guide.slug}`;
   const url = `https://www.ruka.ai${path}`;
   const reference = `https://api.rukafactura.cl/api_docs#${guide.reference}`;
-  return <V3PageShell stickyAction={false} seo={<MarketingSeo path={path} title={guide.metaTitle} description={guide.description} name={guide.title} primaryEntity={{ "@type": "TechArticle", "@id": `${url}#article`, headline: guide.title, description: guide.description, inLanguage: "es-CL", datePublished: apiReviewDate, dateModified: apiReviewDate, author: { "@type": "Person", name: blogAuthor.name, url: blogAuthor.url, jobTitle: "CEO y Founder de Ruka" }, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `${url}#webpage` }, citation: reference }} />}>
+  return <V3PageShell stickyAction={false} seo={<MarketingSeo path={path} title={guide.metaTitle} description={guide.description} name={guide.title} primaryEntity={{ "@type": "TechArticle", "@id": `${url}#article`, headline: guide.title, description: guide.description, inLanguage: "es-CL", datePublished: apiReviewDate, dateModified: apiReviewDate, author: blogAuthorSchema, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `${url}#webpage` }, citation: reference }} />}>
     <div id="contenido" className="v3-page">
       <div className="v3-container">
         <V3PageHead

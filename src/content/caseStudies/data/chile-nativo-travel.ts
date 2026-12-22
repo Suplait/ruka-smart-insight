@@ -9,7 +9,7 @@ export default {
   location: "Puerto Natales y Torres del Paine",
   title: "Cómo Chile Nativo Travel ordenó sus compras",
   subtitle: "De guardar facturas en papel hasta fin de temporada a registrar las compras entre Puerto Natales y Torres del Paine desde Ruka.",
-  metaTitle: "Caso de Éxito: Chile Nativo Travel | Ruka.ai",
+  metaTitle: "Chile Nativo Travel: compras en terreno con Ruka",
   metaDescription: "Cómo Chile Nativo Travel conectó tres razones sociales y registró más de 570 recepciones de facturas entre Puerto Natales y Torres del Paine.",
   socialImage: {
     src: "/casos-de-exito/chile-nativo-travel-og.png",
@@ -48,6 +48,11 @@ export default {
       { title: "Acuses desde el mismo flujo", detail: "En ese período se registraron 157 acuses comerciales en el SII desde Ruka." },
     ],
   },
+  related: [
+    { label: "Registro de compras desde el SII", href: "/productos/registro-de-compras" },
+    { label: "Cuentas por pagar a proveedores", href: "/productos/cuentas-por-pagar" },
+    { label: "Recepción, revisión y acuse de recibo en el SII", href: "/guias/compras/recepcion-revision-acuse-sii" },
+  ],
   cta: {
     headline: "¿Tu equipo también compra en terreno?",
     buttonText: "Ver Ruka en mi operación",

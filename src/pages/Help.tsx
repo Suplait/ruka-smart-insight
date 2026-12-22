@@ -11,7 +11,7 @@ import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
 import { V3Disclosure } from "@/components/v3/ds/V3Reading";
 import { V3Callout, V3Card, V3CardLink } from "@/components/v3/ds/V3Surface";
 import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
-import { blogAuthor } from "@/content/blog/author";
+import { blogAuthor, blogAuthorSchema } from "@/content/blog/author";
 import guides from "@/content/helpGuides.json";
 import { searchHelp } from "@/utils/helpSearch";
 
@@ -25,7 +25,7 @@ export function HelpIndex() {
   const [query, setQuery] = useState("");
   const results = searchHelp(query);
   const categories = [...new Set(results.map(guide => guide.category))];
-  return <ResourceLayout catalog path={helpPath} title={helpTitle} description={helpDescription} eyebrow="Centro de ayuda" heading="Encuentra el paso que te falta." lead="De la primera conexión al cierre del período. Elige una tarea y revisa qué necesitas, cómo hacerla y cómo comprobar el resultado." showContact>
+  return <ResourceLayout catalog path={helpPath} primaryEntity={{ "@type": "ItemList", "@id": `https://www.ruka.ai${helpPath}#lista`, itemListElement: guides.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.title, url: `https://www.ruka.ai${helpPath}/${item.slug}` })) }} title={helpTitle} description={helpDescription} eyebrow="Centro de ayuda" heading="Encuentra el paso que te falta." lead="De la primera conexión al cierre del período. Elige una tarea y revisa qué necesitas, cómo hacerla y cómo comprobar el resultado." showContact>
     <div className="max-w-2xl">
       <label htmlFor="help-search" className="v3-label">Buscar una tarea</label>
       <div className="relative">
@@ -67,7 +67,7 @@ export default function HelpGuide({ guide: supplied }: { guide?: Guide }) {
   const path = `${helpPath}/${guide.slug}`;
   const url = `https://www.ruka.ai${path}`;
   const toc = [{ id: "antes-de-empezar", title: "Antes de empezar" }, ...guide.steps.map((step, index) => ({ id: `paso-${index + 1}`, title: `${index + 1}. ${step.title}` })), { id: "comprobar-resultado", title: "Comprobar el resultado" }, { id: "si-algo-no-cuadra", title: "Si algo no cuadra" }];
-  return <V3PageShell stickyAction={false} seo={<MarketingSeo path={path} title={`${guide.title} | Ayuda Ruka`} description={guide.description} name={guide.title} primaryEntity={{ "@type": "TechArticle", "@id": `${url}#article`, headline: guide.title, description: guide.description, inLanguage: "es-CL", datePublished: helpReviewedAt, dateModified: helpReviewedAt, author: { "@type": "Person", name: blogAuthor.name, url: blogAuthor.url, jobTitle: "CEO y Founder de Ruka" }, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `${url}#webpage` } }} />}>
+  return <V3PageShell stickyAction={false} seo={<MarketingSeo path={path} title={`${guide.title} | Ayuda Ruka`} description={guide.description} name={guide.title} primaryEntity={{ "@type": "TechArticle", "@id": `${url}#article`, headline: guide.title, description: guide.description, inLanguage: "es-CL", datePublished: helpReviewedAt, dateModified: helpReviewedAt, author: blogAuthorSchema, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `${url}#webpage` } }} />}>
     <div id="contenido" className="v3-page">
       <div className="v3-container">
         <V3PageHead

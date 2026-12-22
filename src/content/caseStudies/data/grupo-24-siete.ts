@@ -9,7 +9,7 @@ export default {
   location: "Chile",
   title: "Cómo Grupo 24 Siete ordenó las compras de tres locales",
   subtitle: "Pasaron de buscar costos entre archivadores a revisar compras, vencimientos y notas de crédito desde un mismo lugar.",
-  metaTitle: "Caso de Éxito: Grupo 24 Siete | Ruka.ai",
+  metaTitle: "Grupo 24 Siete: compras de tres locales con Ruka",
   metaDescription: "Conoce cómo Grupo 24 Siete centralizó las compras de tres razones sociales y configuró 115 condiciones de pago con Ruka.",
   socialImage: { src: "/casos-de-exito/grupo-24-siete-og.png", alt: "Grupo 24 Siete: tres locales y 115 condiciones de pago con Ruka" },
   heroMetrics: [
@@ -45,6 +45,13 @@ export default {
       { title: "Seguimiento de notas de crédito", detail: "Al comparar facturas con sus notas de crédito, el grupo pudo identificar anulaciones recurrentes y darles seguimiento." },
     ],
   },
+  related: [
+    { label: "Registro de compras desde el SII", href: "/productos/registro-de-compras" },
+    { label: "Costos y margen por producto", href: "/productos/panel-control" },
+    { label: "Cuentas por pagar y vencimientos", href: "/productos/cuentas-por-pagar" },
+    { label: "Cómo revisar la nota de crédito de un proveedor", href: "/guias/compras/nota-credito-proveedor" },
+    { label: "Ruka para retail", href: "/retail" },
+  ],
   cta: {
     headline: "¿También administras compras para más de un local?",
     buttonText: "Ver Ruka en mi operación",

@@ -139,6 +139,11 @@ export default function IntegrationGuide({ guide: supplied }: { guide?: typeof g
                 <V3TextLink to={guide.guide.href} className="mt-5 self-start">
                   {guide.guide.label}
                 </V3TextLink>
+                {(guide.slug === "chipax" || guide.slug === "nubox") && (
+                  <V3TextLink to={`/comparar/ruka-vs-${guide.slug}`} className="mt-2 self-start">
+                    Comparar Ruka y {guide.name}
+                  </V3TextLink>
+                )}
               </div>
             </V3Card>
           </section>

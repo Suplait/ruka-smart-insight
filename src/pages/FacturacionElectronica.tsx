@@ -20,6 +20,7 @@ import {
   V3PageHero,
   V3Practice,
   V3Related,
+  V3Resources,
 } from "@/components/v3/marketing/V3ProductPage";
 import { V3Close } from "@/components/v3/sections/V3Close";
 import { organizationId } from "@/utils/structuredData";
@@ -305,6 +306,7 @@ export default function FacturacionElectronica() {
         <BillingFit />
       </V3Band>
       <V3Practice promise={content.promise} needs={content.needs} limit={content.limit} />
+      <V3Resources path={content.path} />
       <V3Related current={content.path} />
       <V3PageFaq
         faqs={content.faqs}

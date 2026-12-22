@@ -1,6 +1,7 @@
 import { useLocation, useParams } from "react-router-dom";
 import { MarketingSeo } from "@/components/seo/MarketingSeo";
 import { CaseStudyCta, CaseStudyFeatures, CaseStudyMetricsBar, CaseStudyQuote, CaseStudyReadingBar, CaseStudyStorySection } from "@/components/case-studies/CaseStudyBlocks";
+import { V3TextLink } from "@/components/v3/ds/V3Actions";
 import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
 import { V3Prose } from "@/components/v3/ds/V3Reading";
 import { V3Card } from "@/components/v3/ds/V3Surface";
@@ -29,6 +30,7 @@ export default function CaseStudyDetail({ study: prerendered }: { study?: CaseSt
           description: study.metaDescription, datePublished: study.datePublished, inLanguage: "es-CL",
           about: { "@type": "Organization", name: study.clientLegalName },
           mainEntityOfPage: { "@id": `${canonical}#webpage` },
+          author: { "@id": organizationId },
           publisher: { "@id": organizationId },
         }} />
       }
@@ -77,6 +79,12 @@ export default function CaseStudyDetail({ study: prerendered }: { study?: CaseSt
               ))}
             </ul>
           </CaseStudyStorySection>
+          <nav aria-labelledby="case-related" className="border-t border-v3-line py-12">
+            <h2 id="case-related" className="v3-h3">Los procesos de este caso</h2>
+            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-1">
+              {study.related.map((item) => <li key={item.href}><V3TextLink to={caseStudyLink(item.href, search)}>{item.label}</V3TextLink></li>)}
+            </ul>
+          </nav>
           <CaseStudyReadingBar cta={study.cta} />
           <CaseStudyCta cta={study.cta} />
         </div>

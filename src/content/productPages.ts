@@ -41,6 +41,7 @@ export const productPages = {
     needs: V3_OBJECTIVES.purchases.needs,
     limit: V3_OBJECTIVES.purchases.limit,
     faqs: [
+      { question: "¿Qué es el registro automático de compras?", answer: "Es reunir cada factura de compra con su proveedor, folio, fechas, montos y productos sin que tu equipo la digite. Ruka lo hace con las facturas que llegan desde el SII y tu facturador." },
       { question: "¿Desde dónde trae Ruka mis facturas de compra?", answer: "Desde el SII y desde tu facturador. Conectas ambos una vez y Ruka reúne cada factura de compra en una sola bandeja, sin digitarlas." },
       { question: "¿Qué necesito para ver el detalle por producto?", answer: "La clave SII del representante legal o su certificado digital. Con eso Ruka lee los productos, cantidades y precios de cada factura." },
       { question: "¿Qué hace la IA con mis productos?", answer: "Junta en un solo insumo lo que compras con nombres distintos, por ejemplo el mismo tomate de tres proveedores. Así comparas precios por unidad y no por envase." },
@@ -77,6 +78,7 @@ export const productPages = {
     needs: [...V3_OBJECTIVES.reception.needs, "Tus acuerdos de precio con proveedores, si los tienes"],
     limit: V3_OBJECTIVES.reception.limit,
     faqs: [
+      { question: "¿Qué es conciliar una factura de compra?", answer: "Es comparar lo que te cobra el proveedor con lo que recibiste y con el precio que acordaste, antes de pagarle. Si algo no calza, queda una diferencia por resolver con el proveedor." },
       { question: "¿Qué compara Ruka en cada compra?", answer: "La factura contra lo que tu equipo anotó al recibir y contra el precio acordado con el proveedor, cuando registraste ese acuerdo." },
       { question: "¿Quién anota lo que llegó?", answer: "Tu equipo, al recibir la entrega. Ruka ya trae la factura, así que solo hay que anotar las cantidades recibidas." },
       { question: "¿Qué pasa cuando hay una diferencia?", answer: "Ruka retiene el pago de esa factura y la deja marcada con la diferencia. La resuelves con tu proveedor; si el precio no cumple el acuerdo, la IA le puede avisar." },
@@ -113,6 +115,7 @@ export const productPages = {
     needs: V3_OBJECTIVES.payments.needs,
     limit: V3_OBJECTIVES.payments.limit,
     faqs: [
+      { question: "¿Qué es una nómina de pago a proveedores?", answer: "Es el archivo con los pagos que vas a hacer: cada proveedor, su cuenta bancaria y el monto. Ruka lo arma en el formato de tu banco con las facturas que eliges; tú lo subes y autorizas el pago allí." },
       { question: "¿Ruka paga desde mi cuenta bancaria?", answer: "No. Ruka arma la nómina en el formato de tu banco. Tu equipo la descarga, la sube y autoriza el pago en el banco." },
       { question: "¿Qué pasa con una factura que tiene una diferencia?", answer: "Queda retenida con su motivo, faltante en la recepción o precio fuera del acuerdo, y no entra en la nómina como si estuviera lista." },
       { question: "¿Qué datos necesito de mis proveedores?", answer: "La cuenta bancaria de cada proveedor. Las facturas llegan desde el SII, así que no tienes que digitarlas." },

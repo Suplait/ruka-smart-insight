@@ -8,6 +8,7 @@ import { V3PageHead, V3Trail } from "@/components/v3/ds/V3PageHead";
 import { V3Card, V3CardLink } from "@/components/v3/ds/V3Surface";
 import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import NotFound from "@/pages/NotFound";
+import { blogAuthorSchema } from "@/content/blog/author";
 import comparisons from "@/content/comparisons.json";
 import pageModified from "@/content/pageModified.json";
 import { comparisonExperience } from "@/content/comparisonExperience";
@@ -63,7 +64,7 @@ export function CompareIndex() {
   const [topic, setTopic] = useState("Todas");
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const results = comparisons.filter(item => (topic === "Todas" || item.category === topic) && normalize(`${item.brand} ${item.category} ${item.headline}`).includes(normalize(query.trim())));
-  return <Frame seo={<MarketingSeo path="/comparar" title="Ruka vs. otras soluciones: compara por proceso | Ruka" description="Compara Ruka con Emisso, Tupana, Wasabil, Nubox, Defontana, Chipax, KAME, Bsale y Clay. Diferencias concretas para elegir por el trabajo que necesitas resolver." name="Elige por el trabajo que necesitas resolver." />}>
+  return <Frame seo={<MarketingSeo path="/comparar" primaryEntity={{ "@type": "ItemList", "@id": `https://www.ruka.ai/comparar#lista`, itemListElement: comparisons.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: `Ruka vs. ${item.brand}`, url: `https://www.ruka.ai/comparar/${item.slug}` })) }} title="Ruka vs. otras soluciones: compara por proceso | Ruka" description="Compara Ruka con Emisso, Tupana, Wasabil, Nubox, Defontana, Chipax, KAME, Bsale y Clay. Diferencias concretas para elegir por el trabajo que necesitas resolver." name="Elige por el trabajo que necesitas resolver." />}>
     <V3PageHead
       size="compact"
       trail={<V3Trail parents={[{ label: "Ruka", to: "/" }, { label: "Recursos", to: "/recursos" }]} current="Comparativas de software" />}
@@ -119,8 +120,10 @@ function ComparisonDetail({ guide }: { guide: Guide }) {
   const experience = comparisonExperience[guide.brand];
   const path = `/comparar/${guide.slug}`;
   const date = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${guide.reviewedAt}T12:00:00Z`));
-  const related = [...comparisons.filter(item => item.category === guide.category && item.slug !== guide.slug), ...comparisons.filter(item => item.category !== guide.category)].slice(0, 3);
-  return <Frame pageLinks={anchors} seo={<MarketingSeo path={path} title={guide.title} description={guide.description} name={`Ruka vs. ${guide.brand}`} faqs={guide.faqs} primaryEntity={{ "@type": "Article", "@id": `https://www.ruka.ai${path}#guide`, headline: `Ruka vs. ${guide.brand}`, description: guide.description, datePublished: guide.publishedAt, dateModified: pageModified[path as keyof typeof pageModified] ?? guide.publishedAt, inLanguage: "es-CL", isAccessibleForFree: true, articleSection: guide.category, citation: guide.sources.map(source => ({ "@type": "CreativeWork", name: source.label, url: source.url })), author: { "@type": "Person", name: "Camilo Silva", jobTitle: "CEO y Founder de Ruka", url: "https://www.ruka.ai/about" }, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `https://www.ruka.ai${path}#webpage` } }} />}>
+  const position = comparisons.findIndex(item => item.slug === guide.slug);
+  const following = comparisons.map((_, index) => comparisons[(position + index + 1) % comparisons.length]).filter(item => item.slug !== guide.slug);
+  const related = [...following.filter(item => item.category === guide.category), ...following.filter(item => item.category !== guide.category)].slice(0, 3);
+  return <Frame pageLinks={anchors} seo={<MarketingSeo path={path} title={guide.title} description={guide.description} name={`Ruka vs. ${guide.brand}`} faqs={guide.faqs} primaryEntity={{ "@type": "Article", "@id": `https://www.ruka.ai${path}#guide`, headline: `Ruka vs. ${guide.brand}`, description: guide.description, datePublished: guide.publishedAt, dateModified: pageModified[path as keyof typeof pageModified] ?? guide.publishedAt, inLanguage: "es-CL", isAccessibleForFree: true, articleSection: guide.category, citation: guide.sources.map(source => ({ "@type": "CreativeWork", name: source.label, url: source.url })), author: blogAuthorSchema, publisher: { "@id": "https://www.ruka.ai/#organization" }, mainEntityOfPage: { "@id": `https://www.ruka.ai${path}#webpage` } }} />}>
     <V3PageHead
       className="!mb-8"
       trail={<V3Trail parents={[{ label: "Ruka", to: "/" }, { label: "Todas las comparativas", to: "/comparar" }]} current={guide.category} />}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Resources from "@/pages/Resources";
@@ -9,7 +9,8 @@ describe("resource discovery", () => {
   it("shows the SII lookup in the resources catalog and search", async () => {
     const user = userEvent.setup();
     render(<MemoryRouter><Resources /></MemoryRouter>);
-    const lookup = () => screen.getByRole("link", { name: /correo de intercambio SII/i });
+    // The footer links the tool too: look only at the catalog.
+    const lookup = () => within(screen.getByRole("main")).getByRole("link", { name: /correo de intercambio SII/i });
     expect(lookup().getAttribute("href")).toBe("/herramientas/consultar-correo-intercambio-sii");
     await user.type(screen.getByRole("searchbox", { name: "Buscar un recurso" }), "intercambio");
     expect(lookup()).toBeTruthy();

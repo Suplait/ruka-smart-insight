@@ -29,7 +29,7 @@ const principles = [
 ] as const;
 
 const supportOrganizations = [
-  { name: "Microsoft", image: "/microsoft2.png", width: 1644, height: 351, className: "max-h-8" },
+  { name: "Microsoft", image: "/microsoft-560.webp", width: 560, height: 120, className: "max-h-8" },
   { name: "500 Global", image: "/500logo.png", width: 350, height: 351, className: "max-h-14" },
   { name: "Start-Up Chile", image: "/supporters/startup-chile.svg", width: 254, height: 23, className: "max-h-10" },
   { name: "CORFO", image: "/logocorfo.png", width: 500, height: 146, className: "max-h-10" },
