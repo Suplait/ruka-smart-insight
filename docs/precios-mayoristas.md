@@ -85,8 +85,8 @@ si está lista y, si no, vuelve solo a la publicación anterior.
 3. Publica como siempre y purga en Cloudflare `/precios-mayoristas/*`: guarda
    los CSV antiguos hasta cuatro horas.
 4. Descarga un archivo con tu correo y busca la fila en `price_downloads`.
-   Revisa además que el registro de Nginx muestre direcciones de visitantes y no
-   las de Cloudflare: el límite por conexión depende de eso.
+   El límite por conexión usa la dirección del visitante que informa Cloudflare
+   (`CF-Connecting-IP`), porque Nginx sólo ve las de Cloudflare.
 
 ### Ver los interesados y borrar a quien lo pida
 

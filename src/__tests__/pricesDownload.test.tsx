@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import handler, { createDownload } from "../../api/prices/download.js";
+import handler, { createDownload, visitor } from "../../api/prices/download.js";
 
 /** The CSV of prices goes out only after the address is checked and kept. Nothing here leaves the computer. */
 const CSV = "\ufefffecha,mercado\r\n2026-12-22,Talca\r\n";
@@ -107,6 +107,13 @@ describe("its address on the server", () => {
   it("says whether it is installed, which release.sh asks before publishing", async () => {
     expect(await visit({ method: "GET", key: "" })).toMatchObject({ status: 503 });
     expect(await visit({ method: "GET" })).toMatchObject({ status: 405, headers: { allow: "POST", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  });
+
+  it("counts the visitor that Cloudflare names, not Cloudflare", () => {
+    const behind = (headers: Record<string, string>) => visitor({ socket: {}, headers } as never);
+    expect(behind({ "cf-connecting-ip": "200.1.1.1", "x-ruka-client-ip": "172.68.0.1" })).toBe("200.1.1.1");
+    expect(behind({ "x-ruka-client-ip": "172.68.0.1" })).toBe("172.68.0.1");
+    expect(visitor({ socket: { remoteAddress: "127.0.0.1" }, headers: { "cf-connecting-ip": "200.1.1.1" } } as never)).toBe("127.0.0.1");
   });
 
   it("answers with a page to a form sent without JavaScript", async () => {

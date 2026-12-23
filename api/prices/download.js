@@ -100,6 +100,12 @@ const escape = (text) => text.replace(/[&<>"']/g, (character) => `&#${character.
 /** For whoever sends the form without JavaScript: what happened and the way back. */
 const plainPage = (message, page) => `<!doctype html><html lang="es-CL"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Descarga de precios | Ruka</title><body style="max-width:36rem;margin:15vh auto;padding:0 20px;background:#070b1f;color:#fff;font:1.125rem/1.6 system-ui"><p>${escape(message)}</p><p><a style="color:#adbaff" href="${/^\/precios-mayoristas[a-z0-9/-]*$/.test(page) ? page : "/precios-mayoristas"}#fuente">Volver a los precios</a></p></body></html>`;
 
+/**
+ * Behind Nginx the socket has no address, and what Nginx sees is Cloudflare, shared by many visitors: the visitor is the
+ * one Cloudflare names. Whoever reaches the origin directly can write that name, and only gets past the hourly limit.
+ */
+export const visitor = ({ socket, headers }) => socket.remoteAddress ?? headers["cf-connecting-ip"] ?? headers["x-ruka-client-ip"] ?? "unknown";
+
 const download = createDownload();
 
 export default async function handler(request, response) {
@@ -122,8 +128,7 @@ export default async function handler(request, response) {
     if (text.length > MAX_BODY) return send(413, "application/json", JSON.stringify({ message: INVALID }));
   }
   const form = new URLSearchParams(text);
-  // Behind Nginx the socket has no address and the header is the one Nginx writes (deploy/azure/delivery.conf).
-  const result = await download(request.socket.remoteAddress ?? request.headers["x-ruka-client-ip"] ?? "unknown", form);
+  const result = await download(visitor(request), form);
   if (result.csv) {
     response.setHeader("Content-Disposition", `attachment; filename="${result.name}"`);
     return send(200, "text/csv", result.csv);
