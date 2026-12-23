@@ -8,9 +8,14 @@ export type V3JourneyValue = {
   tried: ReadonlySet<V3Objective>;
   /** The visitor generated the example roster in the hero. */
   heroGenerated: boolean;
+  /** What the visitor answered on this page, if it asks something. Every CTA carries it to the portal. */
+  term?: string;
+  /** Where the actions of this page enter the portal: the example of the task (default) or straight to the account. */
+  door?: "access";
   setObjective: (objective: V3Objective) => void;
   markTried: (objective: V3Objective) => void;
   setHeroGenerated: (generated: boolean) => void;
+  setTerm: (term: string) => void;
 };
 
 export const V3_DEFAULT_OBJECTIVE: V3Objective = "payments";
@@ -25,22 +30,24 @@ const fallback: V3JourneyValue = {
   setObjective: noop,
   markTried: noop,
   setHeroGenerated: noop,
+  setTerm: noop,
 };
 
 const V3JourneyContext = createContext<V3JourneyValue>(fallback);
 
-export function V3JourneyProvider({ children, initialObjective = V3_DEFAULT_OBJECTIVE }: { children: ReactNode; initialObjective?: V3Objective }) {
+export function V3JourneyProvider({ children, initialObjective = V3_DEFAULT_OBJECTIVE, door }: { children: ReactNode; initialObjective?: V3Objective; door?: "access" }) {
   const [objective, setObjective] = useState<V3Objective>(initialObjective);
   const [tried, setTried] = useState<ReadonlySet<V3Objective>>(() => new Set<V3Objective>());
   const [heroGenerated, setHeroGenerated] = useState(false);
+  const [term, setTerm] = useState<string>();
 
   const markTried = useCallback((key: V3Objective) => {
     setTried((current) => (current.has(key) ? current : new Set(current).add(key)));
   }, []);
 
   const value = useMemo<V3JourneyValue>(
-    () => ({ objective, tried, heroGenerated, setObjective, markTried, setHeroGenerated }),
-    [objective, tried, heroGenerated, markTried],
+    () => ({ objective, tried, heroGenerated, term, door, setObjective, markTried, setHeroGenerated, setTerm }),
+    [objective, tried, heroGenerated, term, door, markTried],
   );
 
   return <V3JourneyContext.Provider value={value}>{children}</V3JourneyContext.Provider>;

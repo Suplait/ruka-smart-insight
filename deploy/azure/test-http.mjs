@@ -48,6 +48,10 @@ await get("/sitemap.xml", 200, { "content-type": "application/xml; charset=utf-8
 await get("/robots.txt", 200, { "content-type": "text/plain; charset=utf-8" });
 await get("/llms-full.txt", 200, { "x-robots-tag": "noindex, follow" });
 await get("/one/contacto/", 200, { "x-robots-tag": "noindex, follow" });
+for (const slug of ["quien-factura", "tres-proveedores", "por-pagar", "que-subio"]) {
+  await get(`/empieza/${slug}?utm_source=facebook&utm_medium=paid_social`, 200, { "x-robots-tag": "noindex, follow" });
+}
+await get("/empieza/no-existe", 404);
 // The new landing moved from /v3 to the root: the old address keeps the campaign query.
 await get("/v3", 301, { location: "/" });
 await get("/v3/", 301, { location: "/" });

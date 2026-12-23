@@ -36,7 +36,7 @@ type V3CtaProps = {
 export function V3Cta({ location, size = "md", objective, campaign, variant = "solid", block = false, inline = true, className }: V3CtaProps) {
   const journey = useV3Journey();
   const target = objective === "active" ? journey.objective : objective;
-  const href = usePortalHref({ objective: target, campaign });
+  const href = usePortalHref({ objective: target, campaign, term: journey.term, door: journey.door });
   return (
     <a
       href={href}
