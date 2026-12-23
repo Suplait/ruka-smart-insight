@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Helmet } from "react-helmet";
 import { MemoryRouter } from "react-router-dom";
 import PromiseLanding from "@/pages/PromiseLanding";
+import { V3_CTA } from "@/content/v3/portal";
 import { promiseCopy, promisePath, promiseSizes, v3Promises, type V3Promise } from "@/content/v3/promises";
 
 const view = (promise: V3Promise, search = "") => {
@@ -11,7 +12,8 @@ const view = (promise: V3Promise, search = "") => {
   window.history.replaceState({}, "", `${path}${search}`);
   return render(<MemoryRouter initialEntries={[path]}><PromiseLanding /></MemoryRouter>);
 };
-const actions = () => [...document.querySelectorAll<HTMLAnchorElement>("main a[data-v3-cta]")].map((link) => new URL(link.href));
+/** Every «Empezar gratis»: the ones of the page and the ones of the header, the fixed bar and the footer. */
+const actions = () => [...document.querySelectorAll<HTMLAnchorElement>("a.v3-btn")].filter((link) => link.textContent?.includes(V3_CTA)).map((link) => new URL(link.href));
 const money = (value: number) => `$${value.toLocaleString("es-CL")}`;
 const firstAmount = (text = "") => Number((/\$([\d.]+\d)/.exec(text)?.[1] ?? "0").replace(/\./g, ""));
 
@@ -30,7 +32,8 @@ describe("landing pages of the four promises", () => {
 
   it.each(v3Promises)("$slug: every action opens the account step with the task and the campaign", (promise) => {
     view(promise);
-    expect(actions().length).toBeGreaterThanOrEqual(2);
+    expect(actions().length).toBeGreaterThanOrEqual(5);
+    expect(document.querySelector("footer a[data-v3-cta]")).not.toBeNull();
     for (const url of actions()) {
       expect(Object.fromEntries(url.searchParams)).toMatchObject({ stage: "access", objective: promise.objective, utm_campaign: promise.campaign });
       expect(url.searchParams.has("utm_term")).toBe(false);
@@ -57,13 +60,22 @@ describe("landing pages of the four promises", () => {
     expect(window.dataLayer?.filter((item) => (item as { event?: string }).event === "v3_size_select")).toHaveLength(1);
   });
 
+  it.each([
+    ["only the click id of Meta", "?fbclid=abc123"],
+    ["a source without a campaign", "?utm_source=meta&utm_medium=paid_social"],
+    ["a campaign name the portal refuses", "?utm_source=meta&utm_medium=paid_social&utm_campaign=Torneo%20Promesas"],
+  ])("still counts for its promise an ad with %s", (_, search) => {
+    view(v3Promises[1], search);
+    for (const url of actions()) expect(url.searchParams.get("utm_campaign")).toBe("torneo-tres-proveedores");
+  });
+
   it("asks a colleague for the key without asking to send it, and keeps the campaign", () => {
     for (const promise of v3Promises) {
       view(promise);
       const share = new URL(screen.getByRole("link", { name: promiseCopy.share }).getAttribute("href")!);
       expect(share.host).toBe("wa.me");
       const text = share.searchParams.get("text")!;
-      expect(text).toMatch(/no me las? mandes por aquí/);
+      expect(text).toContain("no me la mandes por aquí");
       const link = new URL(text.slice(text.indexOf("https://")));
       expect(link.pathname).toBe(promisePath(promise.slug));
       expect(link.searchParams.get("utm_campaign")).toBe(promise.campaign);
@@ -83,14 +95,15 @@ describe("landing pages of the four promises", () => {
     for (const row of increases.rows) expect(row.after / row.before).toBeGreaterThan(1.1);
   });
 
-  // The company key brings no products, a saved key can only be replaced, and the certificate is not confirmed.
+  // The first step only takes the key of the company, a saved key can only be replaced, and the certificate is not confirmed.
   it("does not promise what the portal cannot do yet", () => {
     for (const promise of v3Promises) {
       view(promise);
       const text = document.querySelector("main")!.textContent!;
       expect(text).not.toMatch(/quitas cuando quieras|certificado digital|al instante|garantiz/i);
       expect(text).toContain("no es el SII");
-      if (promise.objective === "prices") expect(text).toContain("representante legal");
+      if (promise.objective === "prices") expect(promise.lead).toContain("Partes con la clave SII de la empresa");
+      expect(promise.lead).not.toContain("representante legal");
       cleanup();
     }
   });

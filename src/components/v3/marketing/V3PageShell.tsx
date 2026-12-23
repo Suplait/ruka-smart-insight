@@ -25,6 +25,8 @@ type V3PageShellProps = {
   objective?: V3Objective;
   /** "access" when the page already showed its example: the actions open the account step of the portal. */
   door?: "access";
+  /** Names the page in the portal's attribution when the visit brings no campaign, also from the header, the fixed bar and the footer. */
+  campaign?: string;
   /** The header's action, when this page asks for something other than «Empezar gratis». */
   action?: V3PageAction;
   /** Show the fixed conversion action on mobile. */
@@ -46,7 +48,7 @@ function hashId(hash: string) {
  * landing, the fixed action of phones and the same funnel events. Text stays in the server HTML; motion and
  * tracking start in the browser.
  */
-export function V3PageShell({ seo, pageLinks = [], industry, objective, door, action, stickyAction = true, children }: V3PageShellProps) {
+export function V3PageShell({ seo, pageLinks = [], industry, objective, door, campaign, action, stickyAction = true, children }: V3PageShellProps) {
   const location = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
   const tracked = useRef("");
@@ -94,7 +96,7 @@ export function V3PageShell({ seo, pageLinks = [], industry, objective, door, ac
       <V3LogoSprite />
       {seo}
       <V3Backdrop />
-      <V3JourneyProvider initialObjective={objective} door={door}>
+      <V3JourneyProvider initialObjective={objective} door={door} campaign={campaign}>
         <V3IndustryProvider industry={industry}>
           <V3Header pageLinks={pageLinks} action={action} />
           <main id="v3-main" tabIndex={-1} className="v3-main">

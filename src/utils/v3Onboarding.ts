@@ -159,6 +159,8 @@ export function originAttribution(): Record<string, string> {
 export function attributedPortalUrl(target: PortalTarget) {
   const url = new URL(originPortalUrl(target));
   if (target.term && SAFE_VALUE.test(target.term)) url.searchParams.set("utm_term", target.term);
+  // The pages of an ad compare campaigns: an ad with a missing or refused name still counts for its page.
+  if (target.door === "access" && target.campaign && !url.searchParams.has("utm_campaign")) url.searchParams.set("utm_campaign", target.campaign);
   return url.toString();
 }
 

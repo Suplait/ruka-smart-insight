@@ -111,7 +111,7 @@ export default function PromiseLanding() {
   if (!promise) return <NotFound />;
   const [before, accent] = promise.headline;
   return (
-    <V3PageShell objective={promise.objective} door="access" seo={<PromiseSeo promise={promise} />}>
+    <V3PageShell objective={promise.objective} door="access" campaign={promise.campaign} seo={<PromiseSeo promise={promise} />}>
       <div className="v3-page">
         <div className="v3-container">
           <V3PageHead

@@ -12,6 +12,8 @@ export type V3JourneyValue = {
   term?: string;
   /** Where the actions of this page enter the portal: the example of the task (default) or straight to the account. */
   door?: "access";
+  /** The campaign of this page, for the actions that do not name their own block. */
+  campaign?: string;
   setObjective: (objective: V3Objective) => void;
   markTried: (objective: V3Objective) => void;
   setHeroGenerated: (generated: boolean) => void;
@@ -35,7 +37,7 @@ const fallback: V3JourneyValue = {
 
 const V3JourneyContext = createContext<V3JourneyValue>(fallback);
 
-export function V3JourneyProvider({ children, initialObjective = V3_DEFAULT_OBJECTIVE, door }: { children: ReactNode; initialObjective?: V3Objective; door?: "access" }) {
+export function V3JourneyProvider({ children, initialObjective = V3_DEFAULT_OBJECTIVE, door, campaign }: { children: ReactNode; initialObjective?: V3Objective; door?: "access"; campaign?: string }) {
   const [objective, setObjective] = useState<V3Objective>(initialObjective);
   const [tried, setTried] = useState<ReadonlySet<V3Objective>>(() => new Set<V3Objective>());
   const [heroGenerated, setHeroGenerated] = useState(false);
@@ -46,8 +48,8 @@ export function V3JourneyProvider({ children, initialObjective = V3_DEFAULT_OBJE
   }, []);
 
   const value = useMemo<V3JourneyValue>(
-    () => ({ objective, tried, heroGenerated, term, door, setObjective, markTried, setHeroGenerated, setTerm }),
-    [objective, tried, heroGenerated, term, door, markTried],
+    () => ({ objective, tried, heroGenerated, term, door, campaign, setObjective, markTried, setHeroGenerated, setTerm }),
+    [objective, tried, heroGenerated, term, door, campaign, markTried],
   );
 
   return <V3JourneyContext.Provider value={value}>{children}</V3JourneyContext.Provider>;

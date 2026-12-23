@@ -60,9 +60,9 @@ export function PromiseScreen({ promise }: { promise: V3Promise }) {
         {example.figures.length > 0 ? (
           <div className={example.figures.length > 1 ? "mt-4 grid grid-cols-2 gap-3" : "mt-4 grid gap-3"}>
             {example.figures.map((figure) => (
-              <div key={figure.label} className="v3-app-card p-4">
+              <div key={figure.label} className="v3-app-card p-3 sm:p-4">
                 <p className="v3-app-label">{figure.label}</p>
-                <p className="mt-1 text-xl font-semibold leading-tight tabular-nums text-[color:var(--app-strong)]">{figure.value}</p>
+                <p className="mt-1 text-lg font-semibold sm:text-xl leading-tight tabular-nums text-[color:var(--app-strong)]">{figure.value}</p>
                 <p className="v3-app-meta mt-1">{figure.note}</p>
               </div>
             ))}

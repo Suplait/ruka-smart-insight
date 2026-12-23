@@ -1,4 +1,4 @@
-import { V3_PLANS, V3_TRIAL_DAYS, planForVolume } from "@/content/v3/portal";
+import { V3_PLANS, V3_TRIAL_DAYS, planForVolume, planGross } from "@/content/v3/portal";
 import type { V3Objective } from "@/utils/v3Onboarding";
 
 /**
@@ -6,8 +6,8 @@ import type { V3Objective } from "@/utils/v3Onboarding";
  * keeps the words of the ad. The pages are equal except for the promise, so the difference between them is the promise.
  *
  * Checked against ruka_v3 origin/main: with the company's SII key Ruka brings the electronic purchase invoices of this
- * month and the two before it (supplier, total and date). The products of each invoice need the legal
- * representative's key, which is added after the first connection.
+ * month and the two before it (supplier, total and date). The products of each invoice come later: with the legal
+ * representative's key when the company bills with the free SII system, or by connecting its billing system.
  *
  * The four examples tell the same invented business that the videos show: 246 invoices of 41 suppliers for
  * $30.124.600, of which 118 invoices for $14.286.500 are still to be paid.
@@ -111,7 +111,7 @@ export const v3Promises: readonly V3Promise[] = [
         { supplier: "Papeles Ejemplo", total: 5_016_400 },
         { supplier: "Importadora Ejemplo", total: 3_298_700 },
       ],
-      more: "Los otros 38 proveedores suman $13.967.200. No descuenta notas de crédito.",
+      more: "Los otros 38 proveedores suman $13.967.200.",
     },
     sees: [
       "Tus tres mayores proveedores, cada uno con su monto.",
@@ -124,7 +124,7 @@ export const v3Promises: readonly V3Promise[] = [
     questions: [
       {
         question: "¿Las notas de crédito se descuentan?",
-        answer: "En ese resumen, no: suma las facturas de compra con IVA. Si un proveedor te hizo una nota de crédito, réstala tú.",
+        answer: "Depende. Si el SII informa a qué factura corresponde la nota, Ruka ya baja el monto de esa factura. Las que llegan sin esa referencia no se restan.",
       },
     ],
   },
@@ -163,7 +163,7 @@ export const v3Promises: readonly V3Promise[] = [
     questions: [
       {
         question: "¿Qué pasa con las facturas anteriores a la fecha que elijo?",
-        answer: "Quedan como pagadas en Ruka. No mueve dinero y lo puedes deshacer. También puedes elegir «Quiero ver todas mis facturas por pagar». Las impagas de hace más de tres meses no aparecen.",
+        answer: "Quedan como pagadas en Ruka. No mueve dinero y lo puedes deshacer. También puedes elegir «Quiero ver todas mis facturas por pagar». Sólo están las de este mes y los dos anteriores: si tienes una impaga más antigua, súmala aparte.",
       },
       {
         question: "¿Y las que ya pagué?",
@@ -177,7 +177,7 @@ export const v3Promises: readonly V3Promise[] = [
     objective: "prices",
     title: "¿Qué producto te subió de precio tu proveedor? | Ruka.ai",
     headline: ["¿Qué producto te subió", "de precio tu proveedor?"],
-    lead: "Ruka compara cada precio con tus compras anteriores y te muestra lo que más subió. Necesitas la clave SII del representante legal.",
+    lead: "Ruka compara cada precio con tus compras anteriores y te muestra lo que más subió. Partes con la clave SII de la empresa; el detalle de los productos se conecta después, dentro de Ruka.",
     example: {
       kind: "increases",
       title: "Alertas de precio",
@@ -196,15 +196,15 @@ export const v3Promises: readonly V3Promise[] = [
       "Sólo alzas de más de 10%. Si compraste algo una sola vez, no hay con qué compararlo.",
     ],
     needs: [
-      "Dos claves del SII. Primero la de la empresa, que trae tus facturas.",
-      "Después, ya dentro de Ruka, la del representante legal, en «Dar acceso al detalle». Sin ella no llegan los productos de cada factura, y sin productos no hay precios que comparar.",
+      COMPANY_KEY,
+      "Después, ya dentro de Ruka, el detalle de los productos: sin él no hay precios que comparar. Si facturas con el sistema gratis del SII, llega con la clave del representante legal. Si usas otro, como Bsale, Haulmer o Toteat, llega al conectar ese sistema.",
     ],
-    share: "Hola. Quiero ver qué productos nos subieron de precio, comparando nuestras propias facturas. Se necesita la clave SII de la empresa y la del representante legal, pero no me las mandes por aquí: se escriben sólo en el portal de Ruka. ¿Lo miras y me dices si lo conectamos?",
+    share: `Hola. Quiero ver qué productos nos subieron de precio, comparando nuestras propias facturas. Se parte con la clave SII de la empresa, pero ${NOT_HERE}`,
     close: "¿Qué subió en tus facturas?",
     questions: [
       {
         question: "¿Puedo partir sólo con la clave de la empresa?",
-        answer: "Sí. Con esa clave ves tus facturas. Cuando agregas la del representante legal, llegan los productos y sus precios.",
+        answer: "Sí, así se parte. Con esa clave ves tus facturas. Los productos y sus precios llegan al conectar el detalle: con la clave del representante legal o conectando tu facturador.",
       },
     ],
   },
@@ -226,7 +226,9 @@ const [largest] = [...V3_PLANS].filter((plan) => plan.netPrice !== null).sort((a
 
 function planAnswer(documents: number) {
   const plan = planForVolume(documents);
-  const cost = `Después de los ${V3_TRIAL_DAYS} días gratis, te corresponde el plan ${plan.name}: ${pesos(plan.netPrice ?? 0)} + IVA al mes, hasta ${pesos(plan.monthlyDocumentCap ?? 0).slice(1)} documentos.`;
+  const net = plan.netPrice ?? 0;
+  const cap = (plan.monthlyDocumentCap ?? 0).toLocaleString("es-CL");
+  const cost = `Después de los ${V3_TRIAL_DAYS} días gratis, te correspondería el plan ${plan.name}: ${pesos(net)} + IVA al mes (${pesos(planGross(net))} con IVA), hasta ${cap} documentos de compra, contando notas de crédito. Al conectar el SII te confirmamos el plan.`;
   return plan === largest ? `${cost} Si recibes más, lo armamos contigo.` : cost;
 }
 
@@ -246,7 +248,7 @@ export const promiseCopy = {
   sizeQuestion: "¿Cuántas facturas de compra recibe tu empresa al mes?",
   seesTitle: "Qué vas a ver",
   needsTitle: "Qué necesitas",
-  noKeyTitle: "¿La clave la tiene otra persona?",
+  noKeyTitle: "¿La clave de la empresa la tiene otra persona?",
   noKey: "Crea tu cuenta y pídesela desde el portal: le llega un enlace por correo y la conecta sin pasártela. El enlace dura 7 días.",
   share: "Preguntarle por WhatsApp",
   trustTitle: "Qué hace Ruka con tu clave",
