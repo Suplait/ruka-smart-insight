@@ -56,14 +56,15 @@ export async function renderSection({ history, frame, today, status }) {
   for (const path of Object.keys(pages)) if (!drawable(path)) next[path] = pages[path];
   const lost = Object.keys(pages).filter((path) => !next[path]);
   if (lost.length) throw new Error(`Faltarían páginas ya publicadas: ${lost.join(", ")}`);
-  for (const item of model.items) files.set(`html/${item.product.slug}.csv`, csv([COLUMNS.slice(0, 7), ...historyRows(item)]));
+  // Outside of html/, so they have no address of their own: api/prices/download.js hands them over.
+  for (const item of model.items) files.set(`csv/${item.product.slug}.csv`, csv([COLUMNS.slice(0, 7), ...historyRows(item)]));
   const current = [];
   for (const slug of model.lastDays.keys()) {
     const rows = marketRows(model, slug);
-    files.set(`html/mercado/${slug}.csv`, csv([COLUMNS, ...rows]));
+    files.set(`csv/mercado/${slug}.csv`, csv([COLUMNS, ...rows]));
     current.push(...rows);
   }
-  files.set("html/hoy.csv", csv([COLUMNS, ...current]));
+  files.set("csv/hoy.csv", csv([COLUMNS, ...current]));
   files.set("html/sitemap.xml", sitemap(all));
   files.set("html/estado.json", `${JSON.stringify({ ...status, fecha: toIso(model.lastDays.get(REFERENCE) ?? 0) })}\n`);
   history.state.pages = next;

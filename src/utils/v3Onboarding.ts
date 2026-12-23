@@ -224,6 +224,9 @@ export type V3EventDetail = {
   v3_demo_interact: { demo: string };
   v3_step_view: { step: string };
   v3_faq_open: { question: string };
+  /** The form for the CSV of prices was shown, and a file went out. `first` tells that an address was just left; the address never travels. */
+  v3_price_csv_open: { file: string };
+  v3_price_csv: { file: string; first: boolean };
   /** A price typed in the checker of /precios-mayoristas. Only the reading travels, never the price. */
   v3_price_check: { product: string; reading: "sobre" | "parecido" | "bajo" };
   /** The visitor copied the message for a supplier or the citation of a price. */

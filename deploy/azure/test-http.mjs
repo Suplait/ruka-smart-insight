@@ -110,7 +110,14 @@ for (const route of ["/precios-mayoristas.md", "/precios-mayoristas/papa.md", "/
   await get(route, 200, { "content-type": "text/markdown; charset=utf-8", "x-robots-tag": "noindex, follow" });
 }
 await get("/precios-mayoristas/sitemap.xml", 200);
-await get("/precios-mayoristas/papa.csv", 200);
+// The files of prices have no address of their own: they leave in exchange for an e-mail address (api/prices/download.js).
+for (const route of ["/precios-mayoristas/papa.csv", "/precios-mayoristas/hoy.csv", "/precios-mayoristas/mercado/talca.csv"]) await get(route, 404);
+await get("/api/prices/download", 405, { allow: "POST", "cache-control": "no-store" });
+const downloadPrices = (email, accept) => fetch(new URL("/api/prices/download", origin), { method: "POST", headers: { Accept: accept }, body: new URLSearchParams({ email, file: "papa", page: "/precios-mayoristas/papa" }) });
+const wrongAddress = await downloadPrices("ana", "application/json");
+assert.equal(wrongAddress.status, 400);
+assert.match((await wrongAddress.json()).message, /no parece válido/);
+assert.match(await (await downloadPrices("ana", "text/html")).text(), /href="\/precios-mayoristas\/papa#fuente"/);
 await get("/precios-mayoristas/no-existe-qa", 404);
 assert.equal(JSON.parse(await get("/precios-mayoristas/estado.json", 200)).problema, null);
 console.log("Azure HTTP contract verified.");

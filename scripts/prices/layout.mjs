@@ -111,10 +111,23 @@ export const offer = (location, title) => html`<section class="v3-next pm-offer"
 <p class="v3-hint">Para comparar producto por producto necesitas la clave del representante legal en el SII o un certificado digital.</p></div>
 ${cta(location)}</section>`;
 
-export const source = (page, { csv, csvLabel = "Descargar estos precios en CSV" }) => html`<section class="v3-block pm-source" aria-labelledby="fuente"><div>
+/**
+ * The CSV in exchange for an address. The form is complete by itself: without JavaScript it sends the address and the
+ * answer is the file (api/prices/download.js). src/prices/download.ts keeps it all in the page and remembers the address.
+ */
+export const download = (page, file, label) => html`<details class="pm-csv" data-pm-csv data-clarity-mask="true"><summary class="v3-text-link">${icon("download")}${label}</summary>
+<form method="post" action="/api/prices/download"><input type="hidden" name="file" value="${file}"><input type="hidden" name="page" value="${page.path}">
+<label class="v3-label" for="pm-csv-email">Tu correo</label>
+<div class="pm-csv__field"><input id="pm-csv-email" class="v3-input" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nombre@tunegocio.cl" maxlength="254" required aria-describedby="pm-csv-problem pm-csv-note"><button type="submit" class="v3-btn">Descargar</button></div>
+<p id="pm-csv-problem" class="v3-hint" data-tone="danger" role="alert"></p>
+<p id="pm-csv-note" class="v3-hint">Es gratis. Al descargar aceptas que Ruka guarde tu correo y te escriba sobre estos precios y sobre Ruka. Puedes pedir que paremos cuando quieras. <a href="/privacy">Política de privacidad</a></p>
+<div class="pm-csv__trap" aria-hidden="true"><label for="pm-csv-website">Deja este campo vacío</label><input id="pm-csv-website" name="website" tabindex="-1" autocomplete="off"></div></form>
+<div role="status"></div></details>`;
+
+export const source = (page, { file, label = "Descargar estos precios en CSV" }) => html`<section class="v3-block pm-source" aria-labelledby="fuente"><div>
 <h2 id="fuente" class="v3-h3">De dónde salen estos precios.</h2>
 <p class="v3-small">Del boletín diario de la Oficina de Estudios y Políticas Agrarias (ODEPA), del Ministerio de Agricultura. Son promedios del día en cada mercado, con IVA. Los cambios y comparaciones los calcula Ruka.</p>
-<p class="pm-links"><a class="v3-text-link" href="${dataPath}">Cómo se calculan</a><a class="v3-text-link" href="${csv}" download>${icon("download")}${csvLabel}</a></p></div>
+<p class="pm-links"><a class="v3-text-link" href="${dataPath}">Cómo se calculan</a></p>${download(page, file, label)}</div>
 <div><h3 class="v3-label" id="citar">Para citar esta página</h3>
 <p class="pm-cite" id="pm-cite">${page.cite}</p>
 <button type="button" class="v3-text-link pm-copy" data-copy="pm-cite" hidden>${icon("copy")}<span>Copiar cita</span></button></div></section>`;
