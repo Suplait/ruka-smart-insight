@@ -46,7 +46,8 @@ http {
     }
 }
 CONFIG
-env -u SUPPLIER_API_ORIGIN -u SUPPLIER_API_TOKEN -u VERCEL_ENV -u SUPPLIER_POC_ENABLED node deploy/azure/server.mjs &
+env -u SUPPLIER_API_ORIGIN -u SUPPLIER_API_TOKEN -u VERCEL_ENV -u SUPPLIER_POC_ENABLED \
+  PRICE_DOWNLOADS_TOKEN=test PRICE_DOWNLOADS_URL=http://127.0.0.1:9 node deploy/azure/server.mjs &
 api_pid=$!
 for _ in {1..50}; do
   [[ -S $RUKA_SOCKET ]] && break

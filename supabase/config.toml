@@ -30,3 +30,6 @@ verify_jwt = false
 
 [functions.lead-ga4-reconcile]
 verify_jwt = false
+
+[functions.price-download]
+verify_jwt = false

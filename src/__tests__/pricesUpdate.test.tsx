@@ -369,9 +369,25 @@ describe("what gets published", () => {
     delete history.state.pages["/precios-mayoristas/producto-de-otra-version"];
   });
 
+  it("asks for an address before the CSV, with a form that works by itself, and announces no public file", () => {
+    expect([...first.files.keys()].filter((name) => name.endsWith(".csv") && !name.startsWith("csv/"))).toEqual([]);
+    for (const [name, content] of first.files) if (!name.startsWith("csv/")) expect(content, name).not.toMatch(/\.csv\b|DataDownload/);
+    const forms = pages().map(([name, html]) => ({ name, forms: html.match(/<details class="pm-csv"[\s\S]*?<\/details>/g) ?? [], html }));
+    for (const { name, forms: [form, ...rest] } of forms) {
+      expect(rest, name).toEqual([]);
+      expect(form, name).toMatch(/<form method="post" action="\/api\/prices\/download">/);
+      expect(first.files.has(`csv/${form.match(/name="file" value="([^"]+)"/)![1]}.csv`), name).toBe(true);
+      expect(form, name).toContain(`name="page" value="${`/precios-mayoristas/${name.replace(/^html\/|\/?index\.html$/g, "")}`.replace(/\/$/, "")}"`);
+      expect(form, name).toMatch(/aceptas que Ruka guarde tu correo y te escriba sobre estos precios y sobre Ruka[\s\S]*href="\/privacy"/);
+    }
+    expect(first.files.get("html/mercado/talca/index.html")).toContain('name="file" value="mercado/talca"');
+    expect(first.files.get("md/mercado/talca.md")).not.toMatch(/Tu correo|Descargar/);
+  });
+
   it("hides from session recordings what somebody pays", () => {
     const html = first.files.get("html/papa/index.html")!;
     expect(html).toMatch(/<div class="[^"]*pm-check"[^>]*data-clarity-mask="true"/);
+    expect(html).toMatch(/<details class="pm-csv"[^>]*data-clarity-mask="true"/);
   });
 
   it("starts again over damaged files without forgetting which pages are public", async () => {
@@ -411,10 +427,10 @@ describe("what gets published", () => {
   });
 
   it("writes numbers that a spreadsheet opens without running formulas", () => {
-    const [head, row] = first.files.get("html/papa.csv")!.split("\r\n");
+    const [head, row] = first.files.get("csv/papa.csv")!.split("\r\n");
     expect(head).toBe("\ufefffecha,mercado,producto,variedad,calidad,unidad,precio_promedio_con_iva");
     expect(row).toMatch(/^2023-01-0\d,/);
-    expect(first.files.get("html/hoy.csv")).not.toMatch(/(^|,)[=@]/m);
+    expect(first.files.get("csv/hoy.csv")).not.toMatch(/(^|,)[=@]/m);
   });
 });
 

@@ -8,6 +8,7 @@ const routes = new Map([
   ["/api/webinar", "webinar.js"],
   ["/webinar", "webinar.js"],
   ["/api/suppliers/search", "suppliers/search.js"],
+  ["/api/prices/download", "prices/download.js"],
   ["/api/supplier-poc", "supplier-poc.js"],
 ]);
 

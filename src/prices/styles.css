@@ -3,7 +3,7 @@
  * system.css, chrome.css); this file adds only what a price needs. Markup: scripts/prices/*-page.mjs.
  *
  *   1. Base  2. Opening  3. Chart  4. Readings  5. Checker  6. Tables  7. Months and season  8. Shelf  9. Tiles
- *  10. Lists of the section  11. Source  12. Motion
+ *  10. Lists of the section  11. Source  12. Download  13. Motion
  */
 
 /* ------------------------------------------------------------------ 1. Base */
@@ -1555,7 +1555,65 @@
   }
 }
 
-/* ------------------------------------------------------------------ 12. Motion */
+/* ------------------------------------------------------------------ 12. Download */
+
+.pm-csv > summary {
+  width: fit-content;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pm-csv > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pm-csv form {
+  position: relative;
+  max-width: 520px;
+  padding-top: var(--v3-s-3);
+}
+
+.pm-csv__field {
+  display: grid;
+  gap: var(--v3-s-3);
+}
+
+.pm-csv__field .v3-btn {
+  min-height: 48px;
+}
+
+.pm-csv .v3-hint:empty {
+  display: none;
+}
+
+.pm-csv :is(.v3-hint, .v3-small) :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--v3-brand-soft);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* A field that only programs fill in. */
+.pm-csv__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (min-width: 640px) {
+  .pm-csv__field {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* ------------------------------------------------------------------ 13. Motion */
 
 .pm-plot__line {
   transition: d var(--v3-t-move) var(--v3-ease-out);

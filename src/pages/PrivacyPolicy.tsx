@@ -28,6 +28,7 @@ const sections: readonly LegalSection[] = [
           <li>Información comercial (nombre de la empresa, dirección, RUT)</li>
           <li>Credenciales de acceso al SII y sistemas de facturación</li>
           <li>Información de facturación y pago</li>
+          <li>El correo que deja para descargar nuestros archivos de precios, junto con el archivo, la fecha, la página y la campaña desde la que llegó</li>
           <li>Contenido que usted proporciona a través de nuestra plataforma</li>
         </ul>
         <h3>2.2 Información recopilada automáticamente</h3>
@@ -55,6 +56,7 @@ const sections: readonly LegalSection[] = [
           <li>Generar análisis y reportes de costos</li>
           <li>Monitoreando precios y detectando tendencias</li>
           <li>Comunicarnos con usted sobre nuestros servicios</li>
+          <li>Escribirle sobre los precios que descargó y sobre Ruka, si dejó su correo para descargarlos y hasta que nos pida no recibir más mensajes</li>
           <li>Cumplir con obligaciones legales y regulatorias</li>
           <li>Prevenir fraudes y proteger la seguridad de nuestros usuarios</li>
         </ul>
@@ -137,6 +139,9 @@ const sections: readonly LegalSection[] = [
         <p>
           Conservamos sus datos mientras mantenga una cuenta activa y por los plazos necesarios para cumplir obligaciones legales o resolver disputas. Los D A+A pueden conservarse indefinidamente por no ser datos personales.
         </p>
+        <p>
+          Si dejó su correo para descargar archivos de precios, lo conservamos hasta que nos pida eliminarlo. Su navegador también lo recuerda, para no volver a pedírselo, hasta que elija «Usar otro correo» o borre los datos del sitio.
+        </p>
       </>
     ),
   },
@@ -175,7 +180,7 @@ export default function PrivacyPolicy() {
   return (
     <LegalDocument
       title="Política de Privacidad"
-      updated="Última actualización: 27 de junio de 2025"
+      updated="Última actualización: 23 de diciembre de 2026"
       sections={sections}
       seo={
         <MarketingSeo

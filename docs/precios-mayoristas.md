@@ -25,12 +25,80 @@ La página dice «Informado hoy» sólo cuando es cierto en la hora de Santiago.
 | --- | --- |
 | `scripts/prices/` | Lectura de ODEPA, reglas, textos y páginas. Corre sólo con Node. |
 | `src/prices/` | Estilos y comportamiento en el navegador, sin React. |
+| `api/prices/download.js` | Entrega el CSV a cambio de un correo. |
 | `.prices-frame.json` | Cabecera, pie y archivos del sitio. Lo escribe el build. |
 | `shared/precios/` en el servidor | Historia, versiones y registro. No pertenece a ninguna publicación. |
 
 Las páginas no cargan la aplicación React del sitio: ella no conoce estas rutas
 y mostraría «no encontrada». Por eso los enlaces hacia aquí son `<a href>` o
 llevan `outside: true` en `siteNavigation.ts`.
+
+## La descarga a cambio de un correo
+
+Los precios, el Markdown y la historia en gráficos siguen abiertos. Sólo el CSV
+pide un correo, y sale por un único camino:
+
+1. `render.mjs` deja los CSV en `versiones/<id>/csv`, fuera de la carpeta que
+   sirve Nginx. No tienen dirección propia: `/precios-mayoristas/papa.csv` da 404.
+2. El formulario del final de cada página (`download` en `layout.mjs`) manda el
+   correo a `/api/prices/download`. Funciona sin JavaScript; con él,
+   `src/prices/download.ts` lo resuelve ahí mismo y recuerda el correo en ese
+   navegador.
+3. `api/prices/download.js` revisa el correo: forma, errores de tipeo comunes,
+   que el dominio reciba correo (DNS) y que no sea temporal. Admite 40 pedidos
+   por hora desde una misma conexión.
+4. La función de Supabase `price-download` guarda el correo, el archivo, la
+   página, la fecha y la campaña en `price_downloads`, y avisa en Slack cuando
+   el correo es nuevo. El archivo sale sólo si contestó que quedó guardado.
+
+No usa la tabla `leads`: ahí cada fila inicia llamadas, tareas y conversiones.
+Los eventos `v3_price_csv_open` y `v3_price_csv` llevan el archivo, nunca el correo.
+
+Esta revisión no prueba que el correo sea de quien lo escribe, ni que la casilla
+exista. Eso sólo lo prueba mandar el archivo. Cuando haya cómo enviar, pasa a
+`createDownload` una función `mail({ to, name, csv })`: el archivo deja de salir
+en la página y el formulario ya muestra «Te mandamos el archivo a tu correo».
+
+### Instalarla
+
+Hazlo **antes** de publicar la primera versión que la trae. `release.sh` pregunta
+si está lista y, si no, vuelve solo a la publicación anterior.
+
+1. En Supabase, desde el commit revisado. Usa una clave nueva y larga, por
+   ejemplo la que entrega `openssl rand -hex 32`:
+
+   ```bash
+   supabase db push --dry-run   # debe mostrar sólo 20261223120000_add_price_downloads
+   supabase db push
+   supabase secrets set PRICE_DOWNLOADS_TOKEN=<clave>
+   supabase functions deploy price-download
+   ```
+
+2. En la VM, agrega la misma clave a `/etc/ruka-smart-insight/api.env` como
+   `PRICE_DOWNLOADS_TOKEN=<clave>`. Luego, desde el checkout revisado:
+
+   ```bash
+   sudo deploy/azure/install.sh
+   sudo systemctl restart ruka-smart-insight
+   ```
+
+3. Publica como siempre y purga en Cloudflare `/precios-mayoristas/*`: guarda
+   los CSV antiguos hasta cuatro horas.
+4. Descarga un archivo con tu correo y busca la fila en `price_downloads`.
+   Revisa además que el registro de Nginx muestre direcciones de visitantes y no
+   las de Cloudflare: el límite por conexión depende de eso.
+
+### Ver los interesados y borrar a quien lo pida
+
+En el editor SQL de Supabase:
+
+```sql
+select email, min(created_at) as primera, count(*) as descargas,
+  array_agg(distinct file) as archivos, max(utm_source) as origen
+from price_downloads group by email order by primera desc;
+
+delete from price_downloads where email = '<correo en minúsculas>';
+```
 
 ## Instalar la actualización
 
