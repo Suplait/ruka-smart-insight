@@ -22,9 +22,11 @@ type PortalTarget = {
   /** Opens the task page with its interactive example. */
   objective?: V3Objective;
   /** "resume" for people with an account (the sign-in), "talk" for the sales calendar. */
-  door?: "resume" | "talk";
+  door?: "resume" | "talk" | "access";
   /** Names the block that made the invitation. Sent as utm_campaign only when the visit brings no campaign of its own. */
   campaign?: string;
+  /** What the visitor answered on the page. Travels as utm_term next to the campaign and never replaces its origin. */
+  term?: string;
 };
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
@@ -70,7 +72,8 @@ function basePortalUrl({ objective, door }: PortalTarget) {
     url.searchParams.set("stage", "welcome");
     url.hash = "conversemos";
   } else if (objective) {
-    url.searchParams.set("stage", "explore");
+    // "access" goes straight to the account: for pages that already showed their own example.
+    url.searchParams.set("stage", door === "access" ? "access" : "explore");
     url.searchParams.set("objective", objective);
   }
   return url.toString();
@@ -154,6 +157,14 @@ export function originAttribution(): Record<string, string> {
  * be one the portal accepts: a value it would drop must not hide where the visitor came from.
  */
 export function attributedPortalUrl(target: PortalTarget) {
+  const url = new URL(originPortalUrl(target));
+  if (target.term && SAFE_VALUE.test(target.term)) url.searchParams.set("utm_term", target.term);
+  // The pages of an ad compare campaigns: an ad with a missing or refused name still counts for its page.
+  if (target.door === "access" && target.campaign && !url.searchParams.has("utm_campaign")) url.searchParams.set("utm_campaign", target.campaign);
+  return url.toString();
+}
+
+function originPortalUrl(target: PortalTarget) {
   const stored = storedPortalAttribution();
   const search = new URLSearchParams(window.location.search);
   if (!CLICK_ID_KEYS.some((key) => safeClickId(search.get(key)))) {
@@ -177,13 +188,18 @@ export function attributedPortalUrl(target: PortalTarget) {
   return sent.length ? url : buildPortalUrl(target, "", { ...originAttribution(), utm_campaign: target.campaign });
 }
 
+/** The social app whose own browser is showing the page, or undefined in a regular browser. */
+export function socialAppBrowser() {
+  return SOCIAL_APPS.find(([app]) => app.test(window.navigator.userAgent))?.[1];
+}
+
 /** Stable on the server and first paint; attribution is added once the browser is known. */
 export function usePortalHref(target: PortalTarget = {}) {
-  const { objective, door, campaign } = target;
+  const { objective, door, campaign, term } = target;
   const [href, setHref] = useState(() => basePortalUrl({ objective, door }));
   useEffect(() => {
-    setHref(attributedPortalUrl({ objective, door, campaign }));
-  }, [objective, door, campaign]);
+    setHref(attributedPortalUrl({ objective, door, campaign, term }));
+  }, [objective, door, campaign, term]);
   return href;
 }
 
@@ -208,10 +224,17 @@ export type V3EventDetail = {
   v3_demo_interact: { demo: string };
   v3_step_view: { step: string };
   v3_faq_open: { question: string };
+  /** The form for the CSV of prices was shown, and a file went out. `first` tells that an address was just left; the address never travels. */
+  v3_price_csv_open: { file: string };
+  v3_price_csv: { file: string; first: boolean };
   /** A price typed in the checker of /precios-mayoristas. Only the reading travels, never the price. */
   v3_price_check: { product: string; reading: "sobre" | "parecido" | "bajo" };
   /** The visitor copied the message for a supplier or the citation of a price. */
   v3_price_copy: { product: string; what: "mensaje" | "cita" };
+  /** The visitor said how many purchase invoices the company gets a month. */
+  v3_size_select: { size: string };
+  /** The visitor opened WhatsApp to send the page to whoever has the SII key. */
+  v3_page_share: { channel: "whatsapp" };
   /** The visitor started a video from the beginning. */
   v3_video_play: { video: string };
   v3_cta_click: { cta_location: string; cta_target: "selfonboarding" | "conversemos" | "resume"; objective?: V3Objective };

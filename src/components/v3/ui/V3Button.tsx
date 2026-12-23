@@ -35,8 +35,9 @@ type V3CtaProps = {
  */
 export function V3Cta({ location, size = "md", objective, campaign, variant = "solid", block = false, inline = true, className }: V3CtaProps) {
   const journey = useV3Journey();
-  const target = objective === "active" ? journey.objective : objective;
-  const href = usePortalHref({ objective: target, campaign });
+  // A page that goes straight to the account sends its task from every action, also from the footer.
+  const target = objective === "active" || (!objective && journey.door) ? journey.objective : objective;
+  const href = usePortalHref({ objective: target, campaign: campaign ?? journey.campaign, term: journey.term, door: journey.door });
   return (
     <a
       href={href}

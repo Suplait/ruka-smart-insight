@@ -19,9 +19,9 @@ export const drawable = (path) => {
 /** A cell that starts like a formula is kept as text when a spreadsheet opens the file. */
 const cell = (value) => {
   const text = String(value ?? "").replace(/^([=+@\t-])/, "'$1");
-  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[";\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
-const csv = (rows) => `\ufeff${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
+const csv = (rows) => `\ufeff${rows.map((row) => row.map(cell).join(";")).join("\r\n")}\r\n`;
 const unitOf = (unit) => unit.replace(/^\$\//, "");
 
 const marketRows = (model, slug) => model.marketTables.get(slug).flatMap(({ product, rows }) => rows.map((row) => [row.date, marketBySlug.get(slug).short, product.name, row.variety, row.quality, unitOf(row.unit), row.price, row.min, row.max, row.each ? Math.round(row.each) : "", row.kind ?? ""]));
@@ -56,14 +56,15 @@ export async function renderSection({ history, frame, today, status }) {
   for (const path of Object.keys(pages)) if (!drawable(path)) next[path] = pages[path];
   const lost = Object.keys(pages).filter((path) => !next[path]);
   if (lost.length) throw new Error(`Faltarían páginas ya publicadas: ${lost.join(", ")}`);
-  for (const item of model.items) files.set(`html/${item.product.slug}.csv`, csv([COLUMNS.slice(0, 7), ...historyRows(item)]));
+  // Outside of html/, so they have no address of their own: api/prices/download.js hands them over.
+  for (const item of model.items) files.set(`csv/${item.product.slug}.csv`, csv([COLUMNS.slice(0, 7), ...historyRows(item)]));
   const current = [];
   for (const slug of model.lastDays.keys()) {
     const rows = marketRows(model, slug);
-    files.set(`html/mercado/${slug}.csv`, csv([COLUMNS, ...rows]));
+    files.set(`csv/mercado/${slug}.csv`, csv([COLUMNS, ...rows]));
     current.push(...rows);
   }
-  files.set("html/hoy.csv", csv([COLUMNS, ...current]));
+  files.set("csv/hoy.csv", csv([COLUMNS, ...current]));
   files.set("html/sitemap.xml", sitemap(all));
   files.set("html/estado.json", `${JSON.stringify({ ...status, fecha: toIso(model.lastDays.get(REFERENCE) ?? 0) })}\n`);
   history.state.pages = next;
