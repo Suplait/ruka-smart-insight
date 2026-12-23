@@ -426,11 +426,11 @@ describe("what gets published", () => {
     expect(await readFile(path.join(root, "publicado/html/index.html"), "utf8")).toBe("uno");
   });
 
-  it("writes numbers that a spreadsheet opens without running formulas", () => {
+  it("writes numbers that a spreadsheet of Chile opens in columns, without running formulas", () => {
     const [head, row] = first.files.get("csv/papa.csv")!.split("\r\n");
-    expect(head).toBe("\ufefffecha,mercado,producto,variedad,calidad,unidad,precio_promedio_con_iva");
-    expect(row).toMatch(/^2023-01-0\d,/);
-    expect(first.files.get("csv/hoy.csv")).not.toMatch(/(^|,)[=@]/m);
+    expect(head).toBe("\ufefffecha;mercado;producto;variedad;calidad;unidad;precio_promedio_con_iva");
+    expect(row).toMatch(/^2023-01-0\d;/);
+    expect(first.files.get("csv/hoy.csv")).not.toMatch(/(^|;)[=@]/m);
   });
 });
 

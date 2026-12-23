@@ -64,8 +64,9 @@ export function createDownload({ env = process.env, fetcher = fetch, resolveMx =
       hour = current;
       visits.clear();
     }
+    if (visits.size >= 10_000) visits.clear();
     const count = visits.get(ip) ?? 0;
-    if (count >= LIMIT || (!count && visits.size >= 10_000)) return reply(429, BUSY);
+    if (count >= LIMIT) return reply(429, BUSY);
     visits.set(ip, count + 1);
 
     const [file, page] = [form.get("file") ?? "", form.get("page") ?? ""];
@@ -100,11 +101,18 @@ const escape = (text) => text.replace(/[&<>"']/g, (character) => `&#${character.
 /** For whoever sends the form without JavaScript: what happened and the way back. */
 const plainPage = (message, page) => `<!doctype html><html lang="es-CL"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Descarga de precios | Ruka</title><body style="max-width:36rem;margin:15vh auto;padding:0 20px;background:#070b1f;color:#fff;font:1.125rem/1.6 system-ui"><p>${escape(message)}</p><p><a style="color:#adbaff" href="${/^\/precios-mayoristas[a-z0-9/-]*$/.test(page) ? page : "/precios-mayoristas"}#fuente">Volver a los precios</a></p></body></html>`;
 
+/** A home has a whole /64 of IPv6: it counts as one connection. */
+const connection = (ip) => {
+  if (!ip.includes(":")) return ip;
+  const [head, tail = []] = ip.split("::").map((part) => part.split(":").filter(Boolean));
+  return [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail].slice(0, 4).join(":");
+};
+
 /**
  * Behind Nginx the socket has no address, and what Nginx sees is Cloudflare, shared by many visitors: the visitor is the
  * one Cloudflare names. Whoever reaches the origin directly can write that name, and only gets past the hourly limit.
  */
-export const visitor = ({ socket, headers }) => socket.remoteAddress ?? headers["cf-connecting-ip"] ?? headers["x-ruka-client-ip"] ?? "unknown";
+export const visitor = ({ socket, headers }) => connection(socket.remoteAddress ?? headers["cf-connecting-ip"] ?? headers["x-ruka-client-ip"] ?? "unknown");
 
 const download = createDownload();
 

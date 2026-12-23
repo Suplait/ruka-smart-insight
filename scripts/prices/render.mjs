@@ -19,9 +19,9 @@ export const drawable = (path) => {
 /** A cell that starts like a formula is kept as text when a spreadsheet opens the file. */
 const cell = (value) => {
   const text = String(value ?? "").replace(/^([=+@\t-])/, "'$1");
-  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[";\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
-const csv = (rows) => `\ufeff${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
+const csv = (rows) => `\ufeff${rows.map((row) => row.map(cell).join(";")).join("\r\n")}\r\n`;
 const unitOf = (unit) => unit.replace(/^\$\//, "");
 
 const marketRows = (model, slug) => model.marketTables.get(slug).flatMap(({ product, rows }) => rows.map((row) => [row.date, marketBySlug.get(slug).short, product.name, row.variety, row.quality, unitOf(row.unit), row.price, row.min, row.max, row.each ? Math.round(row.each) : "", row.kind ?? ""]));

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import handler, { createDownload, visitor } from "../../api/prices/download.js";
 
 /** The CSV of prices goes out only after the address is checked and kept. Nothing here leaves the computer. */
-const CSV = "\ufefffecha,mercado\r\n2026-12-22,Talca\r\n";
+const CSV = "\ufefffecha;mercado\r\n2026-12-22;Talca\r\n";
 const servers: Record<string, string[]> = { "local.example": ["mail.local.example"], "gmail.com": ["alt1.gmail-smtp-in.l.google.com"], "null.example": [""], "prestado.example": ["mx.yopmail.com"], "yopmail.com": ["smtp.yopmail.com"], "xn--andu-fqa.example": ["mail.nic.cl"] };
 const resolveMx = async (domain: string) => {
   if (domain === "lento.example") throw Object.assign(new Error("timeout"), { code: "ETIMEOUT" });
@@ -113,6 +113,8 @@ describe("its address on the server", () => {
     const behind = (headers: Record<string, string>) => visitor({ socket: {}, headers } as never);
     expect(behind({ "cf-connecting-ip": "200.1.1.1", "x-ruka-client-ip": "172.68.0.1" })).toBe("200.1.1.1");
     expect(behind({ "x-ruka-client-ip": "172.68.0.1" })).toBe("172.68.0.1");
+    expect(behind({ "cf-connecting-ip": "2001:db8:1:1::1" })).toBe(behind({ "cf-connecting-ip": "2001:db8:1:1:a:b:c:d" }));
+    expect(behind({ "cf-connecting-ip": "2001:db8:1:1::1" })).not.toBe(behind({ "cf-connecting-ip": "2001:db8:1:2::1" }));
     expect(visitor({ socket: { remoteAddress: "127.0.0.1" }, headers: { "cf-connecting-ip": "200.1.1.1" } } as never)).toBe("127.0.0.1");
   });
 

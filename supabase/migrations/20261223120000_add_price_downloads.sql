@@ -8,7 +8,9 @@ create table public.price_downloads (
   page text not null check (page ~ '^/precios-mayoristas[a-z0-9/-]{0,130}$'),
   utm_source text check (char_length(utm_source) <= 100),
   utm_medium text check (char_length(utm_medium) <= 100),
-  utm_campaign text check (char_length(utm_campaign) <= 100)
+  utm_campaign text check (char_length(utm_campaign) <= 100),
+  -- When its owner asked for no more messages. It stays, so a later download does not bring the address back.
+  stopped_at timestamptz
 );
 create index price_downloads_email on public.price_downloads(email, created_at);
 alter table public.price_downloads enable row level security;

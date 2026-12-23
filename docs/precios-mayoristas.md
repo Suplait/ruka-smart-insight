@@ -61,8 +61,9 @@ en la página y el formulario ya muestra «Te mandamos el archivo a tu correo».
 
 ### Instalarla
 
-Hazlo **antes** de publicar la primera versión que la trae. `release.sh` pregunta
-si está lista y, si no, vuelve solo a la publicación anterior.
+Hazlo **antes** de publicar la primera versión que la trae. `release.sh` sólo
+revisa que la VM tenga la ruta y la clave, y si faltan vuelve a la publicación
+anterior; no prueba Supabase. Por eso no te saltes el paso 3.
 
 1. En Supabase, desde el commit revisado. Usa una clave nueva y larga, por
    ejemplo la que entrega `openssl rand -hex 32`:
@@ -82,9 +83,20 @@ si está lista y, si no, vuelve solo a la publicación anterior.
    sudo systemctl restart ruka-smart-insight
    ```
 
-3. Publica como siempre y purga en Cloudflare `/precios-mayoristas/*`: guarda
+3. Desde la VM, prueba el guardado completo: la función, la clave, la tabla y
+   Slack. Debe responder `{"saved":true}` y llegar el aviso. Con otra respuesta,
+   no publiques.
+
+   ```bash
+   clave=$(sudo sed -n 's/^PRICE_DOWNLOADS_TOKEN=//p' /etc/ruka-smart-insight/api.env)
+   curl -sS https://rmxzryueysmzksmvpwpv.supabase.co/functions/v1/price-download \
+     -H "Authorization: Bearer $clave" -H 'Content-Type: application/json' \
+     -d '{"email":"<tu correo>","file":"hoy","page":"/precios-mayoristas"}'
+   ```
+
+4. Publica como siempre y purga en Cloudflare `/precios-mayoristas/*`: guarda
    los CSV antiguos hasta cuatro horas.
-4. Descarga un archivo con tu correo y busca la fila en `price_downloads`.
+5. Descarga un archivo con tu correo y busca la fila en `price_downloads`.
    El límite por conexión usa la dirección del visitante que informa Cloudflare
    (`CF-Connecting-IP`), porque Nginx sólo ve las de Cloudflare.
 
@@ -95,10 +107,17 @@ En el editor SQL de Supabase:
 ```sql
 select email, min(created_at) as primera, count(*) as descargas,
   array_agg(distinct file) as archivos, max(utm_source) as origen
-from price_downloads group by email order by primera desc;
+from price_downloads group by email having bool_and(stopped_at is null) order by primera desc;
 
+-- No quiere más mensajes. Vale aunque vuelva a descargar.
+update price_downloads set stopped_at = now() where email = '<correo en minúsculas>';
+
+-- Pide que lo eliminemos.
 delete from price_downloads where email = '<correo en minúsculas>';
 ```
+
+Si pide que lo eliminemos, busca también su correo en el canal de Slack donde
+llegan los avisos y borra ese mensaje.
 
 ## Instalar la actualización
 

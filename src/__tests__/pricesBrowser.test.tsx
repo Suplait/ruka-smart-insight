@@ -185,6 +185,16 @@ describe("the CSV in exchange for an address", () => {
     expect(JSON.stringify(window.dataLayer)).not.toContain("ana@");
   });
 
+  it("asks for nothing inside an app that keeps no files, and says where to download", () => {
+    const fetch = answers(async () => file());
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/23C55 Instagram 410.0.0.29.70");
+    node("summary").click();
+    expect(node("form").hidden).toBe(true);
+    expect(node("[role=status]").textContent).toMatch(/no guarda archivos.*abrir en el navegador/);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(events()).toEqual([]);
+  });
+
   it("does not ask again in this browser, until somebody uses another address", async () => {
     answers(async () => file());
     node("summary").click();

@@ -1,4 +1,4 @@
-import { attributedPortalUrl, trackV3 } from "@/utils/v3Onboarding";
+import { attributedPortalUrl, socialAppBrowser, trackV3 } from "@/utils/v3Onboarding";
 
 /**
  * The CSV at the end of each page of prices, in exchange for an address. The server checks it, keeps it and answers with
@@ -135,6 +135,11 @@ export function startDownload(root: HTMLDetailsElement) {
     // Opened here and not by the browser after the click: an iPhone only shows its keyboard inside the click.
     event.preventDefault();
     root.open = true;
+    // The browsers inside Instagram and the like keep no files: asking for the address there would give nothing back.
+    if (socialAppBrowser()) {
+      form.hidden = true;
+      return tell("El navegador de esta app no guarda archivos. Abre su menú, elige abrir en el navegador y descárgalo ahí.");
+    }
     const known = remembered();
     if (!known) return showForm();
     form.hidden = true;
