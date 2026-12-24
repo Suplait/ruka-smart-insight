@@ -173,6 +173,71 @@ por lote la cobertura de URLs activas, estados HTTP, errores de rastreo e
 indexación en Search Console, latencia y fallas del buscador, CPU y
 créditos en Azure. Ante regresión, detener y conservar la evidencia.
 
+## Validar candidatos de Ruka V3
+
+La entrada de V3 es un arreglo JSON de hasta 500 candidatos. Cada fila
+contiene el RUT canónico y la razón social, con giro y comuna opcionales.
+El adaptador verifica la huella del archivo, el dígito verificador, el
+umbral de 50 millones, la unicidad del RUT y los campos permitidos.
+Solid Queue ejecuta el export de V3 los domingos a las 23:00
+(America/Santiago), con `PUBLIC_DIRECTORY_EXPORT_ENABLED=1`. Configurar
+`PUBLIC_DIRECTORY_CANDIDATES_CONTAINER_URL` en V3 como URL HTTPS de un
+contenedor privado de Azure Blob con SAS de delegación de usuario,
+acotada a creación y con expiración. Usar un contenedor separado de
+`approved-releases`. El nombre de cada blob es el SHA-256 de sus bytes,
+seguido de `.json`. El checkpoint de V3 avanza al confirmar la carga de
+todos los blobs de la ventana. El primer envío cubre la última semana
+con una hora de margen para transacciones en curso.
+
+El bot de V3 requiere el ID de **#ruka-landing-fichas** en
+`SLACK_CHANNEL_RUKA_LANDING_FICHAS` y acceso al canal. Reporta el total
+recibido en el contenedor o el fallo al agotar los reintentos.
+
+Descargar el blob desde el runner privado con identidad Azure y usar la
+huella del nombre para validar el contenido. Para iniciar el cruce con
+el registro oficial y omitir RUTs que ya existen en el catálogo, generar
+el CSV privado con la conexión importadora de PostgreSQL:
+
+```sh
+umask 077
+node scripts/suppliers/catalog/v3-candidates.mjs /ruta/privada/export.json "$SOURCE_SHA256" --exclude-published > /ruta/privada/candidatos-ruka.csv
+```
+
+Use el CSV en el flujo SII siguiente para obtener comuna, región y
+actividades verificadas antes de preparar el borrador editorial. El
+receptor informa en stderr los conteos de candidatos y RUTs existentes.
+
+Tras la aprobación editorial, cargar el JSON sellado en
+`approved-releases` y agregar su nombre y SHA-256 a
+`config/supplier-expansion-releases.json`. Conservar todas las entradas
+activas, ya que el siguiente release se construye a partir de ese plan.
+
+Para promover, ejecutar **Azure landing** en `main` con `activate_batch`
+igual al nombre aprobado. La activación optativa espera el despliegue y la
+purga de caché configurada. Requiere
+`SUPPLIER_EXPANSION_ACTIVATION_ENABLED=1`, el entorno protegido
+`supplier-directory-activation` restringido a `main`, y un runner
+`supplier-directory-importer` en la red privada con Azure CLI, jq y
+libpq 17+. Configurar `SUPPLIER_IMPORTER_CLIENT_ID`, `SUPPLIER_PGHOST` y
+`SUPPLIER_IMPORTER_PGUSER`. La identidad administrada requiere lectura del
+contenedor de aprobaciones y el rol importador de PostgreSQL.
+
+Para ejecutar la misma comprobación desde el runner privado tras un
+despliegue manual:
+
+```sh
+node scripts/suppliers/catalog/process-approved-expansion.mjs /ruta/privada/lote.json "$APPROVED_SHA256"
+```
+
+El comando prepara el lote y ejecuta la verificación en vivo antes de
+activarlo en PostgreSQL. Configurar el secreto `SLACK_TOKEN` del bot con permiso `chat:write` y
+la variable `SLACK_CHANNEL_RUKA_LANDING_FICHAS` con el ID del canal. Si falla la entrega
+pública, el lote queda en staging. Corregir la entrega y ejecutar el
+mismo comando. El reporte cuenta nuevas altas una vez. Un fallo de
+Slack se registra en el runner sin revertir la activación. Los lunes,
+el mismo runner envía el total de altas activas publicadas la semana
+anterior y el total de lotes pendientes en staging.
+
 ## Corte SII de noviembre de 2026
 
 Con un CSV privado de una columna `rut` y un directorio con los tres ZIP

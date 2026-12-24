@@ -52,7 +52,12 @@ export async function writeExpansion(batch, { publishBatch = false } = {}) {
     END IF;
   END $$;` : "";
   const csv = `"${JSON.stringify(batch).replaceAll('"', '""')}"`;
-  runSql(`BEGIN;
+  const publicationCount = publishBatch ? `
+SELECT CASE WHEN EXISTS (
+  SELECT FROM directory.expansion_publications WHERE batch_id = (SELECT payload->>'id' FROM expansion_input)
+) THEN 0 ELSE (SELECT count(*) FROM expansion_rows) END;
+` : "";
+  const result = runSql(`BEGIN;
 CREATE TEMP TABLE expansion_input (payload jsonb NOT NULL);
 \\copy expansion_input FROM STDIN WITH (FORMAT csv)
 ${csv}
@@ -62,9 +67,11 @@ SELECT record.* FROM expansion_input, jsonb_to_recordset(payload->'records')
 AS record(rut text, slug text, projection jsonb, profile_sha256 text, lastmod date);
 ${requirePriorStage}
 ${stage}
+${publicationCount}
 ${publish}
 COMMIT;
 `);
+  return publishBatch ? Number(result.trim()) : undefined;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

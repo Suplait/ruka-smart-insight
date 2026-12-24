@@ -3,7 +3,14 @@ name: Azure landing
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 14 * * 1"
   workflow_dispatch:
+    inputs:
+      activate_batch:
+        description: Approved blob name to activate after the public release
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -14,6 +21,7 @@ concurrency:
 
 jobs:
   verify:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,45 +38,24 @@ jobs:
       - name: Build with the approved supplier catalog
         env:
           AZURE_CORE_OUTPUT: none
+          APPROVED_BLOB: ${{ inputs.activate_batch }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
         run: |
           set -euo pipefail
           umask 077
           release_dir=$(mktemp -d)
           trap 'rm -rf -- "$release_dir"' EXIT
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-01.json --file "$release_dir/batch.json"
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-02.json --file "$release_dir/batch-02.json"
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-03.json --file "$release_dir/batch-03.json"
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-04.json --file "$release_dir/batch-04.json"
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-05.json --file "$release_dir/batch-05.json"
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-06.json --file "$release_dir/batch-06.json"
-          az storage blob download --auth-mode login --only-show-errors --no-progress \
-            --account-name strukasupplierclc --container-name approved-releases \
-            --name sii-2026-11-expansion-07.json --file "$release_dir/batch-07.json"
+          jq -e 'length > 0 and all(.[]; (.blob | test("^[a-z0-9]+(-[a-z0-9]+)*[.]json$")) and (.sha256 | test("^[a-f0-9]{64}$")))' config/supplier-expansion-releases.json
+          if [[ -n "$APPROVED_BLOB" ]]; then
+            jq -e --arg blob "$APPROVED_BLOB" '[.[] | select(.blob == $blob)] | length == 1' config/supplier-expansion-releases.json
+          fi
+          jq -c 'map({file: .blob, sha256})' config/supplier-expansion-releases.json > "$release_dir/plan.json"
+          while IFS= read -r blob; do
+            az storage blob download --auth-mode login --only-show-errors --no-progress \
+              --account-name strukasupplierclc --container-name approved-releases \
+              --name "$blob" --file "$release_dir/$blob"
+          done < <(jq -r '.[].blob' config/supplier-expansion-releases.json)
           az logout
-          cat > "$release_dir/plan.json" <<'JSON'
-          [
-            {"file":"batch.json","sha256":"67643a112b48a60340eca0dda5948c6acb2ad25d442bd98f237e5f2da5a49ddd"},
-            {"file":"batch-02.json","sha256":"3c173ebcd55ae2ff858f4ad1eb0778a370c52b09e5675a79c6d8e5cd9d49c1ce"},
-            {"file":"batch-03.json","sha256":"521061546f38d3ed2b7fc8ca3b7813591d54924b4ae68528aa4f74c4cd2fa43a"},
-            {"file":"batch-04.json","sha256":"ab7d4efc6f570d6d44a31d7aedf14b659dd31f4d3ab834b578480d2229998ad5"},
-            {"file":"batch-05.json","sha256":"4b457975d602b9bfc059da8b99b8af8fc731784026eb828f8a6ae0befc35deff"},
-            {"file":"batch-06.json","sha256":"40cf37e020d3497a74dfe7e9a0266ea55bd3b5d46dceac377cbd8b9cef37aa73"},
-            {"file":"batch-07.json","sha256":"40bd4f60b336c76b646ccd2478fe875e7eb54637b409969261b807dac6856e5f"}
-          ]
-          JSON
           umask 022
           npm run build:supplier-expansion -- "$release_dir/plan.json"
       - run: sudo apt-get update && sudo apt-get install -y nginx
@@ -116,3 +103,51 @@ jobs:
             -X POST -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' \
             --data '{"hosts":["www.ruka.ai"]}' \
             "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" | jq -e '.success == true'
+
+  activate-supplier-expansion:
+    needs: deploy
+    # Keep the status check so a skipped deploy does not suppress the weekly summary.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && vars.SUPPLIER_EXPANSION_ACTIVATION_ENABLED == '1' &&
+      ((github.event_name == 'schedule' && needs.deploy.result == 'skipped') ||
+        (needs.deploy.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.activate_batch != ''))
+    runs-on: [self-hosted, supplier-directory-importer]
+    environment: supplier-directory-activation
+    timeout-minutes: 45
+    env:
+      AZURE_CONFIG_DIR: ${{ runner.temp }}/supplier-azure-${{ github.run_id }}-${{ github.run_attempt }}
+      AZURE_CORE_OUTPUT: none
+      APPROVED_BLOB: ${{ inputs.activate_batch }}
+      SUPPLIER_IMPORTER_CLIENT_ID: ${{ vars.SUPPLIER_IMPORTER_CLIENT_ID }}
+      PGHOST: ${{ vars.SUPPLIER_PGHOST }}
+      PGUSER: ${{ vars.SUPPLIER_IMPORTER_PGUSER }}
+      PGDATABASE: supplier_directory
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: system
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v3
+      - run: npm ci --ignore-scripts
+      - name: Process the approved batch or send the weekly summary
+        env:
+          SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
+          SLACK_CHANNEL_RUKA_LANDING_FICHAS: ${{ vars.SLACK_CHANNEL_RUKA_LANDING_FICHAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work_dir=$(mktemp -d)
+          trap 'az logout >/dev/null 2>&1 || true; rm -rf -- "$work_dir" "$AZURE_CONFIG_DIR"' EXIT
+          az login --identity --client-id "$SUPPLIER_IMPORTER_CLIENT_ID" --allow-no-subscriptions
+          PGPASSWORD=$(az account get-access-token --resource-type oss-rdbms --query accessToken --output tsv)
+          export PGPASSWORD
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            node scripts/suppliers/catalog/process-approved-expansion.mjs --weekly-summary
+            exit
+          fi
+          digest=$(jq -er --arg blob "$APPROVED_BLOB" '[.[] | select(.blob == $blob)] | if length == 1 then .[0].sha256 else error("Batch missing or ambiguous") end' config/supplier-expansion-releases.json)
+          az storage blob download --auth-mode login --only-show-errors --no-progress \
+            --account-name strukasupplierclc --container-name approved-releases \
+            --name "$APPROVED_BLOB" --file "$work_dir/batch.json"
+          node scripts/suppliers/catalog/process-approved-expansion.mjs "$work_dir/batch.json" "$digest"

@@ -56,5 +56,5 @@ for (const file of files) {
 for (const { slug, lastmod } of batch.records) assert.equal(inventory.get(`${origin}/proveedores/${slug}`), lastmod);
 const prefix = `${origin}/proveedores/`;
 const verifiedSitemapSlugs = [...inventory.keys()].filter(url => url?.startsWith(prefix)).map(url => url.slice(prefix.length));
-await writeExpansion({ ...batch, verifiedSitemapSlugs }, { publishBatch: true });
-console.log(JSON.stringify({ id: batch.id, activated: batch.records.length }));
+const activated = await writeExpansion({ ...batch, verifiedSitemapSlugs }, { publishBatch: true });
+console.log(JSON.stringify({ id: batch.id, activated, alreadyPublished: batch.records.length - activated }));
