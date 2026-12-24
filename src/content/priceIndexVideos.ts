@@ -1,41 +1,35 @@
-/** Los videos de la edición de diciembre de 2026. El texto es lo que dice la voz; la prueba contrasta sus cifras con el índice. */
+/** Los videos de la edición de diciembre de 2026. El texto junta lo que dice la voz con las cifras en pantalla; la prueba las contrasta con el índice. */
 export const priceIndexMedia = "/indice-precios/2026-12";
-export const priceIndexVideosDate = "2026-12-22";
+export const priceIndexVideosPath = `${priceIndexMedia}/videos`;
+export const priceIndexVideosDate = "2026-12-24";
 
 export const priceIndexVideos = [
   {
-    slug: "pebre",
-    title: "Tu pebre ya no es tan gratis",
-    seconds: 22,
-    transcript:
-      "Ese pebre que regalas en la mesa ya no es tan gratis. En un año, el tomate subió 54%. La cebolla, 111%. El cilantro, 34%. Y el ajo, 18%. Nadie lo pone en la carta. Pero alguien lo paga: tú.",
-  },
-  {
     slug: "saco",
-    title: "El mismo saco de papas, un año después",
-    seconds: 21,
-    transcript:
-      "Este saco de papas costaba $6.283. Hoy cuesta $16.579. Mismo mercado. Mismo saco. Un año después. Y no es sólo la papa. La cebolla subió 111%. Y el tomate, 54%. ¿Y tu carta? Igual que el año pasado.",
-  },
-  {
-    slug: "cliente",
-    title: "Lo que tu cliente no sabe del tomate",
+    title: "Un saco hoy, dos y medio hace un año",
     seconds: 19,
     transcript:
-      "Tu cliente cree que el tomate casi no subió. Y tiene razón. En el supermercado subió 6%. Pero en el mercado mayorista, donde compras tú, subió 54%. Por eso, cuando ajustas la carta, te miran raro.",
-  },
-  {
-    slug: "adivina",
-    title: "Sólo uno bajó de precio. ¿Cuál?",
-    seconds: 25,
-    transcript:
-      "De estos cinco productos, sólo uno bajó de precio en un año. ¿Cuál? La papa subió 164%. La cebolla, 111%. El pimiento, 67%. Y el zapallo, 57%. El que bajó fue el limón: 18%. Ahora la difícil: ¿cuál te subió más a ti?",
+      "Este saco de papas cuesta $16.579. Con esa plata, hace un año comprabas uno, dos… y medio. Las mismas papas. ¿Y a ti, qué te subió? En Ruka lo ves comparando tus facturas. ¿A cuánto te venden el saco?",
   },
   {
     slug: "cuenta",
     title: "La cuenta de las papas fritas",
-    seconds: 22,
+    seconds: 19,
     transcript:
-      "Si vendes papas fritas, esta cuenta te va a doler. Un saco de papas cuesta $10.000 más que hace un año. Si usas un saco al día, son más de $260.000 extra al mes. Y si el precio no baja, más de $3.000.000 al año. Por las mismas papas.",
+      "En un año, el saco de papas subió $10.000: de $6.283 a $16.579. Si compras uno al día, de lunes a sábado, al mes, sólo en papas, son más de $260.000. ¿Y todo lo demás que compras? En Ruka ves qué te subió, según tus facturas. ¿Cuántos sacos compras al mes?",
+  },
+  {
+    slug: "cliente",
+    title: "El tomate que ve tu cliente y el que pagas tú",
+    seconds: 19,
+    transcript:
+      "¿Cuánto subió el tomate en un año? A tu cliente, en el supermercado, 6%. A ti, en el mayorista, 54%. «¿Y por qué subió la carta?». En Ruka ves cuánto te subió a ti. Ahí está el porqué. ¿Te reclaman por la carta?",
+  },
+  {
+    slug: "adivina",
+    title: "Sólo uno bajó de precio. ¿Cuál?",
+    seconds: 19,
+    transcript:
+      "¿Cuál de estos bajó de precio en un año? Sólo uno. El zapallo subió 57%. El pimentón, 67%. La cebolla, 111%. ¿Y la papa? Subió 164%. Bajó el limón: 18%. Eso es en el mayorista. ¿Y a ti? Ruka te muestra qué te subió comparando tus facturas. ¿Le achuntaste?",
   },
 ] as const;

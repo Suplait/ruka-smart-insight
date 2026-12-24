@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import PriceIndex, { priceIndexDescription, priceIndexPath } from "@/pages/PriceIndex";
 import index from "@/content/priceIndex.json";
-import { priceIndexMedia, priceIndexVideos } from "@/content/priceIndexVideos";
+import { priceIndexVideos, priceIndexVideosPath } from "@/content/priceIndexVideos";
 
 const view = (search = "") => {
   window.history.replaceState({}, "", `${priceIndexPath}${search}`);
@@ -51,7 +51,7 @@ describe("price index for restaurants", () => {
     const videos = [...container.querySelectorAll("video")];
     expect(videos).toHaveLength(priceIndexVideos.length);
     for (const { slug, title, transcript } of priceIndexVideos) {
-      for (const type of ["mp4", "webp"]) expect(existsSync(`public${priceIndexMedia}/${slug}.${type}`)).toBe(true);
+      for (const type of ["mp4", "webp"]) expect(existsSync(`public${priceIndexVideosPath}/${slug}.${type}`)).toBe(true);
       expect(screen.getByRole("heading", { name: title })).toBeTruthy();
       expect(screen.getByText(transcript)).toBeTruthy();
     }
@@ -63,19 +63,17 @@ describe("price index for restaurants", () => {
 
   // The videos cannot be edited: if the index of this edition changes, their figures must be reviewed.
   it("says in the videos the same figures as the index", () => {
-    const text = priceIndexVideos.map((video) => video.transcript).join(" ");
-    for (const [pattern, name] of [[/papa subió (\d+)%/i, "Papa"], [/cebolla(?: subió|,) (\d+)%/gi, "Cebolla"], [/pimiento, (\d+)%/i, "Pimiento"], [/zapallo, (\d+)%/i, "Zapallo"], [/cilantro, (\d+)%/i, "Cilantro"], [/ajo, (\d+)%/i, "Ajo"]] as const) {
-      const said = [...text.matchAll(new RegExp(pattern.source, "gi"))].map((match) => Number(match[1]));
-      expect(said.length).toBeGreaterThan(0);
-      for (const value of said) expect(value).toBe(change(name));
-    }
-    expect(text).toContain(`el limón: ${Math.abs(change("Limón"))}%`);
+    const said = (slug: string) => priceIndexVideos.find((video) => video.slug === slug)!.transcript;
     const [sack] = index.pesos, [tomato] = index.channels, extra = sack.after - sack.before;
-    for (const value of [sack.before, sack.after]) expect(text).toContain(`$${value.toLocaleString("es-CL")}`);
-    expect(text).toContain(`En el supermercado subió ${tomato.supermarket}%`);
-    expect(text).toContain(`subió ${tomato.wholesale}%`);
-    expect(extra).toBeGreaterThan(10_000);
+    const clp = (value: number) => `$${value.toLocaleString("es-CL")}`;
+    expect(said("saco")).toContain(`cuesta ${clp(sack.after)}`);
+    expect(Math.floor((sack.after / sack.before) * 2) / 2).toBe(2.5);
+    expect(said("cuenta")).toContain(`de ${clp(sack.before)} a ${clp(sack.after)}`);
+    expect(Math.floor(extra / 1_000)).toBe(10);
     expect(extra * 26).toBeGreaterThan(260_000);
-    expect(extra * 26 * 12).toBeGreaterThan(3_000_000);
+    expect(said("cliente")).toContain(`en el supermercado, ${tomato.supermarket}%. A ti, en el mayorista, ${tomato.wholesale}%`);
+    expect(said("adivina")).toContain(
+      `El zapallo subió ${change("Zapallo")}%. El pimentón, ${change("Pimiento")}%. La cebolla, ${change("Cebolla")}%. ¿Y la papa? Subió ${change("Papa")}%. Bajó el limón: ${Math.abs(change("Limón"))}%`,
+    );
   });
 });

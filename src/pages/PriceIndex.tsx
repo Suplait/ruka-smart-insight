@@ -5,7 +5,7 @@ import { V3Card } from "@/components/v3/ds/V3Surface";
 import { V3PageShell } from "@/components/v3/marketing/V3PageShell";
 import { V3CtaBlock } from "@/components/v3/ui/V3Button";
 import index from "@/content/priceIndex.json";
-import { priceIndexMedia, priceIndexVideos, priceIndexVideosDate } from "@/content/priceIndexVideos";
+import { priceIndexMedia, priceIndexVideos, priceIndexVideosDate, priceIndexVideosPath } from "@/content/priceIndexVideos";
 import { trackV3 } from "@/utils/v3Onboarding";
 
 /**
@@ -76,8 +76,8 @@ const dataset = {
     "@type": "VideoObject",
     name: video.title,
     description: video.transcript,
-    thumbnailUrl: `${origin}${priceIndexMedia}/${video.slug}.webp`,
-    contentUrl: `${origin}${priceIndexMedia}/${video.slug}.mp4`,
+    thumbnailUrl: `${origin}${priceIndexVideosPath}/${video.slug}.webp`,
+    contentUrl: `${origin}${priceIndexVideosPath}/${video.slug}.mp4`,
     uploadDate: priceIndexVideosDate,
     duration: `PT${video.seconds}S`,
     inLanguage: "es-CL",
@@ -226,8 +226,8 @@ export default function PriceIndex() {
 
           <section id="videos" data-v3-section="price_index_videos" className="v3-block" aria-labelledby="videos-titulo">
             <h2 id="videos-titulo" className="v3-h2">Los datos, en veinte segundos.</h2>
-            <p className="v3-body mt-4 max-w-2xl">Mándale uno a quien decide las compras. Las imágenes y la voz están creadas con IA; los precios son de ODEPA.</p>
-            <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
+            <p className="v3-body mt-4 max-w-2xl">Mándale uno a quien decide las compras. Los precios del mercado son de ODEPA. Las pantallas de Ruka usan datos de ejemplo, y las imágenes y voces están creadas con IA.</p>
+            <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0">
               {priceIndexVideos.map((video) => (
                 <li key={video.slug} className="w-[68vw] max-w-[260px] shrink-0 snap-center lg:w-auto lg:max-w-none">
                   <video
@@ -236,14 +236,14 @@ export default function PriceIndex() {
                     preload="none"
                     width={1080}
                     height={1920}
-                    poster={`${priceIndexMedia}/${video.slug}.webp`}
+                    poster={`${priceIndexVideosPath}/${video.slug}.webp`}
                     aria-label={video.title}
                     className="aspect-[9/16] h-auto w-full rounded-v3-md border border-v3-line bg-v3-sunk"
                     onPlay={(event) => {
                       if (event.currentTarget.currentTime < 1) trackV3("v3_video_play", { video: video.slug });
                     }}
                   >
-                    <source src={`${priceIndexMedia}/${video.slug}.mp4`} type="video/mp4" />
+                    <source src={`${priceIndexVideosPath}/${video.slug}.mp4`} type="video/mp4" />
                   </video>
                   <h3 className="v3-small mt-4 font-semibold text-v3-fg">{video.title}</h3>
                   <details className="mt-1">
@@ -258,7 +258,7 @@ export default function PriceIndex() {
           <V3Card as="section" variant="panel" data-v3-section="price_index_offer" aria-labelledby="tus-precios" className="mt-16 grid gap-6 lg:mt-24 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
             <div className="min-w-0">
               <h2 id="tus-precios" className="v3-h2">¿Y a ti, cuánto te subió?</h2>
-              <p className="v3-body mt-4 max-w-2xl">Ruka trae tus facturas de los últimos 3 meses desde el SII y te avisa cuando un producto sube sobre lo habitual.</p>
+              <p className="v3-body mt-4 max-w-2xl">Ruka trae tus facturas de los últimos 3 meses desde el SII y te muestra qué productos subieron sobre lo habitual.</p>
               <p className="v3-hint">Para comparar producto por producto necesitas la clave del representante legal en el SII o un certificado digital.</p>
             </div>
             <V3CtaBlock location="price_index_offer" objective="prices" campaign={campaign} />

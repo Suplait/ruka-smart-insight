@@ -113,7 +113,7 @@
     },
     {
       "path": "config/editorial-publications.json",
-      "sha256": "8d9b2096a220f4f97d84821aff3e3294fe88ddae341592c49f26691e68cd8f67"
+      "sha256": "98531365e7234cef0dce08cfbae17fd0378f56edcd22726465ee74674c74cba9"
     },
     {
       "path": "config/supplier-profiles.json",
@@ -257,7 +257,7 @@
     },
     {
       "path": "src/components/suppliers/SupplierPriceInvite.tsx",
-      "sha256": "a96a14a17da02c269085553c8093968c84a41364f49935ca556f0a9221e1fd8a"
+      "sha256": "6cc4a2f04e70318a166a51cebb20767227c1ab98ffd42cd64f4404391d2ece36"
     },
     {
       "path": "src/components/suppliers/SupplierShell.tsx",
@@ -333,7 +333,7 @@
     },
     {
       "path": "src/pages/PriceIndex.tsx",
-      "sha256": "a2ac23976bb6fcfd42b0cec2d749ea1390d7bd36a52599487a8c060f976ba08a"
+      "sha256": "8631a946ac76ac05d2b9e79088a8e376e762f6f33b88ec2a63ff3e967c4dd87c"
     },
     {
       "path": "src/content/priceIndex.json",
@@ -341,7 +341,7 @@
     },
     {
       "path": "src/content/priceIndexVideos.ts",
-      "sha256": "dddd33d2a3fefd0433add36c4b4c3c174bcb752d27f1e3d3435bb94d6bea505d"
+      "sha256": "e4ef98a0a87b36051b63b8d6135be7462a8197c85bc479caebc5938670955225"
     }
   ]
 }
