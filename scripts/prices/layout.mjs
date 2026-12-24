@@ -107,7 +107,7 @@ ${note ? html`<p class="v3-cta-block__note">${note}</p>` : ""}</div>`;
 /** What Ruka does with prices. Same promise as SupplierPriceInvite and PriceIndex: change them together. */
 export const offer = (location, title) => html`<section class="v3-next pm-offer" data-v3-section="precio_hoy_oferta" aria-labelledby="tus-facturas"><div>
 <h2 id="tus-facturas" class="v3-h2">${title}</h2>
-<p class="v3-body">Ruka trae tus facturas de los últimos 3 meses desde el SII y te avisa cuando un producto sube sobre lo habitual.</p>
+<p class="v3-body">Ruka trae tus facturas de los últimos 3 meses desde el SII y te muestra qué productos subieron sobre lo habitual.</p>
 <p class="v3-hint">Para comparar producto por producto necesitas la clave del representante legal en el SII o un certificado digital.</p></div>
 ${cta(location)}</section>`;
 

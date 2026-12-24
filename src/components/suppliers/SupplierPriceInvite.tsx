@@ -25,8 +25,8 @@ export function SupplierPriceInvite({ name }: { name: string }) {
         </h2>
         <p className="v3-body mt-3 max-w-2xl">
           Revisa si cambió el precio de lo que le compras. Ruka trae tus
-          facturas de los últimos 3 meses desde el SII y te avisa cuando un
-          producto sube sobre lo habitual.
+          facturas de los últimos 3 meses desde el SII y te muestra qué
+          productos subieron sobre lo habitual.
         </p>
         <p className="v3-hint">
           Para comparar producto por producto necesitas la clave del
