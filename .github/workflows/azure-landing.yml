@@ -115,7 +115,6 @@ jobs:
     environment: supplier-directory-activation
     timeout-minutes: 45
     env:
-      AZURE_CONFIG_DIR: ${{ runner.temp }}/supplier-azure-${{ github.run_id }}-${{ github.run_attempt }}
       AZURE_CORE_OUTPUT: none
       APPROVED_BLOB: ${{ inputs.activate_batch }}
       SUPPLIER_IMPORTER_CLIENT_ID: ${{ vars.SUPPLIER_IMPORTER_CLIENT_ID }}
@@ -132,6 +131,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Process the approved batch or send the weekly summary
         env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/supplier-azure-${{ github.run_id }}-${{ github.run_attempt }}
           SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
           SLACK_CHANNEL_RUKA_LANDING_FICHAS: ${{ vars.SLACK_CHANNEL_RUKA_LANDING_FICHAS }}
         run: |
