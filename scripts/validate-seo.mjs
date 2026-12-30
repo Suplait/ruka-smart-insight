@@ -202,6 +202,30 @@ const noIndexRoutes = [
     canonical: `${siteOrigin}/one/contacto`,
     h1: "¿Qué proceso quieres que funcione mejor?",
   },
+  {
+    path: "/empieza/quien-factura",
+    title: "¿Quién le está facturando a tu empresa? | Ruka.ai",
+    canonical: `${siteOrigin}/empieza/quien-factura`,
+    h1: "¿Quién le está facturando a tu empresa?",
+  },
+  {
+    path: "/empieza/tres-proveedores",
+    title: "¿Qué tres proveedores se llevan más plata? | Ruka.ai",
+    canonical: `${siteOrigin}/empieza/tres-proveedores`,
+    h1: "¿Qué tres proveedores se llevan más plata de tu empresa?",
+  },
+  {
+    path: "/empieza/por-pagar",
+    title: "¿Cuánto falta por pagar a tus proveedores? | Ruka.ai",
+    canonical: `${siteOrigin}/empieza/por-pagar`,
+    h1: "¿Cuánto falta por pagar a tus proveedores?",
+  },
+  {
+    path: "/empieza/que-subio",
+    title: "¿Qué producto te subió de precio tu proveedor? | Ruka.ai",
+    canonical: `${siteOrigin}/empieza/que-subio`,
+    h1: "¿Qué producto te subió de precio tu proveedor?",
+  },
 ];
 
 const internalRoutes = JSON.parse(await readFile(path.join(projectRoot, "src/content/internalRouteSeo.json"), "utf8"));

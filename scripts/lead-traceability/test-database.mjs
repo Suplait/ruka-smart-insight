@@ -33,6 +33,8 @@ try {
     "-f", "supabase/migrations/20261014030000_add_ga4_reconciliation.sql",
     "-f", "supabase/migrations/20261014040000_associate_calendar_browser_reference.sql",
     "-f", "supabase/migrations/20261014050000_retain_contact_until_lead_deleted.sql",
+    "-f", "supabase/migrations/20261223120000_add_price_downloads.sql",
+    "-f", "supabase/tests/price_downloads.sql",
     "-f", "supabase/tests/contact_retention.sql",
     "-f", "supabase/tests/calendar_browser_reference.sql",
     "-f", "supabase/tests/ga4_reconciliation.sql",

@@ -31,7 +31,7 @@ export function markdown(page, origin) {
     // The drawing of the chart and its key: the table comes right after.
     .replace(/<div class="pm-plot__[xy]"[^>]*>[\s\S]*?<\/div>/g, "")
     .replace(/<p class="(?:pm-key|pm-hero__go)"[\s\S]*?<\/p>/g, "")
-    .replace(/<summary>(?!<h3>)[\s\S]*?<\/summary>/g, "")
+    .replace(/<summary\b[^>]*>(?!<h3>)[\s\S]*?<\/summary>/g, "")
     .replace(/<label\b[\s\S]*?<\/label>/g, "")
     .replace(/<span class="pm-months__value">([^<]*)<\/span><span class="pm-months__name"><abbr title="([^"]*)">[^<]*<\/abbr><\/span>/g, (_, value, month) => `${month}: ${value}`)
     .replace(/<([a-z]+)\b[^>]*\bhidden(?:="")?[^>]*>[^<]*<\/\1>/g, "")

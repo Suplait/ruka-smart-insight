@@ -45,6 +45,7 @@ const AboutUs = lazyPage(() => import('./pages/AboutUs'));
 const TermsAndConditions = lazyPage(() => import('./pages/TermsAndConditions'));
 const OnboardingSuccess = lazyPage(() => import('./pages/OnboardingSuccess'));
 const NotFound = lazyPage(() => import('./pages/NotFound'));
+const PromiseLanding = lazyPage(() => import('./pages/PromiseLanding'));
 const PrivacyPolicy = lazyPage(() => import('./pages/PrivacyPolicy'));
 const WhatsappRedirect = lazyPage(() => import('./pages/WhatsappRedirect'));
 const CalendlySuccess = lazyPage(() => import('./pages/CalendlySuccess'));
@@ -183,6 +184,7 @@ const routes = createRoutesFromElements(
     <Route path="/seguridad" element={<Security />} />
     <Route path="/contadores" element={<Accountants />} />
     <Route path="/indice-precios-restaurantes" element={<PriceIndex />} />
+    <Route path="/empieza/:slug" element={<PromiseLanding />} />
     <Route path="/ayuda/:slug" element={<HelpGuide />} />
     <Route path="/comparar/:slug" element={<Comparison />} />
     <Route path="/herramientas/costo-unitario" element={<PurchaseCostTool />} />

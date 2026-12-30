@@ -59,6 +59,8 @@ import comparisons from "@/content/comparisons.json";
 import { reconciliationExamplePath } from "@/utils/reconciliationExample";
 import integrationGuides from "@/content/integrationGuides.json";
 import internalRoutes from "@/content/internalRouteSeo.json";
+import { promisePath, v3Promises } from "@/content/v3/promises";
+import PromiseLanding from "@/pages/PromiseLanding";
 import { InternalRouteSeo } from "@/components/seo/InternalRouteSeo";
 
 const pages: Record<string, ComponentType> = {
@@ -160,6 +162,9 @@ for (const comparison of comparisons) {
   pages[`/comparar/${comparison.slug}`] = () => <Comparison comparison={comparison} />;
 }
 
+// Pages that answer an ad: prerendered like the rest, and kept out of search, the sitemap and llms.txt.
+for (const promise of v3Promises) pages[promisePath(promise.slug)] = PromiseLanding;
+
 // Operational routes keep their existing client-only flow. Render a safe shell,
 // not the home page or a form with fabricated lead/session state.
 for (const [routePath, metadata] of Object.entries(internalRoutes)) {
@@ -207,6 +212,7 @@ const routeModules: readonly (readonly [route: RegExp, page: string])[] = [
   [/^\/seguridad$/, "Security"],
   [/^\/contadores$/, "Accountants"],
   [/^\/indice-precios-restaurantes$/, "PriceIndex"],
+  [/^\/empieza\//, "PromiseLanding"],
   [/^\/comparar(\/|$)/, "Compare"],
   [/^\/guias\/compras(\/|$)/, "PurchaseGuides"],
   [/^\/desarrolladores$/, "Developers"],

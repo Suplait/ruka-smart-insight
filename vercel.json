@@ -143,6 +143,42 @@
       ]
     },
     {
+      "source": "/empieza/quien-factura",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/empieza/tres-proveedores",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/empieza/por-pagar",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/empieza/que-subio",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
       "source": "/one/contacto",
       "headers": [
         {
@@ -724,6 +760,38 @@
     {
       "source": "/one/",
       "destination": "/one/index.html"
+    },
+    {
+      "source": "/empieza/quien-factura",
+      "destination": "/empieza/quien-factura/index.html"
+    },
+    {
+      "source": "/empieza/quien-factura/",
+      "destination": "/empieza/quien-factura/index.html"
+    },
+    {
+      "source": "/empieza/tres-proveedores",
+      "destination": "/empieza/tres-proveedores/index.html"
+    },
+    {
+      "source": "/empieza/tres-proveedores/",
+      "destination": "/empieza/tres-proveedores/index.html"
+    },
+    {
+      "source": "/empieza/por-pagar",
+      "destination": "/empieza/por-pagar/index.html"
+    },
+    {
+      "source": "/empieza/por-pagar/",
+      "destination": "/empieza/por-pagar/index.html"
+    },
+    {
+      "source": "/empieza/que-subio",
+      "destination": "/empieza/que-subio/index.html"
+    },
+    {
+      "source": "/empieza/que-subio/",
+      "destination": "/empieza/que-subio/index.html"
     },
     {
       "source": "/one/contacto",

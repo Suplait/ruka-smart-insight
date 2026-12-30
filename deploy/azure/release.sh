@@ -64,7 +64,9 @@ if [[ -n ${RUKA_ORIGIN_IP:-} ]]; then
   }
   prices=200
   [[ -e $root/current/scripts/prices ]] || prices=404
-  if [[ $(probe /) != 200 || $(probe /proveedores) != 200 || $(probe /webinar) != 410 || $(probe /precios-mayoristas/papa) != "$prices" ]]; then
+  # The download of the prices answers 405 to a visit when the server knows it and has its key (docs/precios-mayoristas.md).
+  if [[ $(probe /) != 200 || $(probe /proveedores) != 200 || $(probe /webinar) != 410 || $(probe /precios-mayoristas/papa) != "$prices" ||
+    ( -e $root/current/api/prices/download.js && $(probe /api/prices/download) != 405 ) ]]; then
     if [[ -n $previous ]]; then
       swap "$previous"
       render_prices "$root/$previous" || echo "The price pages keep the frame of the release that failed." >&2

@@ -8,6 +8,7 @@ import { trackV3 } from "@/utils/v3Onboarding";
 import { startChart, type ChartData } from "./chart";
 import { copyText, startChecker, type CheckData } from "./checker";
 import { startChrome } from "./chrome";
+import { startDownload } from "./download";
 import { startLists } from "./lists";
 
 /**
@@ -81,6 +82,8 @@ function start() {
   });
   copies(product);
   startLists();
+  const csv = document.querySelector<HTMLDetailsElement>("[data-pm-csv]");
+  if (csv) startDownload(csv);
 }
 
 start();

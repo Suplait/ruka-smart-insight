@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { comparePrice, readAmount, type CheckOption } from "@/prices/check";
 import { startChecker } from "@/prices/checker";
 import { startChrome } from "@/prices/chrome";
+import { startDownload } from "@/prices/download";
 import { PRICES_BODY, renderPricesFrame } from "@/prices/frame";
 import { startLists } from "@/prices/lists";
+import { download } from "../../scripts/prices/layout.mjs";
 
 /** src/prices gives the header, menu and links of the site their behaviour without React: V3Chrome.tsx is the reference. */
 class Observer {
@@ -127,6 +129,151 @@ describe("the frame without React", () => {
     const address = new URL(node<HTMLAnchorElement>('[data-cta="precio_hoy_oferta"]').href);
     expect(address.searchParams.get("objective")).toBe("prices");
     expect(address.searchParams.get("utm_campaign")).toBe("precio-hoy");
+  });
+});
+
+describe("the CSV in exchange for an address", () => {
+  const node = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const file = () => new Response("fecha\r\n", { headers: { "Content-Disposition": 'attachment; filename="precios-papa.csv"' } });
+  const problem = (status: number, body: object) => () => Promise.resolve(Response.json(body, { status }));
+  const answers = (answer: () => Promise<Response>) => {
+    const fetch = vi.fn((_address: string, _init: RequestInit) => answer());
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  };
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 5));
+  const send = async (address: string) => {
+    node<HTMLInputElement>("#pm-csv-email").value = address;
+    node("form").dispatchEvent(new Event("submit", { cancelable: true }));
+    await wait();
+  };
+  const events = () => (window.dataLayer ?? []).filter(({ event }: { event?: string }) => event?.startsWith("v3_price_csv")).map(({ event, file: name, first }: Record<string, unknown>) => [event, name, first]);
+  const saved: string[] = [];
+  /** A page as it arrives from the server: a second call is a visit to another page of the section. */
+  const open = () => {
+    document.body.innerHTML = download({ path: "/precios-mayoristas/papa" }, "papa", "Descargar la historia en CSV").toString();
+    startDownload(node<HTMLDetailsElement>("[data-pm-csv]"));
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    window.dataLayer = [];
+    saved.length = 0;
+    window.history.replaceState(null, "", "/precios-mayoristas/papa?utm_source=google&utm_medium=cpc");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:precios" }));
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { saved.push(this.download); });
+    open();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("opens the form in its place, sends what the server needs and starts the download", async () => {
+    const fetch = answers(async () => file());
+    node("summary").click();
+    expect(node<HTMLDetailsElement>("details").open).toBe(true);
+    expect(document.activeElement).toBe(node("#pm-csv-email"));
+    await send(" ana@local.example ");
+    const [address, init] = fetch.mock.calls[0];
+    expect(address).toMatch(/\/api\/prices\/download$/);
+    expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({ email: "ana@local.example", file: "papa", page: "/precios-mayoristas/papa", website: "", utm_source: "google", utm_medium: "cpc" });
+    expect(saved).toEqual(["precios-papa.csv"]);
+    expect(node("form").hidden).toBe(true);
+    expect(node("[role=status]").textContent).toMatch(/^Listo, tu archivo se está descargando\..*no te pediremos el correo/);
+    expect(document.activeElement).toBe(node("summary"));
+    expect(events()).toEqual([["v3_price_csv_open", "papa", undefined], ["v3_price_csv", "papa", true]]);
+    expect(JSON.stringify(window.dataLayer)).not.toContain("ana@");
+  });
+
+  it("asks for nothing inside an app that keeps no files, and says where to download", () => {
+    const fetch = answers(async () => file());
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/23C55 Instagram 410.0.0.29.70");
+    node("summary").click();
+    expect(node("form").hidden).toBe(true);
+    expect(node("[role=status]").textContent).toMatch(/no guarda archivos.*abrir en el navegador/);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(events()).toEqual([]);
+  });
+
+  it("does not ask again in this browser, until somebody uses another address", async () => {
+    answers(async () => file());
+    node("summary").click();
+    await send("ana@local.example");
+    open();
+    const fetch = answers(async () => file());
+    node("summary").click();
+    expect(node("form").hidden).toBe(true);
+    await wait();
+    expect((fetch.mock.calls[0][1].body as URLSearchParams).get("email")).toBe("ana@local.example");
+    expect(saved).toHaveLength(2);
+    expect(events().slice(-1)).toEqual([["v3_price_csv", "papa", false]]);
+    node("[role=status] button").click();
+    expect(node("form").hidden).toBe(false);
+    expect(node<HTMLInputElement>("#pm-csv-email").value).toBe("");
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("explains each problem, keeps what was written and never says it is ready", async () => {
+    node("summary").click();
+    const quiet = answers(async () => file());
+    await send("ana");
+    expect(quiet).not.toHaveBeenCalled();
+    expect(node("#pm-csv-problem").textContent).toMatch(/no parece válido/);
+    const cases: [() => Promise<Response>, RegExp, boolean][] = [
+      [problem(400, { message: "Ese dominio no recibe correos." }), /no recibe correos/, true],
+      [problem(429, { message: "Recibimos muchas descargas" }), /muchas descargas/, false],
+      [problem(503, { message: "No pudimos completar la descarga." }), /No pudimos completar/, false],
+      [async () => new Response("", { status: 404 }), /No pudimos completar/, false],
+      [() => Promise.reject(new TypeError("Failed to fetch")), /No pudimos completar/, false],
+    ];
+    for (const [answer, message, field] of cases) {
+      answers(answer);
+      await send("ana@local.example");
+      expect(node("#pm-csv-problem").textContent).toMatch(message);
+      expect(node("#pm-csv-email").hasAttribute("aria-invalid")).toBe(field);
+      expect(node<HTMLInputElement>("#pm-csv-email").value).toBe("ana@local.example");
+      expect(node("form").hidden).toBe(false);
+      expect(node("[type=submit]").textContent).toBe("Descargar");
+    }
+    expect(saved).toEqual([]);
+    expect(node("[role=status]").textContent).toBe("");
+    expect(localStorage.length).toBe(0);
+    node("#pm-csv-email").dispatchEvent(new Event("input"));
+    expect(node("#pm-csv-problem").textContent).toBe("");
+  });
+
+  it("shows the form again when a remembered address stops working", async () => {
+    localStorage.setItem("ruka_precios_correo", "ana@local.example");
+    answers(problem(400, { message: "Ese dominio no recibe correos." }));
+    node("summary").click();
+    await wait();
+    expect(node("form").hidden).toBe(false);
+    expect(node("#pm-csv-problem").textContent).toMatch(/no recibe correos/);
+  });
+
+  it("fixes a misspelled domain with one press", async () => {
+    node("summary").click();
+    answers(problem(400, { message: "¿Quisiste escribir prueba-ruka@gmail.com?", suggestion: "prueba-ruka@gmail.com" }));
+    await send("prueba-ruka@gmial.com");
+    const fetch = answers(async () => file());
+    node("#pm-csv-problem button").click();
+    await wait();
+    expect((fetch.mock.calls[0][1].body as URLSearchParams).get("email")).toBe("prueba-ruka@gmail.com");
+    expect(saved).toEqual(["precios-papa.csv"]);
+  });
+
+  it("says when the file went by mail, and does not send twice while it waits", async () => {
+    let finish = (_: Response) => {};
+    const fetch = answers(() => new Promise((resolve) => { finish = resolve; }));
+    node("summary").click();
+    await send("ana@local.example");
+    expect(node("[type=submit]").textContent).toBe("Preparando…");
+    await send("ana@local.example");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    finish(Response.json({ message: "Te mandamos el archivo a tu correo." }, { status: 202 }));
+    await wait();
+    expect(node("[role=status]").textContent).toMatch(/^Te mandamos el archivo a tu correo\./);
+    expect(saved).toEqual([]);
   });
 });
 

@@ -8,7 +8,7 @@ import { combine, record, seriesKey, toDay } from "./history.mjs";
  *   datos/productos/<slug>.json   prices of a product since 2023
  *   datos/consumo.json            last week of street markets and supermarkets
  *   datos/estado.json             what has been read and published
- *   versiones/<id>/{html,md}      complete pages; «publicado» points to the one on show
+ *   versiones/<id>/{html,md,csv}  complete pages; «publicado» points to the one on show
  */
 export const FIRST_YEAR = 2023;
 const KEPT = 3;

@@ -274,6 +274,6 @@ ${servingSection(item, facts)}
 ${offer("precio_hoy_oferta", `¿Y ${facts.plural ? "los" : product.gender === "f" ? "la" : "el"} que ya compraste, a cuánto ${facts.plural ? "salieron" : "salió"}?`)}
 ${disclosures(questions)}
 ${related.length ? html`<section class="v3-block" aria-labelledby="otros"><h2 id="otros" class="v3-h2">Otros precios.</h2><div class="pm-tiles">${related.map(productLink)}</div><p class="pm-links"><a class="v3-text-link" href="${SECTION}">Ver todos los productos${icon("right")}</a></p></section>` : ""}
-${source(page, { csv: `${path}.csv`, csvLabel: "Descargar la historia en CSV" })}`;
+${source(page, { file: product.slug, label: "Descargar la historia en CSV" })}`;
   return page;
 }

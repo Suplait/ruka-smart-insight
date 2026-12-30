@@ -3,7 +3,7 @@ import { sparkline } from "./chart.mjs";
 import { KINDS, ORIGIN, SECTION, dataPath, marketPath, moreOrLess, moved, productPath, verdictLabel } from "./facts.mjs";
 import { html, raw } from "./html.mjs";
 import { median, toIso } from "./history.mjs";
-import { disclosures, icon, offer, source, trailNav } from "./layout.mjs";
+import { disclosures, download, icon, offer, source, trailNav } from "./layout.mjs";
 import { RULES, isFirst } from "./model.mjs";
 import { BULLETIN, CONSUMER_DATA, WHOLESALE_DATA } from "./odepa-files.mjs";
 import { changeTag, informed } from "./product-page.mjs";
@@ -90,7 +90,7 @@ ${cheap.length ? html`<section class="v3-block" data-v3-section="precios_baratos
 <ul class="pm-places">${active.map(({ slug, short, city, region }) => html`<li><a href="${marketPath(slug)}"><span>${short}</span><span class="pm-sub">${city === short ? region : `${city}, ${region}`}</span><span class="pm-places__count">${model.marketTables.get(slug).length} productos</span></a></li>`)}</ul></section>
 ${offer("precios_portada_oferta", "Estos son los del mercado. ¿Y los tuyos?")}
 ${disclosures(questions)}
-${source(page, { csv: `${SECTION}/hoy.csv`, csvLabel: "Descargar todos los precios en CSV" })}`;
+${source(page, { file: "hoy", label: "Descargar todos los precios en CSV" })}`;
   return page;
 }
 
@@ -164,7 +164,7 @@ ${tools({ label: `Buscar un producto ${market.at}`, placeholder: `Busca ${exampl
 ${offer("precios_mercado_oferta", "¿Pagas estos precios o más?")}
 ${disclosures(questions)}
 <section class="v3-block pm-split" aria-labelledby="otros"><div><h2 id="otros" class="v3-h2">Otros mercados.</h2></div><ul class="pm-places">${others.map(({ slug, short, city, region }) => html`<li><a href="${marketPath(slug)}"><span>${short}</span><span class="pm-sub">${city === short ? region : `${city}, ${region}`}</span><span class="pm-places__count">${model.marketTables.get(slug).length} productos</span></a></li>`)}</ul></section>
-${source(page, { csv: `${marketPath(market.slug)}.csv`, csvLabel: "Descargar estos precios en CSV" })}`;
+${source(page, { file: `mercado/${market.slug}` })}`;
   return page;
 }
 
@@ -183,7 +183,7 @@ export function dataPage(model, meta) {
   const page = {
     path: dataPath, name: heading, crumb: "Datos y método", trail: [{ name: "Precios mayoristas", path: SECTION }],
     title: "Datos de precios mayoristas en Chile: fuente y método | Ruka",
-    description: "De dónde salen los precios, cómo se compara cada uno, qué revisamos antes de publicarlos y qué no pueden decir. Datos de ODEPA para descargar.",
+    description: "De dónde salen los precios, cómo se compara cada uno, qué revisamos antes de publicarlos y qué no pueden decir. Con datos diarios de ODEPA.",
     image: "/og-v3/precios/portada.png", imageAlt: "Precios mayoristas de frutas y verduras en Chile, con datos de ODEPA",
     ...meta, questions,
     cite: `Ruka, con datos de ODEPA. «Precios mayoristas de frutas y verduras en Chile», ${fullDate(model.latest)}. ${ORIGIN}${dataPath}`,
@@ -193,10 +193,6 @@ export function dataPage(model, meta) {
       url: `${ORIGIN}${dataPath}`, inLanguage: "es-CL", isAccessibleForFree: true, license: "https://creativecommons.org/licenses/by/4.0/",
       creator: { "@id": `${ORIGIN}/#organization` }, isBasedOn: [WHOLESALE_DATA, CONSUMER_DATA], dateModified: model.latest, temporalCoverage: `${from}/${model.latest}`,
       spatialCoverage: { "@type": "Place", name: "Chile" }, variableMeasured: ["Precio promedio", "Precio mínimo", "Precio máximo"], measurementTechnique: `${ORIGIN}${dataPath}`,
-      distribution: [
-        { "@type": "DataDownload", name: "Último día de todos los mercados", encodingFormat: "text/csv", contentUrl: `${ORIGIN}${SECTION}/hoy.csv` },
-        ...items.map((item) => ({ "@type": "DataDownload", name: `Historia: ${named(item)}`, encodingFormat: "text/csv", contentUrl: `${ORIGIN}${productPath(item.product.slug)}.csv` })),
-      ],
     },
   };
   page.body = html`<header class="pm-opening pm-opening--plain"><div>${trailNav(page)}<h1 class="v3-h1 pm-heading">Cómo se calculan los precios.</h1>
@@ -221,7 +217,7 @@ export function dataPage(model, meta) {
 <ul><li>No son una oferta ni el precio de un proveedor.</li><li>Cuando un producto no aparece, sabemos que no se informó, no que no se vendió.</li><li>Los pesos son de cada fecha, sin descontar la inflación.</li></ul>
 <h2 id="palabras">Palabras del mercado</h2>
 <dl><dt>Nueva, de cosecha y de guarda</dt><dd>Recién cosechada, de la cosecha principal y almacenada para vender después.</dd><dt>Primera, segunda y tercera</dt><dd>La calidad, según tamaño, forma y daños. Extra y especial están sobre la primera.</dd><dt>Calibre</dt><dd>Cuántas unidades caben en la caja. Un número más alto es una fruta más chica.</dd><dt>Granel y empedrada</dt><dd>Suelta en la bandeja o acomodada en capas.</dd><dt>Bin</dt><dd>Cajón grande, de 350 a 500 kilos.</dd></dl></article>
-<section class="v3-block pm-split" aria-labelledby="originales"><div><h2 id="originales" class="v3-h2">Los datos originales.</h2><p class="v3-body">Los precios del último día están en un solo archivo. La historia de cada producto desde 2023 se descarga al final de su página.</p></div><p class="pm-stack">${external(BULLETIN, "Boletín diario de ODEPA")}${external(WHOLESALE_DATA, "Historia de precios mayoristas de ODEPA")}${external(CONSUMER_DATA, "Precios al consumidor de ODEPA")}<a class="v3-text-link" href="${SECTION}/hoy.csv" download>${icon("download")}Todos los precios de hoy, en CSV</a></p></section>
+<section class="v3-block pm-split" aria-labelledby="originales"><div><h2 id="originales" class="v3-h2">Los datos originales.</h2><p class="v3-body">Los precios del último día están en un solo archivo. La historia de cada producto desde 2023 se descarga al final de su página. Para bajarlos te pedimos un correo.</p></div><div class="pm-stack">${external(BULLETIN, "Boletín diario de ODEPA")}${external(WHOLESALE_DATA, "Historia de precios mayoristas de ODEPA")}${external(CONSUMER_DATA, "Precios al consumidor de ODEPA")}${download(page, "hoy", "Todos los precios de hoy, en CSV")}</div></section>
 ${disclosures(questions)}
 <section class="v3-block"><h2 class="v3-label" id="citar">Para citar estos datos</h2><p class="pm-cite" id="pm-cite">${page.cite}</p><button type="button" class="v3-text-link pm-copy" data-copy="pm-cite" hidden>${icon("copy")}<span>Copiar cita</span></button></section>`;
   return page;

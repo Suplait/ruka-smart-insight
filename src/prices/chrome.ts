@@ -143,8 +143,8 @@ function stickyAction() {
     }
     sync();
   });
-  // The comparison of the page has its own controls at the bottom of the screen: the bar steps aside for it too.
-  for (const node of all("#v3-main [data-v3-cta], .v3-footer [data-v3-cta], [data-pm-check], [data-pm-jump]")) observer.observe(node);
+  // The comparison of the page and the form of the CSV have their own controls at the bottom of the screen: the bar steps aside for them too.
+  for (const node of all("#v3-main [data-v3-cta], .v3-footer [data-v3-cta], [data-pm-check], [data-pm-jump], [data-pm-csv]")) observer.observe(node);
   phone.addEventListener("change", sync);
 }
 
