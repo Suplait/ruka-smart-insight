@@ -11,7 +11,7 @@ const errors = {
   turnstile_unavailable: "La verificación de seguridad no respondió. Intenta nuevamente en unos minutos.",
   biller_invalid_response: "El servicio devolvió un resultado que no pudimos verificar.",
   biller_unavailable: "No pudimos conectar con el servicio de consulta. Intenta nuevamente en unos minutos.",
-  biller_company_unavailable: "La empresa que realiza la consulta todavía no está habilitada.",
+  biller_company_unavailable: "El servicio de consulta del SII no está disponible en este momento. Intenta nuevamente en unos minutos.",
   biller_cache_invalid: "No pudimos verificar el resultado guardado. Intenta nuevamente más tarde.",
   sii_certificate_unavailable: "El certificado para consultar al SII no está disponible.",
   sii_authentication_failed: "No pudimos iniciar una sesión con el SII.",
