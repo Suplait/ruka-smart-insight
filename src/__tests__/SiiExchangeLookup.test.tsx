@@ -140,6 +140,17 @@ describe("correo de intercambio SII", () => {
     expect(await screen.findByText(/No pudimos confirmar la razón social.*Referencia: trace-123/)).toBeTruthy();
   });
 
+  it("shows a neutral service outage message for biller_company_unavailable without blaming the queried RUT", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(
+      { error: "biller_company_unavailable", requestId: "9f72fd18-94cc-42e5-b485-f7264bf417c8" }, { status: 503 },
+    )));
+    render(<LookupForm />);
+    fireEvent.change(screen.getByRole("textbox", { name: "RUT del contribuyente" }), { target: { value: "78.548.894-6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Consultar" }));
+    const alert = await screen.findByText(/El servicio de consulta del SII no está disponible en este momento.*Referencia: 9f72fd18-94cc-42e5-b485-f7264bf417c8/);
+    expect(alert.textContent).not.toMatch(/empresa.*habilitada/i);
+  });
+
   it("offers K with the numeric keyboard", () => {
     render(<LookupForm />);
     const field = screen.getByRole("textbox", { name: "RUT del contribuyente" });
